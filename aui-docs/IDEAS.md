@@ -2,6 +2,8 @@
 
 A running log of the owner's ideas for aui. Each entry has the date, the owner's words verbatim, then short notes. The notes are observations and open questions, not decisions.
 
+The questions still waiting on the owner are gathered in `OPEN-QUESTIONS.md`, each with its default.
+
 ---
 
 ## 2026-09-29 — Visual direction: clean, glass, one UI engine with skins
@@ -501,6 +503,28 @@ So a pack can *suggest* a view, but the user picks it. aui's pack format should 
   2. **A character filter** after a device (the earlier "custom sound as a filter on the output").
   
   Are both meant, or only the instrument?
+
+---
+
+## 2026-09-30 — aui and the engine: separate, meeting inside an app
+
+### Owner's words
+
+Said in the engine's ideas session and recorded there first: audio-engine@0d8e0cd:docs/IDEAS.md §10 (aui and the engine: separate, working together; the view abstraction is cross-platform).
+
+> aui and audio-engine are separate from each other, but can interaction under the different apps. aui, would be an easy way to build interfaces when using the engine view abstraction.Thus, the engine as well as its core components such as the view abstraction should be cross platform.
+
+On that log's reading:
+
+> yes exactly you got me write
+
+### Notes
+
+- **Copied here on 2026-10-30,** so this log holds every idea of the owner's about aui. The engine settled it as audio-engine@0d8e0cd:docs/DECISIONS.md §D-086 "aui and the engine stay separate; the view abstraction is cross-platform".
+- **Neither depends on the other.** aui never imports the engine or its SDK, and the engine never imports aui. They meet inside an app, which feeds aui from the engine's API. This fits AUI-115: aui is presentation only.
+- **aui is the easy way to draw an engine view, not the only one.** A view may use another toolkit.
+- **A view kit is aui's call.** D-086 leaves one question open for aui: does aui ship a view kit on the engine's TypeScript SDK? The engine's default is yes, as a separate aui package. That package would depend on both aui and the SDK, so aui's core stays free of the engine.
+- **Cross-platform.** aui is web code, so it runs wherever an engine view is shown: a browser, a Tauri window, or a plugin editor's web view (WKWebView, WebView2, WebKitGTK).
 
 ---
 
