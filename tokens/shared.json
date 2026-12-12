@@ -1,0 +1,114 @@
+{
+  "$comment": "Tokens every theme shares: focus ring, motion, target sizes, and the eight track identities (number, name, glyph, pattern). Ported from mazika@65e3488 (src/themes/mazika/tokens.mazika.json). The roles of mazika's Keep button (keep, on-keep, keep-stamp) stay mazika's: aui holds no app policy.",
+  "focus": {
+    "width": 3,
+    "offset": 2
+  },
+  "motion": {
+    "press": 80,
+    "quick": 140,
+    "move": 220,
+    "panel": 300,
+    "ease-out": "cubic-bezier(.2,.8,.2,1)",
+    "pop": "cubic-bezier(.34,1.56,.64,1)"
+  },
+  "target": {
+    "compact": 24,
+    "comfortable": 24,
+    "touch": 44
+  },
+  "tracks": [
+    {
+      "number": 1,
+      "name": "Tangerine",
+      "glyph": "circle",
+      "pattern": "polka-dots"
+    },
+    {
+      "number": 2,
+      "name": "Sky",
+      "glyph": "triangle",
+      "pattern": "stripes-45"
+    },
+    {
+      "number": 3,
+      "name": "Honey",
+      "glyph": "rounded-square",
+      "pattern": "horizontal-lines"
+    },
+    {
+      "number": 4,
+      "name": "Grape",
+      "glyph": "diamond",
+      "pattern": "crosshatch"
+    },
+    {
+      "number": 5,
+      "name": "Mint",
+      "glyph": "flower",
+      "pattern": "waves"
+    },
+    {
+      "number": 6,
+      "name": "Bubblegum",
+      "glyph": "heart",
+      "pattern": "zigzag"
+    },
+    {
+      "number": 7,
+      "name": "Lime",
+      "glyph": "hexagon",
+      "pattern": "checkerboard"
+    },
+    {
+      "number": 8,
+      "name": "Cocoa",
+      "glyph": "crescent",
+      "pattern": "vertical-stripes"
+    }
+  ],
+  "roles": [
+    "bg",
+    "surface",
+    "surface-raised",
+    "surface-sunken",
+    "text-1",
+    "text-2",
+    "text-3",
+    "icon-disabled",
+    "border-subtle",
+    "grid-bar",
+    "border-strong",
+    "outline",
+    "shadow-stamp",
+    "playhead",
+    "accent",
+    "accent-hover",
+    "on-accent",
+    "accent-tint",
+    "chip",
+    "on-chip",
+    "live",
+    "on-live",
+    "ok",
+    "hazard",
+    "hazard-paper",
+    "focus",
+    "scrim",
+    "on-track",
+    "meter-well",
+    "meter-unlit",
+    "meter-safe",
+    "meter-warm",
+    "meter-hot",
+    "meter-clip",
+    "meter-peak",
+    "arc",
+    "dial",
+    "on-arc",
+    "lit-frame",
+    "held",
+    "keys-ivory",
+    "keys-ebony"
+  ]
+}

@@ -1,0 +1,270 @@
+{
+  "$comment": "Sticker Deck: the mazika family's playful look (paper and ink, chunky rounded shapes, stamp shadows, Fredoka titles, Atkinson Hyperlegible text). Ported from mazika@65e3488 (src/themes/mazika/tokens.mazika.json) as data, with the owner's OK (aui-docs/DECISIONS.md, 2026-12-12).",
+  "id": "mazika",
+  "name": "Sticker Deck",
+  "type": {
+    "families": {
+      "display": "\"Fredoka Variable\", ui-rounded, system-ui, sans-serif",
+      "ui": "\"Atkinson Hyperlegible Next Variable\", system-ui, sans-serif",
+      "mono": "\"Atkinson Hyperlegible Mono Variable\", ui-monospace, monospace"
+    },
+    "weights": {
+      "display": 600,
+      "regular": 400,
+      "semibold": 600,
+      "bold": 700
+    },
+    "scale": {
+      "caption": {
+        "size": 13,
+        "line": 18
+      },
+      "dense": {
+        "size": 14,
+        "line": 20
+      },
+      "body": {
+        "size": 15,
+        "line": 22
+      },
+      "track": {
+        "size": 17,
+        "line": 24
+      },
+      "panel": {
+        "size": 20,
+        "line": 26
+      },
+      "view": {
+        "size": 24,
+        "line": 30
+      },
+      "counter": {
+        "size": 22
+      },
+      "counter-lg": {
+        "size": 32
+      },
+      "counter-big": {
+        "size": 48
+      },
+      "stage": {
+        "size": 120
+      }
+    },
+    "tagTracking": "0.06em"
+  },
+  "radius": {
+    "sm": 6,
+    "md": 10,
+    "lg": 14,
+    "xl": 20,
+    "pill": 9999
+  },
+  "line": {
+    "divider": 1,
+    "control": 1.5,
+    "outline": 2,
+    "hazard-edge": 6
+  },
+  "lineMore": {
+    "control": 2,
+    "outline": 2
+  },
+  "geometry": {
+    "fader-slot": 36,
+    "fader-groove": 6,
+    "fader-fill": 6,
+    "fader-cap-w": 32,
+    "fader-cap-h": 18,
+    "fader-groove-r": 3,
+    "fader-cap-r": 6,
+    "pbtn-w": 24,
+    "pbtn-h": 22,
+    "knob-arc-w": 4
+  },
+  "palettes": {
+    "light": {
+      "tone": "light",
+      "tint": "neutral",
+      "contrast": "standard",
+      "colours": {
+        "bg": "#EEF1F8",
+        "surface": "#FFFFFF",
+        "surface-raised": "#F6F8FC",
+        "surface-sunken": "#E1E6F2",
+        "text-1": "#1A1F36",
+        "text-2": "#3F4763",
+        "text-3": "#596080",
+        "icon-disabled": "#858CA6",
+        "border-subtle": "#D3D9E6",
+        "grid-bar": "#B6BED2",
+        "border-strong": "#737B98",
+        "outline": "#1A1F36",
+        "shadow-stamp": "#1A1F36",
+        "playhead": "#1A1F36",
+        "accent": "#3451D1",
+        "accent-hover": "#2B45B8",
+        "on-accent": "#FFFFFF",
+        "accent-tint": "#E3E7F9",
+        "chip": "#1A1F36",
+        "on-chip": "#FFFFFF",
+        "live": "#C4161C",
+        "on-live": "#FFFFFF",
+        "ok": "#177148",
+        "hazard": "#1A1F36",
+        "hazard-paper": "#FFFFFF",
+        "focus": "#1D3FD6",
+        "scrim": "rgb(26 31 54 / .40)",
+        "on-track": "#FFFFFF",
+        "meter-well": "#1A1F36",
+        "meter-unlit": "#2C3352",
+        "meter-safe": "#3DDC97",
+        "meter-warm": "#FFD84D",
+        "meter-hot": "#FF9F45",
+        "meter-clip": "#FF5A68",
+        "meter-peak": "#FFFFFF",
+        "arc": "#3451D1",
+        "dial": "#E1E6F2",
+        "on-arc": "#FFFFFF",
+        "lit-frame": "#1A1F36",
+        "held": "#5276F2",
+        "keys-ivory": "#FFFFFF",
+        "keys-ebony": "#1A1F36"
+      },
+      "tracks": [
+        {
+          "solid": "#D86A07",
+          "tint": "#F7E1CD",
+          "line": "#704121"
+        },
+        {
+          "solid": "#0166AB",
+          "tint": "#CCE0EE",
+          "line": "#0F3F6B"
+        },
+        {
+          "solid": "#A58503",
+          "tint": "#EDE7CD",
+          "line": "#594D1F"
+        },
+        {
+          "solid": "#7C44C4",
+          "tint": "#E5DAF3",
+          "line": "#463076"
+        },
+        {
+          "solid": "#099B7D",
+          "tint": "#CEEBE5",
+          "line": "#125756"
+        },
+        {
+          "solid": "#B42675",
+          "tint": "#F0D4E3",
+          "line": "#5F2252"
+        },
+        {
+          "solid": "#5C9803",
+          "tint": "#DEEACD",
+          "line": "#38551F"
+        },
+        {
+          "solid": "#88573E",
+          "tint": "#E7DDD8",
+          "line": "#4C383A"
+        }
+      ]
+    },
+    "dark": {
+      "tone": "dark",
+      "tint": "neutral",
+      "contrast": "standard",
+      "colours": {
+        "bg": "#12162A",
+        "surface": "#1B2039",
+        "surface-raised": "#242A48",
+        "surface-sunken": "#0C0F1F",
+        "text-1": "#F2F4FB",
+        "text-2": "#C6CBDD",
+        "text-3": "#A2A9C2",
+        "icon-disabled": "#6E7594",
+        "border-subtle": "#30375A",
+        "grid-bar": "#3F4770",
+        "border-strong": "#7880A2",
+        "outline": "#C6CBDD",
+        "shadow-stamp": "#05070F",
+        "playhead": "#F2F4FB",
+        "accent": "#8EA6FF",
+        "accent-hover": "#A9BAFF",
+        "on-accent": "#12162A",
+        "accent-tint": "#39436C",
+        "chip": "#F2F4FB",
+        "on-chip": "#12162A",
+        "live": "#FF4D4D",
+        "on-live": "#12162A",
+        "ok": "#4FD69C",
+        "hazard": "#F2F4FB",
+        "hazard-paper": "#1B2039",
+        "focus": "#A9BCFF",
+        "scrim": "rgb(0 0 0 / .55)",
+        "on-track": "#12162A",
+        "meter-well": "#0A0D1A",
+        "meter-unlit": "#232944",
+        "meter-safe": "#3DDC97",
+        "meter-warm": "#FFD84D",
+        "meter-hot": "#FF9F45",
+        "meter-clip": "#FF5A68",
+        "meter-peak": "#F2F4FB",
+        "arc": "#8EA6FF",
+        "dial": "#0C0F1F",
+        "on-arc": "#12162A",
+        "lit-frame": "#F2F4FB",
+        "held": "#5270CF",
+        "keys-ivory": "#F2F4FB",
+        "keys-ebony": "#0C0F1F"
+      },
+      "tracks": [
+        {
+          "solid": "#FFA257",
+          "tint": "#5B4441",
+          "line": "#FFB579"
+        },
+        {
+          "solid": "#48A7F9",
+          "tint": "#28466F",
+          "line": "#6DB9FA"
+        },
+        {
+          "solid": "#F2C934",
+          "tint": "#574F38",
+          "line": "#F2C934"
+        },
+        {
+          "solid": "#B78BFF",
+          "tint": "#473E70",
+          "line": "#C5A2FF"
+        },
+        {
+          "solid": "#5BE3BE",
+          "tint": "#2D575E",
+          "line": "#5BE3BE"
+        },
+        {
+          "solid": "#FF6EB5",
+          "tint": "#5B365C",
+          "line": "#FF8BC4"
+        },
+        {
+          "solid": "#9EDF62",
+          "tint": "#405544",
+          "line": "#9EDF62"
+        },
+        {
+          "solid": "#CB967B",
+          "tint": "#4C414B",
+          "line": "#D5AB95"
+        }
+      ]
+    }
+  }
+}
