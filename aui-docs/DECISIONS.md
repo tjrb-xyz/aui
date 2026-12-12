@@ -1,0 +1,21 @@
+# aui: the owner's decisions
+
+Each entry is the owner's answer, verbatim and dated, with the question in brackets. Newer entries win over older ones and over `REQUIREMENTS.md` where they differ.
+
+---
+
+## 2026-12-12
+
+**[What is aui for, across projects?]** The owner, in the la7za project:
+
+> "ultimately i would like to maintain a UI thread common to the different mazika apps, that's why i also started the aui (audio-ui) project. It needs to be ongoing and constantly update per the requests of the different projects and provide reusable elements"
+
+So aui is the one place where the mazika apps' shared UI lives: mazika itself, la7za, audio-engine's optional UI, synthctrlr and the apps that follow. A project asks for a part; aui builds it once, and every app takes it from here. Requests are logged in `aui-docs/REQUESTS.md`.
+
+**[Q-01: Which licence should aui, the shared UI kit, use?]** The owner chose **"MIT"**.
+
+aui's own code is MIT (`LICENSE`). GPL-3.0-only mazika, la7za under whatever licence it takes, MIT extensions and synthctrlr's plugins can all bundle it. Third-party parts keep their own licences (`aui-docs/THIRD-PARTY.md`).
+
+**[Should aui hold mazika's Graphite and Sticker Deck themes for every app?]** The owner chose **"Yes, share them via aui"**, with this consequence on the card: "You confirm you own mazika's theme tokens; aui ships Graphite and Sticker Deck, so la7za looks like mazika even outside it."
+
+This replaces REQUIREMENTS §1.3 "Not a theme owner" and AUI-028 ("aui ships one neutral default theme"). aui ships the mazika family's themes as data (`tokens/`), Graphite first, and mazika takes them from aui when it switches (Q-06).
