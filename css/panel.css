@@ -1,0 +1,62 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Panel: a surface that holds one job.
+ *   <section class="mz-panel">
+ *     <header class="mz-panel__head"><h2 class="mz-title-panel">Chords</h2> <span class="mz-caption">…</span></header>
+ *     …
+ *   </section>
+ *   data-tone  raised (a nested panel) | sunken (a well: a waveform, a grid, a roll)
+ * Toolbar: <div class="mz-toolbar"> lays out a row of controls, wrapping; data-gap="tight".
+ * Stack: <div class="mz-stack"> spaces its children vertically.
+ */
+.mz-panel {
+  padding: 12px 14px;
+  border: var(--mz-line-divider) solid var(--mz-border-subtle);
+  border-radius: var(--mz-radius-lg);
+  background: var(--mz-surface);
+  color: var(--mz-text-1);
+}
+.mz-panel[data-tone="raised"] {
+  background: var(--mz-surface-raised);
+}
+.mz-panel[data-tone="sunken"] {
+  background: var(--mz-surface-sunken);
+}
+.mz-panel[aria-current="true"],
+.mz-panel[data-selected] {
+  outline: var(--mz-line-outline) solid var(--mz-outline);
+  outline-offset: -1px;
+  box-shadow: var(--mz-sel-shadow);
+}
+.mz-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+}
+.mz-panel__head > .mz-spacer {
+  flex: 1;
+}
+.mz-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.mz-toolbar[data-gap="tight"] {
+  gap: 4px;
+}
+.mz-spacer {
+  flex: 1;
+}
+.mz-stack > * + * {
+  margin-top: 12px;
+}
+.mz-divider {
+  height: 0;
+  margin: 12px 0;
+  border: 0;
+  border-top: var(--mz-line-divider) solid var(--mz-border-subtle);
+}

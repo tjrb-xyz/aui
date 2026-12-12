@@ -1,0 +1,66 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Properties: <dl class="mz-props"><dt>Tempo</dt><dd class="mz-mono">120 bpm</dd> …</dl>
+ * Value bar: a level from 0 to 1 drawn the way a value arc is: the arc colour inside a dial.
+ *   <span class="mz-bar" role="meter" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.6"
+ *         aria-label="Energy" style="--value: 0.6"></span>
+ * Well: <div class="mz-well"> holds a drawing (a waveform, a piano roll, a step grid):
+ *   the sunken surface, a 1px line. A canvas inside reads its colours from the tokens:
+ *   the waveform in --mz-text-2, what has played in --mz-arc, the playhead in --mz-playhead.
+ * Key: <span class="mz-key">8A</span>, a short code (a musical key, a Camelot number) in a box.
+ */
+.mz-props {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 8px 0;
+  font-size: var(--mz-size-dense);
+}
+.mz-props dt {
+  color: var(--mz-text-2);
+}
+.mz-props dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.mz-bar {
+  display: inline-block;
+  position: relative;
+  width: 48px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--mz-radius-sm);
+  background: var(--mz-dial);
+  vertical-align: middle;
+}
+.mz-bar::after {
+  content: "";
+  position: absolute;
+  inset: 1px auto 1px 1px;
+  width: calc((100% - 2px) * var(--value, 0));
+  border-radius: var(--mz-radius-sm);
+  background: var(--mz-arc);
+}
+.mz-well {
+  position: relative;
+  overflow: auto;
+  border: var(--mz-line-divider) solid var(--mz-border-strong);
+  border-radius: var(--mz-radius-md);
+  background: var(--mz-surface-sunken);
+}
+.mz-well > canvas {
+  display: block;
+  width: 100%;
+}
+.mz-key {
+  display: inline-block;
+  min-width: 2.6em;
+  padding: 0 4px;
+  border: 1px solid var(--mz-border-subtle);
+  border-radius: var(--mz-radius-sm);
+  background: var(--mz-surface-raised);
+  color: var(--mz-text-1);
+  font: var(--mz-weight-semibold) var(--mz-size-caption) / 18px var(--mz-font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

@@ -1,0 +1,90 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Pads: a grid of playable pads (a drum kit, a chord kit, a controller's layout).
+ *   <div class="mz-pads" style="--cols: 4">
+ *     <button class="mz-pad" data-track="1" aria-label="Pad 1, Kick, C1">
+ *       <span class="mz-pad__num">1</span><span class="mz-pad__name">Kick</span><span class="mz-pad__meta">C1</span>
+ *     </button> …
+ *   </div>
+ *   data-track  1-8 colours the pad's identity edge (with its number, never colour alone)
+ *   data-hit    lit while the pad sounds (from a click, a key or MIDI); :active lights it too
+ *   data-empty  nothing loaded: a dashed outline and the words the app gives
+ *   aria-pressed true marks the pad that is selected for editing
+ */
+.mz-pads {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 6px;
+}
+.mz-pad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 56px;
+  aspect-ratio: var(--pad-aspect, 1.4);
+  padding: 6px 8px 6px 10px;
+  overflow: hidden;
+  border: var(--mz-line-control) solid var(--mz-border-strong);
+  border-radius: var(--mz-radius-md);
+  background: var(--mz-surface-raised);
+  color: var(--mz-text-1);
+  font: var(--mz-weight-regular) var(--mz-size-caption) / var(--mz-leading-caption) var(--mz-font-ui);
+  text-align: left;
+  box-shadow: var(--mz-stamp);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+.mz-pad::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--trk, var(--mz-border-strong));
+}
+.mz-pad:hover {
+  background: var(--mz-surface);
+}
+.mz-pad:is([data-hit], :active:not([data-empty])) {
+  border: 2px solid var(--mz-sel-frame);
+  background: var(--mz-accent);
+  color: var(--mz-on-accent);
+  box-shadow: none;
+  transform: translateY(var(--mz-press-shift));
+}
+.mz-pad[aria-pressed="true"] {
+  outline: var(--mz-line-outline) solid var(--mz-outline);
+  outline-offset: 1px;
+}
+.mz-pad[data-empty] {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+.mz-pad[data-empty]::before {
+  display: none;
+}
+.mz-pad__num {
+  color: inherit;
+  font: var(--mz-weight-bold) var(--mz-size-caption) / 1 var(--mz-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.mz-pad__name {
+  overflow: hidden;
+  font-weight: var(--mz-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mz-pad__meta {
+  overflow: hidden;
+  color: var(--mz-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mz-pad:is([data-hit], :active:not([data-empty])) .mz-pad__meta,
+.mz-pad[data-empty] :is(.mz-pad__name, .mz-pad__meta) {
+  color: inherit;
+}

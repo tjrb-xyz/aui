@@ -1,0 +1,93 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Button: <button class="mz-btn"> or <a class="mz-btn">.
+ *   data-variant  primary | quiet | destructive (default: secondary)
+ *   aria-pressed  true lights a latched button (a play toggle, a filter): the
+ *                 selection fill inside the 2px frame, so the state is a shape too
+ *   aria-disabled true keeps it focusable; say why in title or aria-describedby
+ *   data-icon     a square button that holds only a glyph; give it aria-label
+ *   data-size     small: a 24px face in every theme, for dense rows
+ */
+.mz-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--mz-btn-height);
+  min-width: var(--mz-target-min);
+  padding: 0 var(--mz-btn-pad);
+  border: var(--mz-line-control) solid var(--mz-border-strong);
+  border-radius: var(--mz-btn-radius);
+  background: var(--mz-surface);
+  color: var(--mz-text-1);
+  font: var(--mz-weight-semibold) var(--mz-size-dense) / var(--mz-leading-dense) var(--mz-font-ui);
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: var(--mz-stamp);
+  cursor: pointer;
+  user-select: none;
+  transition: transform var(--mz-dur-press) var(--mz-ease-out), box-shadow var(--mz-dur-press) var(--mz-ease-out);
+}
+.mz-btn:hover {
+  background: var(--mz-surface-raised);
+}
+.mz-btn:active:not([aria-disabled="true"]):not(:disabled) {
+  transform: translateY(var(--mz-press-shift));
+  box-shadow: none;
+}
+.mz-btn[data-variant="primary"] {
+  border-color: var(--mz-accent);
+  background: var(--mz-accent);
+  color: var(--mz-on-accent);
+}
+.mz-btn[data-variant="primary"]:hover {
+  border-color: var(--mz-accent-hover);
+  background: var(--mz-accent-hover);
+}
+.mz-btn[data-variant="quiet"] {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.mz-btn[data-variant="quiet"]:hover {
+  background: var(--mz-surface-raised);
+}
+/* Destructive: an ink outline and a verb (and a confirmation); never a red fill. */
+.mz-btn[data-variant="destructive"] {
+  border: var(--mz-line-outline) solid var(--mz-outline);
+}
+.mz-btn[aria-pressed="true"] {
+  border: 2px solid var(--mz-sel-frame);
+  background: var(--mz-sel-bg);
+  color: var(--mz-sel-fg);
+  box-shadow: var(--mz-sel-shadow);
+}
+.mz-btn[data-icon] {
+  width: max(var(--mz-btn-height), var(--mz-target-min));
+  padding: 0;
+}
+.mz-btn[data-size="small"] {
+  min-height: 24px;
+  padding: 0 8px;
+  font-size: var(--mz-size-caption);
+}
+.mz-btn[data-size="small"][data-icon] {
+  width: 24px;
+  padding: 0;
+}
+/* Disabled dims nothing you read: the line turns dashed and the cursor says no. */
+.mz-btn[aria-disabled="true"],
+.mz-btn:disabled {
+  border-style: dashed;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+.mz-btn[aria-disabled="true"] svg,
+.mz-btn:disabled svg {
+  color: var(--mz-icon-disabled);
+}
+.mz-btn svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
