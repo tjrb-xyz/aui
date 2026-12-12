@@ -1,0 +1,188 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>aui gallery</title>
+<link rel="stylesheet" href="../dist/fonts.css">
+<link rel="stylesheet" href="../dist/tokens.css">
+<link rel="stylesheet" href="../dist/aui.css">
+<script src="../dist/appearance.js"></script>
+<script>mzAppearance.apply(Object.assign({ theme: "graphite" }, Object.fromEntries(new URLSearchParams(location.search))));</script>
+<style>
+  .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  .g-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .g-swatch { display: flex; align-items: center; gap: 6px; }
+  .g-toast .mz-toast { position: static; transform: none; display: inline-flex; }
+  .g-swatch i { width: 20px; height: 20px; border-radius: var(--mz-radius-sm); border: 1px solid var(--mz-border-subtle); }
+</style>
+</head>
+<body class="mz-app">
+<header class="mz-appbar">
+  <span class="mz-appbar__mark">aui</span>
+  <nav class="mz-seg" role="tablist" aria-label="Views">
+    <button class="mz-seg__option" role="tab" aria-selected="true">Parts</button>
+    <button class="mz-seg__option" role="tab" aria-selected="false">Tokens</button>
+    <button class="mz-seg__option" role="tab" aria-selected="false">Pads</button>
+  </nav>
+  <span class="mz-appbar__status mz-caption" id="status"></span>
+</header>
+<main class="mz-view mz-stack">
+  <section class="mz-panel">
+    <header class="mz-panel__head"><h1 class="mz-title-view">Appearance</h1><span class="mz-caption">Settings live on &lt;html&gt;; CSS does the switching.</span></header>
+    <div class="mz-toolbar" id="settings"></div>
+  </section>
+
+  <div class="g-grid">
+    <section class="mz-panel">
+      <header class="mz-panel__head"><h2 class="mz-title-panel">Buttons</h2></header>
+      <div class="mz-toolbar">
+        <button class="mz-btn">Secondary</button>
+        <button class="mz-btn" data-variant="primary">Primary</button>
+        <button class="mz-btn" data-variant="quiet">Quiet</button>
+        <button class="mz-btn" data-variant="destructive">Move to Trash…</button>
+      </div>
+      <div class="mz-toolbar">
+        <button class="mz-btn" data-icon aria-pressed="false" aria-label="Play">▶</button>
+        <button class="mz-btn" data-icon aria-pressed="true" aria-label="Pause">❚❚</button>
+        <button class="mz-btn" aria-pressed="true">Loop on</button>
+        <button class="mz-btn" aria-disabled="true" title="Nothing to export yet">Export</button>
+        <button class="mz-btn" data-size="small">Small</button>
+      </div>
+    </section>
+
+    <section class="mz-panel">
+      <header class="mz-panel__head"><h2 class="mz-title-panel">Fields</h2></header>
+      <input class="mz-field" type="search" placeholder="Search: dusty kick bpm:85..95 key:Am">
+      <div class="mz-toolbar">
+        <label class="mz-label">Tempo <input class="mz-field" type="number" value="120" style="width:72px"></label>
+        <label class="mz-label">Key <select class="mz-field"><option>A minor</option><option>C major</option></select></label>
+        <label class="mz-label"><input type="checkbox" class="mz-check" checked> Bass note</label>
+      </div>
+      <div class="mz-toolbar">
+        <label class="mz-toggle"><input type="checkbox" role="switch" class="mz-toggle__input" checked><span class="mz-toggle__track" aria-hidden="true"><span class="mz-toggle__thumb"></span></span>Autoplay <span class="mz-toggle__state">On</span></label>
+        <label class="mz-toggle"><input type="checkbox" role="switch" class="mz-toggle__input"><span class="mz-toggle__track" aria-hidden="true"><span class="mz-toggle__thumb"></span></span>Random start <span class="mz-toggle__state">Off</span></label>
+      </div>
+    </section>
+
+    <section class="mz-panel">
+      <header class="mz-panel__head"><h2 class="mz-title-panel">Segmented</h2></header>
+      <div class="mz-toolbar">
+        <div class="mz-seg" role="radiogroup" aria-label="Shape">
+          <button class="mz-seg__option" role="radio" aria-checked="false">Rise</button>
+          <button class="mz-seg__option" role="radio" aria-checked="true">Peak</button>
+          <button class="mz-seg__option" role="radio" aria-checked="false">Wave</button>
+        </div>
+        <div class="mz-seg" data-size="small" role="radiogroup" aria-label="Unit">
+          <button class="mz-seg__option" role="radio" aria-checked="true">Bars</button>
+          <button class="mz-seg__option" role="radio" aria-checked="false">Time</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="mz-panel">
+      <header class="mz-panel__head"><h2 class="mz-title-panel">Tags and pills</h2></header>
+      <div class="mz-toolbar">
+        <span class="mz-tag" data-kind="fill">DEMO</span>
+        <span class="mz-tag" data-kind="dotted">SIM</span>
+        <span class="mz-tag">Planned</span>
+        <span class="mz-tag" data-kind="live">LIVE</span>
+        <span class="mz-tag" data-kind="hazard">CLIP</span>
+        <span class="mz-tag" data-kind="ok">Saved</span>
+      </div>
+      <div class="mz-pills">
+        <button class="mz-pill"><span class="mz-pill__ns">genre:</span>trap</button>
+        <button class="mz-pill" aria-pressed="true"><span class="mz-pill__ns">kind:</span>loop</button>
+        <button class="mz-pill"><span class="mz-pill__ns">instrument:</span>kick<span class="mz-pill__x" aria-hidden="true">×</span></button>
+        <button class="mz-pill">is:fav</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="mz-panel">
+    <header class="mz-panel__head"><h2 class="mz-title-panel">List</h2><span class="mz-caption">Hover, selection and the row that plays</span></header>
+    <div class="mz-list" role="list">
+      <div class="mz-row" role="listitem" data-interactive>
+        <button class="mz-btn" data-icon aria-pressed="false" aria-label="Play">▶</button>
+        <div class="mz-row__main"><div class="mz-row__title">Dusty kick 04</div><div class="mz-row__meta">one-shot · 120 ms · local</div></div>
+        <div class="mz-row__end"><span class="mz-key">8A</span><span class="mz-bar" style="--value:.3" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.3"></span></div>
+      </div>
+      <div class="mz-row" role="listitem" data-interactive data-now>
+        <button class="mz-btn" data-icon aria-pressed="true" aria-label="Pause">❚❚</button>
+        <div class="mz-row__main"><div class="mz-row__title">Night drive loop</div><div class="mz-row__meta">loop · 92 bpm · Am · 0:08 · playing</div></div>
+        <div class="mz-row__end"><span class="mz-key">8A</span><span class="mz-bar" style="--value:.7" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.7"></span></div>
+      </div>
+      <div class="mz-row" role="listitem" data-interactive aria-selected="true">
+        <button class="mz-btn" data-icon aria-pressed="false" aria-label="Play">▶</button>
+        <div class="mz-row__main"><div class="mz-row__title">Rhodes chords in F</div><div class="mz-row__meta">loop · 84 bpm · F · 0:16 · selected</div></div>
+        <div class="mz-row__end"><span class="mz-key">7B</span><span class="mz-bar" style="--value:.5" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.5"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="g-grid">
+    <section class="mz-panel">
+      <header class="mz-panel__head"><h2 class="mz-title-panel">Pads</h2><span class="mz-caption">Pad 2 is sounding, pad 5 is selected</span></header>
+      <div class="mz-pads" style="--cols:4">
+        <button class="mz-pad" data-track="1"><span class="mz-pad__num">1</span><span class="mz-pad__name">Kick</span><span class="mz-pad__meta">C1</span></button>
+        <button class="mz-pad" data-track="2" data-hit><span class="mz-pad__num">2</span><span class="mz-pad__name">Snare</span><span class="mz-pad__meta">D1</span></button>
+        <button class="mz-pad" data-track="3"><span class="mz-pad__num">3</span><span class="mz-pad__name">Hat</span><span class="mz-pad__meta">F#1</span></button>
+        <button class="mz-pad" data-track="4"><span class="mz-pad__num">4</span><span class="mz-pad__name">Open hat</span><span class="mz-pad__meta">A#1</span></button>
+        <button class="mz-pad" data-track="5" aria-pressed="true"><span class="mz-pad__num">5</span><span class="mz-pad__name">Clap</span><span class="mz-pad__meta">D#1</span></button>
+        <button class="mz-pad" data-track="6"><span class="mz-pad__num">6</span><span class="mz-pad__name">Rim</span><span class="mz-pad__meta">C#1</span></button>
+        <button class="mz-pad" data-empty><span class="mz-pad__num">7</span><span class="mz-pad__name">Empty</span><span class="mz-pad__meta">Drop a sound</span></button>
+        <button class="mz-pad" data-empty><span class="mz-pad__num">8</span><span class="mz-pad__name">Empty</span><span class="mz-pad__meta">Drop a sound</span></button>
+      </div>
+    </section>
+
+    <section class="mz-panel">
+      <header class="mz-panel__head"><h2 class="mz-title-panel">Banners and data</h2></header>
+      <div class="mz-stack">
+        <div class="mz-banner" role="status">Shown inside mazika: the theme follows the host. <button class="mz-btn" data-size="small">Details</button></div>
+        <div class="mz-banner" data-kind="warning" role="status">Not saving: the library folder is full.</div>
+        <dl class="mz-props"><dt>Tempo</dt><dd class="mz-mono">120.0 bpm</dd><dt>Key</dt><dd>A minor <span class="mz-key">8A</span></dd><dt>Length</dt><dd class="mz-mono">0:08.000</dd></dl>
+        <div class="mz-well" style="height:56px"></div>
+        <div class="g-toast"><div class="mz-toast" role="status" data-open>Added to the setlist <button class="mz-btn" data-size="small" data-variant="quiet" style="color:inherit">Undo</button></div></div>
+        <p class="mz-caption">Keys: <span class="mz-kbd">Space</span> play · <span class="mz-kbd">N</span> next · <a class="mz-link" href="#">a link</a></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="mz-panel">
+    <header class="mz-panel__head"><h2 class="mz-title-panel">Colour roles</h2><span class="mz-caption">The current palette</span></header>
+    <div class="g-swatches" id="swatches"></div>
+  </section>
+</main>
+<script>
+"use strict";
+const root = document.documentElement;
+const labels = { theme: { graphite: "Graphite", mazika: "Sticker Deck" } };
+const box = document.getElementById("settings");
+for (const [key, values] of Object.entries(mzAppearance.SETTINGS)) {
+  if (key === "density" || key === "motion") continue;
+  const seg = document.createElement("div");
+  seg.className = "mz-seg"; seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", key);
+  const current = root.getAttribute("data-" + key) || (key === "theme" ? "graphite" : key === "tint" ? "neutral" : "system");
+  for (const v of values) {
+    const b = document.createElement("button");
+    b.className = "mz-seg__option"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(v === current));
+    b.textContent = (labels[key] && labels[key][v]) || v[0].toUpperCase() + v.slice(1);
+    b.onclick = () => { mzAppearance.apply({ [key]: v }); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b))); paint(); };
+    seg.append(b);
+  }
+  const l = document.createElement("span"); l.className = "mz-caption"; l.textContent = key[0].toUpperCase() + key.slice(1);
+  box.append(l, seg);
+}
+fetch("../dist/tokens.json").then(r => r.json()).then(t => { window.roles = t.roles; paint(); }).catch(() => {});
+function paint() {
+  const cs = getComputedStyle(root);
+  document.getElementById("status").textContent = ["theme", "mode", "tint", "contrast"].map(k => root.getAttribute("data-" + k) || "").filter(Boolean).join(" · ");
+  const s = document.getElementById("swatches");
+  if (!window.roles) return;
+  s.replaceChildren(...window.roles.map(r => { const d = document.createElement("div"); d.className = "g-swatch mz-caption"; const i = document.createElement("i"); i.style.background = `var(--mz-${r})`; d.append(i, r + " " + cs.getPropertyValue("--mz-" + r).trim()); return d; }));
+}
+</script>
+</body>
+</html>

@@ -29,8 +29,8 @@ aui is an ongoing thread. A project (mazika, la7za, …) asks for a part or a ch
 
 ## Commands
 ```
-node scripts/build.mjs        # dist/: tokens.css, tokens.json, aui.css, fonts.css, fonts/
-node --test test/             # contrast, generated CSS, cascade layer, names, provenance, headers
+node scripts/build.mjs        # dist/ and aui-docs/PARTS.md (--check: fail if out of date)
+node --test                   # contrast, generated CSS, cascade layer, names, provenance, headers
 node scripts/shot.mjs         # gallery screenshots (Playwright, preinstalled Chromium)
 ```
 Open `gallery/index.html` after a build to see every part in every theme.
