@@ -23,6 +23,7 @@
   background: var(--mz-surface);
 }
 .mz-appbar__mark {
+  margin: 0;
   font: var(--mz-weight-bold) 1.0625rem / 1 var(--mz-font-display);
   letter-spacing: 0.01em;
 }

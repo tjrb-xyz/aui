@@ -38,6 +38,9 @@ Fields: <input class="mz-field">, <select class="mz-field">, <textarea class="mz
 A label: <label class="mz-label">Name <input class="mz-field"></label> (inline), or
   <label class="mz-label" data-stack> for the label above.
 Checkboxes and radios: <input type="checkbox" class="mz-check">.
+Native fields: a plain HTML page whose markup has bare inputs puts class="mz-native" on a
+  container (often <body>); its text inputs, selects, textareas, checkboxes and radios then
+  look like the parts above, at zero specificity, so the page's own layout rules still win.
 ```
 
 ## segmented

@@ -5,8 +5,12 @@
  * A label: <label class="mz-label">Name <input class="mz-field"></label> (inline), or
  *   <label class="mz-label" data-stack> for the label above.
  * Checkboxes and radios: <input type="checkbox" class="mz-check">.
+ * Native fields: a plain HTML page whose markup has bare inputs puts class="mz-native" on a
+ *   container (often <body>); its text inputs, selects, textareas, checkboxes and radios then
+ *   look like the parts above, at zero specificity, so the page's own layout rules still win.
  */
-.mz-field {
+.mz-field,
+:where(.mz-native) :where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"], input[type="password"], input[type="time"], input[type="date"], select, textarea) {
   min-height: var(--mz-btn-height);
   min-width: 0;
   padding: 0 8px;
@@ -16,30 +20,37 @@
   color: var(--mz-text-1);
   font: var(--mz-weight-regular) var(--mz-size-body) / var(--mz-leading-body) var(--mz-font-ui);
 }
-.mz-field::placeholder {
+.mz-field::placeholder,
+:where(.mz-native) :where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"], input[type="password"], input[type="time"], input[type="date"], select, textarea)::placeholder {
   color: var(--mz-text-3);
   opacity: 1;
 }
-.mz-field:hover {
+.mz-field:hover,
+:where(.mz-native) :where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"], input[type="password"], input[type="time"], input[type="date"], select, textarea):hover {
   border-color: var(--mz-text-2);
 }
-.mz-field:focus-visible {
+.mz-field:focus-visible,
+:where(.mz-native) :where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"], input[type="password"], input[type="time"], input[type="date"], select, textarea):focus-visible {
   outline: var(--mz-focus-width) solid var(--mz-focus);
   outline-offset: var(--mz-focus-offset);
 }
 .mz-field[type="search"],
+:where(.mz-native) :where(input[type="search"]),
 .mz-field[data-width="fill"] {
   width: 100%;
 }
-.mz-field[type="number"] {
+.mz-field[type="number"],
+:where(.mz-native) :where(input[type="number"]) {
   font-family: var(--mz-font-mono);
   font-variant-numeric: tabular-nums;
 }
-select.mz-field {
+select.mz-field,
+:where(.mz-native) :where(select) {
   padding-right: 4px;
   cursor: pointer;
 }
-textarea.mz-field {
+textarea.mz-field,
+:where(.mz-native) :where(textarea) {
   display: block;
   width: 100%;
   min-height: 72px;
@@ -49,7 +60,8 @@ textarea.mz-field {
 textarea.mz-field[data-mono] {
   font: var(--mz-weight-regular) var(--mz-size-caption) / var(--mz-leading-caption) var(--mz-font-mono);
 }
-.mz-field:disabled {
+.mz-field:disabled,
+:where(.mz-native) :where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"], input[type="password"], input[type="time"], input[type="date"], select, textarea):disabled {
   border-style: dashed;
   cursor: not-allowed;
 }
@@ -74,7 +86,8 @@ textarea.mz-field[data-mono] {
   color: var(--mz-text-1);
 }
 
-.mz-check {
+.mz-check,
+:where(.mz-native) :where(input[type="checkbox"], input[type="radio"]) {
   width: 16px;
   height: 16px;
   margin: 0;
