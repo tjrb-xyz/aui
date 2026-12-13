@@ -2,14 +2,14 @@
 /*
  * App bar: the top of an app's own window: its wordmark, its views as tabs, and a status line.
  * A host that frames the app (mazika's rail) hides it: put data-embedded on <html> or the bar.
- *   <header class="mz-appbar">
- *     <span class="mz-appbar__mark">la7za</span>
- *     <nav class="mz-seg" role="tablist" aria-label="Views">…</nav>
- *     <span class="mz-appbar__status mz-caption">1,204 sounds</span>
+ *   <header class="aui-appbar">
+ *     <span class="aui-appbar__mark">la7za</span>
+ *     <nav class="aui-seg" role="tablist" aria-label="Views">…</nav>
+ *     <span class="aui-appbar__status aui-caption">1,204 sounds</span>
  *   </header>
- *   <main class="mz-view">…</main>
+ *   <main class="aui-view">…</main>
  */
-.mz-appbar {
+.aui-appbar {
   position: sticky;
   top: 0;
   z-index: 20;
@@ -19,34 +19,34 @@
   gap: 8px 14px;
   min-height: 44px;
   padding: 6px 14px;
-  border-bottom: var(--mz-line-divider) solid var(--mz-border-strong);
-  background: var(--mz-surface);
+  border-bottom: var(--aui-line-divider) solid var(--aui-border-strong);
+  background: var(--aui-surface);
 }
-.mz-appbar__mark {
+.aui-appbar__mark {
   margin: 0;
-  font: var(--mz-weight-bold) 1.0625rem / 1 var(--mz-font-display);
+  font: var(--aui-weight-bold) 1.0625rem / 1 var(--aui-font-display);
   letter-spacing: 0.01em;
 }
-.mz-appbar__status {
+.aui-appbar__status {
   margin-left: auto;
-  color: var(--mz-text-2);
+  color: var(--aui-text-2);
   font-variant-numeric: tabular-nums;
 }
-[data-embedded] .mz-appbar,
-.mz-appbar[data-embedded] {
+[data-embedded] .aui-appbar,
+.aui-appbar[data-embedded] {
   display: none;
 }
-.mz-view {
+.aui-view {
   max-width: 1120px;
   margin: 0 auto;
   padding: 14px;
 }
-[data-embedded] .mz-view {
+[data-embedded] .aui-view {
   max-width: none;
   padding: 8px;
 }
 @media (max-width: 640px) {
-  .mz-appbar__status {
+  .aui-appbar__status {
     width: 100%;
     margin-left: 0;
   }

@@ -1,66 +1,66 @@
 /* SPDX-License-Identifier: MIT */
 /*
- * Properties: <dl class="mz-props"><dt>Tempo</dt><dd class="mz-mono">120 bpm</dd> …</dl>
+ * Properties: <dl class="aui-props"><dt>Tempo</dt><dd class="aui-mono">120 bpm</dd> …</dl>
  * Value bar: a level from 0 to 1 drawn the way a value arc is: the arc colour inside a dial.
- *   <span class="mz-bar" role="meter" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.6"
+ *   <span class="aui-bar" role="meter" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.6"
  *         aria-label="Energy" style="--value: 0.6"></span>
- * Well: <div class="mz-well"> holds a drawing (a waveform, a piano roll, a step grid):
+ * Well: <div class="aui-well"> holds a drawing (a waveform, a piano roll, a step grid):
  *   the sunken surface, a 1px line. A canvas inside reads its colours from the tokens:
- *   the waveform in --mz-text-2, what has played in --mz-arc, the playhead in --mz-playhead.
- * Key: <span class="mz-key">8A</span>, a short code (a musical key, a Camelot number) in a box.
+ *   the waveform in --aui-text-2, what has played in --aui-arc, the playhead in --aui-playhead.
+ * Key: <span class="aui-key">8A</span>, a short code (a musical key, a Camelot number) in a box.
  */
-.mz-props {
+.aui-props {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   gap: 4px 12px;
   margin: 8px 0;
-  font-size: var(--mz-size-dense);
+  font-size: var(--aui-size-dense);
 }
-.mz-props dt {
-  color: var(--mz-text-2);
+.aui-props dt {
+  color: var(--aui-text-2);
 }
-.mz-props dd {
+.aui-props dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
-.mz-bar {
+.aui-bar {
   display: inline-block;
   position: relative;
   width: 48px;
   height: 6px;
   overflow: hidden;
-  border-radius: var(--mz-radius-sm);
-  background: var(--mz-dial);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-dial);
   vertical-align: middle;
 }
-.mz-bar::after {
+.aui-bar::after {
   content: "";
   position: absolute;
   inset: 1px auto 1px 1px;
   width: calc((100% - 2px) * var(--value, 0));
-  border-radius: var(--mz-radius-sm);
-  background: var(--mz-arc);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-arc);
 }
-.mz-well {
+.aui-well {
   position: relative;
   overflow: auto;
-  border: var(--mz-line-divider) solid var(--mz-border-strong);
-  border-radius: var(--mz-radius-md);
-  background: var(--mz-surface-sunken);
+  border: var(--aui-line-divider) solid var(--aui-border-strong);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-sunken);
 }
-.mz-well > canvas {
+.aui-well > canvas {
   display: block;
   width: 100%;
 }
-.mz-key {
+.aui-key {
   display: inline-block;
   min-width: 2.6em;
   padding: 0 4px;
-  border: 1px solid var(--mz-border-subtle);
-  border-radius: var(--mz-radius-sm);
-  background: var(--mz-surface-raised);
-  color: var(--mz-text-1);
-  font: var(--mz-weight-semibold) var(--mz-size-caption) / 18px var(--mz-font-mono);
+  border: 1px solid var(--aui-border-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-semibold) var(--aui-size-caption) / 18px var(--aui-font-mono);
   font-variant-numeric: tabular-nums;
   text-align: center;
 }

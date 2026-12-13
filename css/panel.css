@@ -1,62 +1,62 @@
 /* SPDX-License-Identifier: MIT */
 /*
  * Panel: a surface that holds one job.
- *   <section class="mz-panel">
- *     <header class="mz-panel__head"><h2 class="mz-title-panel">Chords</h2> <span class="mz-caption">…</span></header>
+ *   <section class="aui-panel">
+ *     <header class="aui-panel__head"><h2 class="aui-title-panel">Chords</h2> <span class="aui-caption">…</span></header>
  *     …
  *   </section>
  *   data-tone  raised (a nested panel) | sunken (a well: a waveform, a grid, a roll)
- * Toolbar: <div class="mz-toolbar"> lays out a row of controls, wrapping; data-gap="tight".
- * Stack: <div class="mz-stack"> spaces its children vertically.
+ * Toolbar: <div class="aui-toolbar"> lays out a row of controls, wrapping; data-gap="tight".
+ * Stack: <div class="aui-stack"> spaces its children vertically.
  */
-.mz-panel {
+.aui-panel {
   padding: 12px 14px;
-  border: var(--mz-line-divider) solid var(--mz-border-subtle);
-  border-radius: var(--mz-radius-lg);
-  background: var(--mz-surface);
-  color: var(--mz-text-1);
+  border: var(--aui-line-divider) solid var(--aui-border-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface);
+  color: var(--aui-text-1);
 }
-.mz-panel[data-tone="raised"] {
-  background: var(--mz-surface-raised);
+.aui-panel[data-tone="raised"] {
+  background: var(--aui-surface-raised);
 }
-.mz-panel[data-tone="sunken"] {
-  background: var(--mz-surface-sunken);
+.aui-panel[data-tone="sunken"] {
+  background: var(--aui-surface-sunken);
 }
-.mz-panel[aria-current="true"],
-.mz-panel[data-selected] {
-  outline: var(--mz-line-outline) solid var(--mz-outline);
+.aui-panel[aria-current="true"],
+.aui-panel[data-selected] {
+  outline: var(--aui-line-outline) solid var(--aui-outline);
   outline-offset: -1px;
-  box-shadow: var(--mz-sel-shadow);
+  box-shadow: var(--aui-sel-shadow);
 }
-.mz-panel__head {
+.aui-panel__head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 4px 10px;
   margin-bottom: 6px;
 }
-.mz-panel__head > .mz-spacer {
+.aui-panel__head > .aui-spacer {
   flex: 1;
 }
-.mz-toolbar {
+.aui-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin: 8px 0;
 }
-.mz-toolbar[data-gap="tight"] {
+.aui-toolbar[data-gap="tight"] {
   gap: 4px;
 }
-.mz-spacer {
+.aui-spacer {
   flex: 1;
 }
-.mz-stack > * + * {
+.aui-stack > * + * {
   margin-top: 12px;
 }
-.mz-divider {
+.aui-divider {
   height: 0;
   margin: 12px 0;
   border: 0;
-  border-top: var(--mz-line-divider) solid var(--mz-border-subtle);
+  border-top: var(--aui-line-divider) solid var(--aui-border-subtle);
 }

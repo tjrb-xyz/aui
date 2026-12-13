@@ -1,108 +1,108 @@
 /* SPDX-License-Identifier: MIT */
 /*
  * Tag: a static word in a shape. The app supplies the word; aui supplies the shape.
- *   <span class="mz-tag" data-kind="fill">DEMO</span>
+ *   <span class="aui-tag" data-kind="fill">DEMO</span>
  *   data-kind  fill (ink fill, paper words) | dotted (unmeasured, simulated) |
  *              solid (a 1px line: planned, a count) | live (the live hue) |
  *              hazard (a warning: hazard tape on the leading edge)
  * Caps only for 3-4 letter tags; everything else is sentence case.
  *
  * Pill: a clickable chip, for tags on an item or filters.
- *   <button class="mz-pill" aria-pressed="false"><span class="mz-pill__ns">genre:</span>trap</button>
+ *   <button class="aui-pill" aria-pressed="false"><span class="aui-pill__ns">genre:</span>trap</button>
  *   aria-pressed true lights it like any latched button. A trailing
- *   <span class="mz-pill__x" aria-hidden="true">×</span> marks a removable one.
+ *   <span class="aui-pill__x" aria-hidden="true">×</span> marks a removable one.
  */
-.mz-tag {
+.aui-tag {
   display: inline-flex;
   align-items: center;
   flex: none;
   height: 20px;
   padding: 0 6px;
   border: 1px solid transparent;
-  border-radius: var(--mz-radius-sm);
-  font: var(--mz-weight-bold) var(--mz-size-caption) / 1 var(--mz-font-ui);
-  letter-spacing: var(--mz-tag-tracking);
+  border-radius: var(--aui-radius-sm);
+  font: var(--aui-weight-bold) var(--aui-size-caption) / 1 var(--aui-font-ui);
+  letter-spacing: var(--aui-tag-tracking);
   white-space: nowrap;
   vertical-align: middle;
 }
-.mz-tag,
-.mz-tag[data-kind="solid"] {
-  border-color: var(--mz-text-2);
-  background: var(--mz-surface);
-  color: var(--mz-text-2);
-  font-weight: var(--mz-weight-semibold);
+.aui-tag,
+.aui-tag[data-kind="solid"] {
+  border-color: var(--aui-text-2);
+  background: var(--aui-surface);
+  color: var(--aui-text-2);
+  font-weight: var(--aui-weight-semibold);
   letter-spacing: 0;
 }
-.mz-tag[data-kind="fill"] {
-  border-color: var(--mz-chip);
-  background: var(--mz-chip);
-  color: var(--mz-on-chip);
-  font-weight: var(--mz-weight-bold);
-  letter-spacing: var(--mz-tag-tracking);
+.aui-tag[data-kind="fill"] {
+  border-color: var(--aui-chip);
+  background: var(--aui-chip);
+  color: var(--aui-on-chip);
+  font-weight: var(--aui-weight-bold);
+  letter-spacing: var(--aui-tag-tracking);
 }
-.mz-tag[data-kind="dotted"] {
-  border: 1.5px dotted var(--mz-outline);
-  color: var(--mz-text-1);
+.aui-tag[data-kind="dotted"] {
+  border: 1.5px dotted var(--aui-outline);
+  color: var(--aui-text-1);
 }
-.mz-tag[data-kind="live"] {
-  border-color: var(--mz-live);
-  background: var(--mz-live);
-  color: var(--mz-on-live);
-  font-weight: var(--mz-weight-bold);
+.aui-tag[data-kind="live"] {
+  border-color: var(--aui-live);
+  background: var(--aui-live);
+  color: var(--aui-on-live);
+  font-weight: var(--aui-weight-bold);
 }
-.mz-tag[data-kind="hazard"] {
+.aui-tag[data-kind="hazard"] {
   position: relative;
   overflow: hidden;
   padding-left: 12px;
-  border: var(--mz-line-control) solid var(--mz-outline);
-  color: var(--mz-text-1);
+  border: var(--aui-line-control) solid var(--aui-outline);
+  color: var(--aui-text-1);
 }
-.mz-tag[data-kind="hazard"]::before {
+.aui-tag[data-kind="hazard"]::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
   width: 6px;
-  background: var(--mz-hazard-stripes);
+  background: var(--aui-hazard-stripes);
 }
-.mz-tag[data-kind="ok"] {
-  border-color: var(--mz-ok);
-  color: var(--mz-ok);
+.aui-tag[data-kind="ok"] {
+  border-color: var(--aui-ok);
+  color: var(--aui-ok);
 }
 
-.mz-pill {
+.aui-pill {
   display: inline-flex;
   align-items: center;
   gap: 2px;
   min-height: 24px;
   padding: 0 8px;
-  border: var(--mz-line-control) solid var(--mz-border-subtle);
-  border-radius: var(--mz-btn-radius);
-  background: var(--mz-surface-raised);
-  color: var(--mz-text-1);
-  font: var(--mz-weight-semibold) var(--mz-size-caption) / 1 var(--mz-font-ui);
+  border: var(--aui-line-control) solid var(--aui-border-subtle);
+  border-radius: var(--aui-btn-radius);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-semibold) var(--aui-size-caption) / 1 var(--aui-font-ui);
   white-space: nowrap;
   cursor: pointer;
 }
-.mz-pill:hover {
-  border-color: var(--mz-border-strong);
+.aui-pill:hover {
+  border-color: var(--aui-border-strong);
 }
-.mz-pill__ns {
-  color: var(--mz-text-2);
-  font-weight: var(--mz-weight-regular);
+.aui-pill__ns {
+  color: var(--aui-text-2);
+  font-weight: var(--aui-weight-regular);
 }
-.mz-pill__x {
+.aui-pill__x {
   margin-left: 4px;
-  color: var(--mz-text-2);
+  color: var(--aui-text-2);
 }
-.mz-pill[aria-pressed="true"] {
-  border: 2px solid var(--mz-sel-frame);
-  background: var(--mz-sel-bg);
-  color: var(--mz-sel-fg);
+.aui-pill[aria-pressed="true"] {
+  border: 2px solid var(--aui-sel-frame);
+  background: var(--aui-sel-bg);
+  color: var(--aui-sel-fg);
 }
-.mz-pill[aria-pressed="true"] :is(.mz-pill__ns, .mz-pill__x) {
+.aui-pill[aria-pressed="true"] :is(.aui-pill__ns, .aui-pill__x) {
   color: inherit;
 }
-.mz-pills {
+.aui-pills {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;

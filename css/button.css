@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: MIT */
 /*
- * Button: <button class="mz-btn"> or <a class="mz-btn">.
+ * Button: <button class="aui-btn"> or <a class="aui-btn">.
  *   data-variant  primary | quiet | destructive (default: secondary)
  *   aria-pressed  true lights a latched button (a play toggle, a filter): the
  *                 selection fill inside the 2px frame, so the state is a shape too
@@ -8,85 +8,85 @@
  *   data-icon     a square button that holds only a glyph; give it aria-label
  *   data-size     small: a 24px face in every theme, for dense rows
  */
-.mz-btn {
+.aui-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: var(--mz-btn-height);
-  min-width: var(--mz-target-min);
-  padding: 0 var(--mz-btn-pad);
-  border: var(--mz-line-control) solid var(--mz-border-strong);
-  border-radius: var(--mz-btn-radius);
-  background: var(--mz-surface);
-  color: var(--mz-text-1);
-  font: var(--mz-weight-semibold) var(--mz-size-dense) / var(--mz-leading-dense) var(--mz-font-ui);
+  min-height: var(--aui-btn-height);
+  min-width: var(--aui-target-min);
+  padding: 0 var(--aui-btn-pad);
+  border: var(--aui-line-control) solid var(--aui-border-strong);
+  border-radius: var(--aui-btn-radius);
+  background: var(--aui-surface);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-semibold) var(--aui-size-dense) / var(--aui-leading-dense) var(--aui-font-ui);
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: var(--mz-stamp);
+  box-shadow: var(--aui-stamp);
   cursor: pointer;
   user-select: none;
-  transition: transform var(--mz-dur-press) var(--mz-ease-out), box-shadow var(--mz-dur-press) var(--mz-ease-out);
+  transition: transform var(--aui-dur-press) var(--aui-ease-out), box-shadow var(--aui-dur-press) var(--aui-ease-out);
 }
-.mz-btn:hover {
-  background: var(--mz-surface-raised);
+.aui-btn:hover {
+  background: var(--aui-surface-raised);
 }
-.mz-btn:active:not([aria-disabled="true"]):not(:disabled) {
-  transform: translateY(var(--mz-press-shift));
+.aui-btn:active:not([aria-disabled="true"]):not(:disabled) {
+  transform: translateY(var(--aui-press-shift));
   box-shadow: none;
 }
-.mz-btn[data-variant="primary"] {
-  border-color: var(--mz-accent);
-  background: var(--mz-accent);
-  color: var(--mz-on-accent);
+.aui-btn[data-variant="primary"] {
+  border-color: var(--aui-accent);
+  background: var(--aui-accent);
+  color: var(--aui-on-accent);
 }
-.mz-btn[data-variant="primary"]:hover {
-  border-color: var(--mz-accent-hover);
-  background: var(--mz-accent-hover);
+.aui-btn[data-variant="primary"]:hover {
+  border-color: var(--aui-accent-hover);
+  background: var(--aui-accent-hover);
 }
-.mz-btn[data-variant="quiet"] {
+.aui-btn[data-variant="quiet"] {
   border-color: transparent;
   background: transparent;
   box-shadow: none;
 }
-.mz-btn[data-variant="quiet"]:hover {
-  background: var(--mz-surface-raised);
+.aui-btn[data-variant="quiet"]:hover {
+  background: var(--aui-surface-raised);
 }
 /* Destructive: an ink outline and a verb (and a confirmation); never a red fill. */
-.mz-btn[data-variant="destructive"] {
-  border: var(--mz-line-outline) solid var(--mz-outline);
+.aui-btn[data-variant="destructive"] {
+  border: var(--aui-line-outline) solid var(--aui-outline);
 }
-.mz-btn[aria-pressed="true"] {
-  border: 2px solid var(--mz-sel-frame);
-  background: var(--mz-sel-bg);
-  color: var(--mz-sel-fg);
-  box-shadow: var(--mz-sel-shadow);
+.aui-btn[aria-pressed="true"] {
+  border: 2px solid var(--aui-sel-frame);
+  background: var(--aui-sel-bg);
+  color: var(--aui-sel-fg);
+  box-shadow: var(--aui-sel-shadow);
 }
-.mz-btn[data-icon] {
-  width: max(var(--mz-btn-height), var(--mz-target-min));
+.aui-btn[data-icon] {
+  width: max(var(--aui-btn-height), var(--aui-target-min));
   padding: 0;
 }
-.mz-btn[data-size="small"] {
+.aui-btn[data-size="small"] {
   min-height: 24px;
   padding: 0 8px;
-  font-size: var(--mz-size-caption);
+  font-size: var(--aui-size-caption);
 }
-.mz-btn[data-size="small"][data-icon] {
+.aui-btn[data-size="small"][data-icon] {
   width: 24px;
   padding: 0;
 }
 /* Disabled dims nothing you read: the line turns dashed and the cursor says no. */
-.mz-btn[aria-disabled="true"],
-.mz-btn:disabled {
+.aui-btn[aria-disabled="true"],
+.aui-btn:disabled {
   border-style: dashed;
   box-shadow: none;
   cursor: not-allowed;
 }
-.mz-btn[aria-disabled="true"] svg,
-.mz-btn:disabled svg {
-  color: var(--mz-icon-disabled);
+.aui-btn[aria-disabled="true"] svg,
+.aui-btn:disabled svg {
+  color: var(--aui-icon-disabled);
 }
-.mz-btn svg {
+.aui-btn svg {
   flex: none;
   width: 16px;
   height: 16px;

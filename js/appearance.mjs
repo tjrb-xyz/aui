@@ -2,13 +2,13 @@
 // appearance: put a person's appearance settings on <html>, keep them, and take a host's theme.
 //
 // Framework-free. The build writes two files from this one: dist/appearance.mjs (an ES module)
-// and dist/appearance.js (a plain script that defines globalThis.mzAppearance), so a page with
+// and dist/appearance.js (a plain script that defines globalThis.auiAppearance), so a page with
 // no build step can use it too.
 //
 // Errors never vanish: every refusal reaches the app as a structured error
 // { source, sentence, cause } through the onError callback.
 
-export const PREFIX = "mz";
+export const PREFIX = "aui";
 
 /** The settings and the values each may take. A value outside its list is refused. */
 export const SETTINGS = Object.freeze({
@@ -96,8 +96,8 @@ let hostSheet = null;
  * Applies a host's theme (a ui.tokens message's body) to this document:
  *   scheme or mode  light | dark: the colour mode
  *   theme, tint, contrast, density, motion: as in SETTINGS
- *   tokens  { "--mz-bg": "#2A2A2A", … }: CSS custom properties that win over the bundled theme.
- *           Tokens under another prefix's role names (--mz-*) are taken as this prefix's.
+ *   tokens  { "--aui-bg": "#2A2A2A", … }: CSS custom properties that win over the bundled theme.
+ *           mazika's own names (--mz-*, what mazika's CSS reads today) are taken as aui's (--aui-*).
  *   fonts   [{ family, data: ArrayBuffer | Uint8Array, descriptors? }]: loaded with FontFace
  * Only custom properties with plain values are taken; anything else is refused with a sentence.
  * Returns { settings, tokens, fonts }: how many of each were applied.
@@ -114,7 +114,7 @@ export function applyHostTokens(body, { root = globalThis.document?.documentElem
     const decls = [];
     let refused = 0;
     for (const [rawName, value] of Object.entries(body.tokens).slice(0, MAX_TOKENS)) {
-      const name = rawName.replace(/^--mz-/, `--${prefix}-`);
+      const name = rawName.replace(/^--(?:mz|aui)-/, `--${prefix}-`);
       if (NAME.test(name) && typeof value === "string" && VALUE.test(value)) decls.push(`${name}: ${value.trim()} !important;`);
       else refused++;
     }

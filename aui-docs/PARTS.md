@@ -11,7 +11,7 @@ Source: `css/base.css`.
 ```text
 base: the app surface, text roles, focus and the helpers every part uses.
 Every colour is a token (dist/tokens.css). No part names a theme: the
-variant tokens (--mz-sel-*, --mz-btn-*, --mz-stamp) carry the difference.
+variant tokens (--aui-sel-*, --aui-btn-*, --aui-stamp) carry the difference.
 ```
 
 ## button
@@ -19,7 +19,7 @@ variant tokens (--mz-sel-*, --mz-btn-*, --mz-stamp) carry the difference.
 Source: `css/button.css`.
 
 ```text
-Button: <button class="mz-btn"> or <a class="mz-btn">.
+Button: <button class="aui-btn"> or <a class="aui-btn">.
   data-variant  primary | quiet | destructive (default: secondary)
   aria-pressed  true lights a latched button (a play toggle, a filter): the
                 selection fill inside the 2px frame, so the state is a shape too
@@ -33,13 +33,13 @@ Button: <button class="mz-btn"> or <a class="mz-btn">.
 Source: `css/field.css`.
 
 ```text
-Fields: <input class="mz-field">, <select class="mz-field">, <textarea class="mz-field">.
+Fields: <input class="aui-field">, <select class="aui-field">, <textarea class="aui-field">.
   type=search gets a full width by default; data-width="fill" fills any row.
-A label: <label class="mz-label">Name <input class="mz-field"></label> (inline), or
-  <label class="mz-label" data-stack> for the label above.
-Checkboxes and radios: <input type="checkbox" class="mz-check">.
-A plain slider: <input type="range" class="mz-range"> (mazika's faders and knobs come later).
-Native fields: a plain HTML page whose markup has bare inputs puts class="mz-native" on a
+A label: <label class="aui-label">Name <input class="aui-field"></label> (inline), or
+  <label class="aui-label" data-stack> for the label above.
+Checkboxes and radios: <input type="checkbox" class="aui-check">.
+A plain slider: <input type="range" class="aui-range"> (mazika's faders and knobs come later).
+Native fields: a plain HTML page whose markup has bare inputs puts class="aui-native" on a
   container (often <body>); its text inputs, selects, textareas, checkboxes and radios then
   look like the parts above, at zero specificity, so the page's own layout rules still win.
 ```
@@ -50,8 +50,8 @@ Source: `css/segmented.css`.
 
 ```text
 Segmented control and tabs: every option is shown; never a cycling button.
-  <div class="mz-seg" role="radiogroup" aria-label="View">
-    <button class="mz-seg__option" role="radio" aria-checked="true">Library</button> …
+  <div class="aui-seg" role="radiogroup" aria-label="View">
+    <button class="aui-seg__option" role="radio" aria-checked="true">Library</button> …
   </div>
 Tabs use role="tablist" / role="tab" with aria-selected instead; both look the same.
   data-size  small (20px options) | large (36px)
@@ -63,16 +63,16 @@ Source: `css/tag.css`.
 
 ```text
 Tag: a static word in a shape. The app supplies the word; aui supplies the shape.
-  <span class="mz-tag" data-kind="fill">DEMO</span>
+  <span class="aui-tag" data-kind="fill">DEMO</span>
   data-kind  fill (ink fill, paper words) | dotted (unmeasured, simulated) |
              solid (a 1px line: planned, a count) | live (the live hue) |
              hazard (a warning: hazard tape on the leading edge)
 Caps only for 3-4 letter tags; everything else is sentence case.
 
 Pill: a clickable chip, for tags on an item or filters.
-  <button class="mz-pill" aria-pressed="false"><span class="mz-pill__ns">genre:</span>trap</button>
+  <button class="aui-pill" aria-pressed="false"><span class="aui-pill__ns">genre:</span>trap</button>
   aria-pressed true lights it like any latched button. A trailing
-  <span class="mz-pill__x" aria-hidden="true">×</span> marks a removable one.
+  <span class="aui-pill__x" aria-hidden="true">×</span> marks a removable one.
 ```
 
 ## panel
@@ -81,13 +81,13 @@ Source: `css/panel.css`.
 
 ```text
 Panel: a surface that holds one job.
-  <section class="mz-panel">
-    <header class="mz-panel__head"><h2 class="mz-title-panel">Chords</h2> <span class="mz-caption">…</span></header>
+  <section class="aui-panel">
+    <header class="aui-panel__head"><h2 class="aui-title-panel">Chords</h2> <span class="aui-caption">…</span></header>
     …
   </section>
   data-tone  raised (a nested panel) | sunken (a well: a waveform, a grid, a roll)
-Toolbar: <div class="mz-toolbar"> lays out a row of controls, wrapping; data-gap="tight".
-Stack: <div class="mz-stack"> spaces its children vertically.
+Toolbar: <div class="aui-toolbar"> lays out a row of controls, wrapping; data-gap="tight".
+Stack: <div class="aui-stack"> spaces its children vertically.
 ```
 
 ## list
@@ -96,11 +96,11 @@ Source: `css/list.css`.
 
 ```text
 List rows: dense, one line of title and one of detail.
-  <div class="mz-list" role="list">
-    <div class="mz-row" role="listitem">
-      <button class="mz-btn" data-icon aria-pressed="false" aria-label="Play">▶</button>
-      <div class="mz-row__main"><div class="mz-row__title">Dusty kick</div><div class="mz-row__meta">one-shot · 120 bpm</div></div>
-      <div class="mz-row__end">…</div>
+  <div class="aui-list" role="list">
+    <div class="aui-row" role="listitem">
+      <button class="aui-btn" data-icon aria-pressed="false" aria-label="Play">▶</button>
+      <div class="aui-row__main"><div class="aui-row__title">Dusty kick</div><div class="aui-row__meta">one-shot · 120 bpm</div></div>
+      <div class="aui-row__end">…</div>
     </div>
   </div>
   aria-selected="true" or aria-current="true": the selection tint with an outline.
@@ -114,13 +114,13 @@ Source: `css/overlay.css`.
 
 ```text
 Toast: a short sentence at the bottom centre, with at most one action (Undo).
-  <div class="mz-toast" role="status" aria-live="polite" data-open>Saved</div>
+  <div class="aui-toast" role="status" aria-live="polite" data-open>Saved</div>
 Banner: a 36px band with a sentence and at most two buttons.
-  <div class="mz-banner" data-kind="info|warning" role="status">…</div>
+  <div class="aui-banner" data-kind="info|warning" role="status">…</div>
 Sheet: a side panel over the view.
-  <aside class="mz-sheet" data-open aria-label="Sample">…</aside>
-  <div class="mz-scrim" data-open></div> behind it, when it is modal.
-Drop zone: <div class="mz-dropzone" data-open>Drop to upload</div> covers the view.
+  <aside class="aui-sheet" data-open aria-label="Sample">…</aside>
+  <div class="aui-scrim" data-open></div> behind it, when it is modal.
+Drop zone: <div class="aui-dropzone" data-open>Drop to upload</div> covers the view.
 ```
 
 ## toggle
@@ -129,13 +129,13 @@ Source: `css/toggle.css`.
 
 ```text
 Toggle: a two-state switch, built on a real checkbox so forms and keys just work.
-  <label class="mz-toggle">
-    <input type="checkbox" role="switch" class="mz-toggle__input">
-    <span class="mz-toggle__track" aria-hidden="true"><span class="mz-toggle__thumb"></span></span>
+  <label class="aui-toggle">
+    <input type="checkbox" role="switch" class="aui-toggle__input">
+    <span class="aui-toggle__track" aria-hidden="true"><span class="aui-toggle__thumb"></span></span>
     Autoplay
   </label>
 The on state is a shape (the thumb moves, the track fills) as well as a colour; add a
-state word with <span class="mz-toggle__state"> when there is room.
+state word with <span class="aui-toggle__state"> when there is room.
 ```
 
 ## pads
@@ -144,9 +144,9 @@ Source: `css/pads.css`.
 
 ```text
 Pads: a grid of playable pads (a drum kit, a chord kit, a controller's layout).
-  <div class="mz-pads" style="--cols: 4">
-    <button class="mz-pad" data-track="1" aria-label="Pad 1, Kick, C1">
-      <span class="mz-pad__num">1</span><span class="mz-pad__name">Kick</span><span class="mz-pad__meta">C1</span>
+  <div class="aui-pads" style="--cols: 4">
+    <button class="aui-pad" data-track="1" aria-label="Pad 1, Kick, C1">
+      <span class="aui-pad__num">1</span><span class="aui-pad__name">Kick</span><span class="aui-pad__meta">C1</span>
     </button> …
   </div>
   data-track  1-8 colours the pad's identity edge (with its number, never colour alone)
@@ -162,12 +162,12 @@ Source: `css/appbar.css`.
 ```text
 App bar: the top of an app's own window: its wordmark, its views as tabs, and a status line.
 A host that frames the app (mazika's rail) hides it: put data-embedded on <html> or the bar.
-  <header class="mz-appbar">
-    <span class="mz-appbar__mark">la7za</span>
-    <nav class="mz-seg" role="tablist" aria-label="Views">…</nav>
-    <span class="mz-appbar__status mz-caption">1,204 sounds</span>
+  <header class="aui-appbar">
+    <span class="aui-appbar__mark">la7za</span>
+    <nav class="aui-seg" role="tablist" aria-label="Views">…</nav>
+    <span class="aui-appbar__status aui-caption">1,204 sounds</span>
   </header>
-  <main class="mz-view">…</main>
+  <main class="aui-view">…</main>
 ```
 
 ## data
@@ -175,12 +175,12 @@ A host that frames the app (mazika's rail) hides it: put data-embedded on <html>
 Source: `css/data.css`.
 
 ```text
-Properties: <dl class="mz-props"><dt>Tempo</dt><dd class="mz-mono">120 bpm</dd> …</dl>
+Properties: <dl class="aui-props"><dt>Tempo</dt><dd class="aui-mono">120 bpm</dd> …</dl>
 Value bar: a level from 0 to 1 drawn the way a value arc is: the arc colour inside a dial.
-  <span class="mz-bar" role="meter" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.6"
+  <span class="aui-bar" role="meter" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.6"
         aria-label="Energy" style="--value: 0.6"></span>
-Well: <div class="mz-well"> holds a drawing (a waveform, a piano roll, a step grid):
+Well: <div class="aui-well"> holds a drawing (a waveform, a piano roll, a step grid):
   the sunken surface, a 1px line. A canvas inside reads its colours from the tokens:
-  the waveform in --mz-text-2, what has played in --mz-arc, the playhead in --mz-playhead.
-Key: <span class="mz-key">8A</span>, a short code (a musical key, a Camelot number) in a box.
+  the waveform in --aui-text-2, what has played in --aui-arc, the playhead in --aui-playhead.
+Key: <span class="aui-key">8A</span>, a short code (a musical key, a Camelot number) in a box.
 ```

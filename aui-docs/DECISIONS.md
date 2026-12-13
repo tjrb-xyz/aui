@@ -4,6 +4,12 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 ---
 
+## 2026-12-13
+
+**[Q-07: Which prefix should the shared kit's tokens and CSS classes use?]** The owner chose **"aui's own: --aui- and .aui-"**.
+
+Tokens are `--aui-*`, classes `.aui-*`, and the script's global is `auiAppearance` (`PREFIX` in `scripts/gen-tokens.mjs` and `js/appearance.mjs`). mazika's CSS reads `--mz-*` today: a host that sends those names in `ui.tokens` has them taken as aui's, and mazika maps onto `--aui-*` when it switches to aui (Q-06). The published package name and scope (the rest of Q-02) are still open.
+
 ## 2026-12-12
 
 **[What is aui for, across projects?]** The owner, in the la7za project:

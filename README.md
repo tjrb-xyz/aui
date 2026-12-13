@@ -10,7 +10,7 @@ node --test              # checks
 node scripts/shot.mjs    # gallery screenshots in .shots/
 ```
 
-- `dist/tokens.css`: every theme as CSS custom properties (`--mz-*`), switched by attributes on `<html>`.
+- `dist/tokens.css`: every theme as CSS custom properties (`--aui-*`), switched by attributes on `<html>`.
 - `dist/aui.css`: the parts, inside `@layer aui`. Their DOM contracts are in `aui-docs/PARTS.md`.
 - `dist/fonts.css` and `dist/fonts/`: the bundled faces (OFL-1.1).
 - `dist/appearance.js` (plain script) and `appearance.mjs` (module): settings on `<html>`, kept per device, and a host's theme (`ui.tokens`) applied safely.

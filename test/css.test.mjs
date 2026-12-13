@@ -77,7 +77,7 @@ test("every part selector is scoped to an aui class or a track", () => {
       for (const [prelude, body] of list) {
         if (prelude.startsWith("@media") || prelude.startsWith("@supports")) walk(blocks(body));
         else if (prelude.startsWith("@")) bad.push(`${part}: ${prelude}`);
-        else for (const sel of splitTop(prelude)) if (!/\.mz-|\[data-track/.test(sel)) bad.push(`${part}: ${sel.trim()}`);
+        else for (const sel of splitTop(prelude)) if (!/\.aui-|\[data-track/.test(sel)) bad.push(`${part}: ${sel.trim()}`);
       }
     };
     walk(blocks(css));
@@ -112,6 +112,6 @@ test("dist/ is in step with its sources", () => {
 });
 
 test("the scope check fails a planted global rule", () => {
-  const list = blocks("body { color: red } .mz-x { color: blue }");
-  assert.equal(list.filter(([p]) => !/\.mz-/.test(p)).length, 1);
+  const list = blocks("body { color: red } .aui-x { color: blue }");
+  assert.equal(list.filter(([p]) => !/\.aui-/.test(p)).length, 1);
 });

@@ -39,7 +39,7 @@ test("no audio-ui names outside the README's credit and aui-docs", () => {
 test("no take, keep or star in aui's class names, variables or exports", () => {
   const built = buildAll();
   const names = [
-    ...built["aui.css"].matchAll(/\.(mz-[a-z0-9_-]+)/g),
+    ...built["aui.css"].matchAll(/\.(aui-[a-z0-9_-]+)/g),
     ...built["tokens.css"].matchAll(/(--[a-z0-9-]+)\s*:/g),
     ...built["appearance.mjs"].matchAll(/^export (?:const|function) (\w+)/gm),
   ].map((m) => m[1]);

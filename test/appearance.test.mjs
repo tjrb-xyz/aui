@@ -30,7 +30,7 @@ test("apply sets known settings, removes system, refuses the rest with a sentenc
 });
 
 test("a ui.tokens message is read plain, as an envelope, or as JSON text; anything else is not one", () => {
-  const body = { scheme: "dark", tokens: { "--mz-bg": "#202020" } };
+  const body = { scheme: "dark", tokens: { "--aui-bg": "#202020" } };
   assert.deepEqual(readTokensMessage({ type: "ui.tokens", ...body }).tokens, body.tokens);
   assert.deepEqual(readTokensMessage({ protocol: 1, type: "ui.tokens", from: "core", id: "1", body }), body);
   assert.deepEqual(readTokensMessage(JSON.stringify({ protocol: 1, type: "ui.tokens", body })), body);
@@ -42,15 +42,23 @@ test("a host's tokens: plain custom properties only, scheme picks the mode", () 
   const root = fakeRoot();
   const errors = [];
   const r = applyHostTokens(
-    { scheme: "dark", theme: "graphite", tokens: { "--mz-bg": "#202020", "--mz-accent": "#F7AC55", "--x": "red; } body { display:none", color: "red" } },
+    { scheme: "dark", theme: "graphite", tokens: { "--aui-bg": "#202020", "--aui-accent": "#F7AC55", "--x": "red; } body { display:none", color: "red" } },
     { root, onError: (e) => errors.push(e) },
   );
   assert.equal(r.tokens, 2);
   assert.equal(root.attrs.get("data-mode"), "dark");
   assert.equal(root.attrs.get("data-theme"), "graphite");
-  assert.equal(root.style.map.get("--mz-bg"), "#202020");
+  assert.equal(root.style.map.get("--aui-bg"), "#202020");
   assert.equal(root.style.map.has("--x"), false);
   assert.match(errors[0].sentence, /2 of the host's theme values were not plain CSS custom properties/);
+});
+
+test("mazika's own token names (--mz-*) land on aui's (--aui-*)", () => {
+  const root = fakeRoot();
+  const r = applyHostTokens({ tokens: { "--mz-accent": "#F7AC55", "--aui-bg": "#202020" } }, { root });
+  assert.equal(r.tokens, 2);
+  assert.equal(root.style.map.get("--aui-accent"), "#F7AC55");
+  assert.equal(root.style.map.has("--mz-accent"), false);
 });
 
 test("storage that throws gives the defaults and a sentence", () => {

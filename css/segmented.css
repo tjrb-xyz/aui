@@ -1,60 +1,60 @@
 /* SPDX-License-Identifier: MIT */
 /*
  * Segmented control and tabs: every option is shown; never a cycling button.
- *   <div class="mz-seg" role="radiogroup" aria-label="View">
- *     <button class="mz-seg__option" role="radio" aria-checked="true">Library</button> …
+ *   <div class="aui-seg" role="radiogroup" aria-label="View">
+ *     <button class="aui-seg__option" role="radio" aria-checked="true">Library</button> …
  *   </div>
  * Tabs use role="tablist" / role="tab" with aria-selected instead; both look the same.
  *   data-size  small (20px options) | large (36px)
  */
-.mz-seg {
+.aui-seg {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 2px;
   padding: 1px;
-  border: var(--mz-line-control) solid var(--mz-border-strong);
-  border-radius: var(--mz-btn-radius);
-  background: var(--mz-surface-sunken);
+  border: var(--aui-line-control) solid var(--aui-border-strong);
+  border-radius: var(--aui-btn-radius);
+  background: var(--aui-surface-sunken);
   vertical-align: middle;
 }
-.mz-seg__option {
+.aui-seg__option {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  min-height: calc(var(--mz-btn-height) - 4px);
+  min-height: calc(var(--aui-btn-height) - 4px);
   min-width: 24px;
-  padding: 0 var(--mz-btn-pad);
+  padding: 0 var(--aui-btn-pad);
   border: 2px solid transparent;
-  border-radius: var(--mz-btn-radius);
+  border-radius: var(--aui-btn-radius);
   background: transparent;
-  color: var(--mz-text-1);
-  font: var(--mz-weight-semibold) var(--mz-size-dense) / 1 var(--mz-font-ui);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-semibold) var(--aui-size-dense) / 1 var(--aui-font-ui);
   white-space: nowrap;
   cursor: pointer;
 }
-.mz-seg__option:hover:not([aria-checked="true"]):not([aria-selected="true"]) {
-  background: var(--mz-surface-raised);
+.aui-seg__option:hover:not([aria-checked="true"]):not([aria-selected="true"]) {
+  background: var(--aui-surface-raised);
 }
-.mz-seg__option:is([aria-checked="true"], [aria-selected="true"]) {
-  border-color: var(--mz-sel-frame);
-  background: var(--mz-sel-bg);
-  color: var(--mz-sel-fg);
-  box-shadow: var(--mz-sel-shadow);
+.aui-seg__option:is([aria-checked="true"], [aria-selected="true"]) {
+  border-color: var(--aui-sel-frame);
+  background: var(--aui-sel-bg);
+  color: var(--aui-sel-fg);
+  box-shadow: var(--aui-sel-shadow);
   cursor: default;
 }
-.mz-seg__option[aria-disabled="true"] {
-  border: var(--mz-line-control) dashed var(--mz-icon-disabled);
+.aui-seg__option[aria-disabled="true"] {
+  border: var(--aui-line-control) dashed var(--aui-icon-disabled);
   cursor: not-allowed;
 }
-.mz-seg[data-size="small"] .mz-seg__option {
+.aui-seg[data-size="small"] .aui-seg__option {
   min-height: 20px;
   padding: 0 8px;
-  font-size: var(--mz-size-caption);
+  font-size: var(--aui-size-caption);
 }
-.mz-seg[data-size="large"] .mz-seg__option {
+.aui-seg[data-size="large"] .aui-seg__option {
   min-height: 36px;
   padding: 0 16px;
-  font-size: var(--mz-size-body);
+  font-size: var(--aui-size-body);
 }

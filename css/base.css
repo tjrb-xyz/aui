@@ -2,85 +2,85 @@
 /*
  * base: the app surface, text roles, focus and the helpers every part uses.
  * Every colour is a token (dist/tokens.css). No part names a theme: the
- * variant tokens (--mz-sel-*, --mz-btn-*, --mz-stamp) carry the difference.
+ * variant tokens (--aui-sel-*, --aui-btn-*, --aui-stamp) carry the difference.
  */
 
 /* The app's root. Put it on <body> (or a view's root) to get the face, size and canvas. */
-.mz-app {
+.aui-app {
   margin: 0;
-  background: var(--mz-bg);
-  color: var(--mz-text-1);
-  font: var(--mz-weight-regular) var(--mz-size-body) / var(--mz-leading-body) var(--mz-font-ui);
+  background: var(--aui-bg);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-regular) var(--aui-size-body) / var(--aui-leading-body) var(--aui-font-ui);
   -webkit-font-smoothing: antialiased;
 }
-.mz-app *,
-.mz-app *::before,
-.mz-app *::after {
+.aui-app *,
+.aui-app *::before,
+.aui-app *::after {
   box-sizing: border-box;
 }
 
 /* Focus is always a 3px ring at a 2px offset: never a glow, never removed. */
-.mz-app :focus-visible {
-  outline: var(--mz-focus-width) solid var(--mz-focus);
-  outline-offset: var(--mz-focus-offset);
+.aui-app :focus-visible {
+  outline: var(--aui-focus-width) solid var(--aui-focus);
+  outline-offset: var(--aui-focus-offset);
 }
 
 /* Text roles. Sentence case everywhere; titles use the display face only at 17px and up. */
-.mz-title-view {
+.aui-title-view {
   margin: 0;
-  font: var(--mz-weight-display) var(--mz-size-view) / var(--mz-leading-view) var(--mz-font-display);
+  font: var(--aui-weight-display) var(--aui-size-view) / var(--aui-leading-view) var(--aui-font-display);
 }
-.mz-title-panel {
+.aui-title-panel {
   margin: 0;
-  font: var(--mz-weight-display) var(--mz-size-panel) / var(--mz-leading-panel) var(--mz-font-display);
+  font: var(--aui-weight-display) var(--aui-size-panel) / var(--aui-leading-panel) var(--aui-font-display);
 }
-.mz-title-section {
+.aui-title-section {
   margin: 0;
-  font: var(--mz-weight-semibold) var(--mz-size-dense) / var(--mz-leading-dense) var(--mz-font-ui);
+  font: var(--aui-weight-semibold) var(--aui-size-dense) / var(--aui-leading-dense) var(--aui-font-ui);
 }
-.mz-caption {
-  color: var(--mz-text-2);
-  font-size: var(--mz-size-caption);
-  line-height: var(--mz-leading-caption);
+.aui-caption {
+  color: var(--aui-text-2);
+  font-size: var(--aui-size-caption);
+  line-height: var(--aui-leading-caption);
 }
-.mz-quiet {
-  color: var(--mz-text-3);
+.aui-quiet {
+  color: var(--aui-text-3);
 }
-.mz-mono {
-  font-family: var(--mz-font-mono);
+.aui-mono {
+  font-family: var(--aui-font-mono);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum" 1;
 }
-.mz-strong {
-  font-weight: var(--mz-weight-semibold);
+.aui-strong {
+  font-weight: var(--aui-weight-semibold);
 }
-.mz-ok {
-  color: var(--mz-ok);
+.aui-ok {
+  color: var(--aui-ok);
 }
 /* Links: text-1, underlined. The accent is a fill in a flat theme, never text. */
-.mz-link {
+.aui-link {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.mz-link:hover {
-  color: var(--mz-text-1);
+.aui-link:hover {
+  color: var(--aui-text-1);
   text-decoration-thickness: 2px;
 }
-.mz-kbd {
+.aui-kbd {
   display: inline-block;
   min-width: 20px;
   padding: 0 5px;
-  border: var(--mz-line-control) solid var(--mz-border-strong);
-  border-radius: var(--mz-radius-sm);
-  background: var(--mz-surface);
-  color: var(--mz-text-1);
-  font: var(--mz-weight-semibold) var(--mz-size-caption) / 18px var(--mz-font-mono);
+  border: var(--aui-line-control) solid var(--aui-border-strong);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-semibold) var(--aui-size-caption) / 18px var(--aui-font-mono);
   text-align: center;
 }
 
 /* Read by assistive tech, never drawn. */
-.mz-sr {
+.aui-sr {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -93,18 +93,18 @@
 }
 
 /* Every warning wears hazard tape; there is no warning hue. */
-.mz-hazard {
-  background: var(--mz-hazard-stripes);
+.aui-hazard {
+  background: var(--aui-hazard-stripes);
 }
 
 /* The one soft shadow: sheets, menus and popovers only. */
-.mz-lifted {
-  box-shadow: var(--mz-lifted-shadow);
+.aui-lifted {
+  box-shadow: var(--aui-lifted-shadow);
 }
 
 /* Something waiting for its first content: words, centred, never colour alone. */
-.mz-empty {
+.aui-empty {
   padding: 32px 16px;
-  color: var(--mz-text-2);
+  color: var(--aui-text-2);
   text-align: center;
 }
