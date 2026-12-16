@@ -75,8 +75,8 @@ sound-hold = Hold time
 ## Comparing two sounds
 
 # How one setting of another sound differs from this one. { $setting } is the setting's long
-# name in the value and its .short name in .short; the arrow is a shape, so the state is not
-# colour alone.
+# name: a knob's short label leans on its group's heading, which a list of differences lacks.
+# The arrow is a shape, so the state is not colour alone.
 compare-higher = { $setting }: higher
     .short = { $setting } ▲
 compare-lower = { $setting }: lower
