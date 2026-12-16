@@ -3,7 +3,8 @@
 # units. An app maps its own parameter ids onto these ids (la7za: PARAMS in
 # crates/la7za-audio/src/patch.rs), so a setting has one name in every UI, API and SDK.
 # A setting's value is its long name (the accessible name); .short is its label on a knob.
-# Values reach a unit already rounded: the code rounds, the catalog only words them.
+# A value reaches a unit as text the code wrote (its decimals and sign come from the setting's
+# unit rules, aui-docs/I18N.md); the catalog only places it with its unit.
 
 ## Groups
 
@@ -86,16 +87,15 @@ compare-other = { $setting }: { $value }
 # How alike two sounds are; { $percent } is a whole number from 0 to 100.
 compare-similarity = { $percent }% similar
 
-## Units: { $value } arrives rounded
+## Units: { $value } is text, already rounded and signed
 
 unit-hz = { $value } Hz
-unit-khz = { NUMBER($value, minimumFractionDigits: 1) } kHz
+unit-khz = { $value } kHz
 unit-ms = { $value } ms
-unit-s = { NUMBER($value, minimumFractionDigits: 2) } s
+unit-s = { $value } s
 unit-percent = { $value }%
-unit-q = Q { NUMBER($value, minimumFractionDigits: 2) }
-unit-octaves = { NUMBER($value, minimumFractionDigits: 1) } oct
-unit-semitones = { NUMBER($value, minimumFractionDigits: 1) } st
+unit-q = Q { $value }
+unit-octaves = { $value } oct
+unit-semitones = { $value } st
 unit-cents = { $value } ct
-unit-rate = { NUMBER($value, minimumFractionDigits: 1) } Hz
 unit-off = off

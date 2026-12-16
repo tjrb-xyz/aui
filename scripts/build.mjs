@@ -65,10 +65,15 @@ export const buildControls = () => buildScript("controls.mjs", "auiControls");
 /** i18n carries aui's catalogs inside it, generated from i18n/: the .ftl files stay the one source. */
 export function buildI18n() {
   const { module, classic } = buildScript("i18n.mjs", "auiI18n");
-  const catalogs = `export const CATALOGS = Object.freeze(${JSON.stringify(readCatalogs(), null, 2)});`;
-  const marker = /^export const CATALOGS = Object\.freeze\(\{\}\); \/\/ filled in by scripts\/build\.mjs from i18n\/$/m;
-  if (!marker.test(module)) throw new Error("js/i18n.mjs lost its CATALOGS line.");
-  return { module: module.replace(marker, catalogs), classic: classic.replace(/^const CATALOGS = Object\.freeze\(\{\}\); \/\/ filled in by scripts\/build\.mjs from i18n\/$/m, catalogs.replace(/^export /, "")) };
+  const fill = [
+    [/^(export )?const CATALOGS = Object\.freeze\(\{\}\); \/\/ filled in by scripts\/build\.mjs from i18n\/$/m, `const CATALOGS = Object.freeze(${JSON.stringify(readCatalogs(), null, 2)});`],
+    [/^(export )?const UNITS = Object\.freeze\(\{\}\); \/\/ filled in by scripts\/build\.mjs from i18n\/units\.json$/m, `const UNITS = Object.freeze(${JSON.stringify(readUnits(), null, 2)});`],
+  ];
+  const put = (text) => fill.reduce((t, [marker, value]) => {
+    if (!marker.test(t)) throw new Error(`js/i18n.mjs lost its line for ${value.slice(6, 14).trim()}.`);
+    return t.replace(marker, (_, exp) => `${exp ?? ""}${value}`);
+  }, text);
+  return { module: put(module), classic: put(classic) };
 }
 
 /** aui-docs/PARTS.md: each part's DOM contract, read from the header comment of its css file. */
@@ -101,11 +106,20 @@ export function buildAll() {
     "i18n.js": i18n.classic,
     "fluent-bundle.js": readFileSync(join(root, "vendor", "fluent-bundle-0.19.1.js"), "utf8"),
     ...catalogFiles,
+    // For servers and command lines, which read the units and check their own wordValue.
+    "i18n/units.json": readFileSync(join(root, "i18n", "units.json"), "utf8"),
+    "i18n/value-cases.json": readFileSync(join(root, "i18n", "value-cases.json"), "utf8"),
   };
 }
 
 function fontFiles() {
   return [...FACES, ARABIC].flatMap((f) => readdirSync(join(root, "fonts", f.dir)).filter((n) => n.endsWith(".woff2")).map((n) => [join(root, "fonts", f.dir, n), n]));
+}
+
+/** The units (i18n/units.json) without the comment: { name: [rules] }. */
+export function readUnits() {
+  const { $comment, ...units } = JSON.parse(readFileSync(join(root, "i18n", "units.json"), "utf8"));
+  return units;
 }
 
 /** The catalogs: i18n/<locale>/<name>.ftl, as { locale: { name: text } }. English first. */

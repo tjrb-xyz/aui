@@ -15,12 +15,91 @@
 const CATALOGS = Object.freeze({
   "en": {
     "aui": "# SPDX-License-Identifier: MIT\n# aui's own words: the Look menu and the parts' fixed phrases. English is the source and the\n# fallback for every other language. Apps add their own catalogs beside this one; an id names\n# one meaning everywhere, so the same words reach every app, SDK and API.\n\n## The Look menu (controls.js mountLook) and an app's appearance settings\n\nlook = Look\n# The Look menu's button: { $skin } is the skin's name.\nlook-button = Look: { $skin }\nlook-skin = Skin\nlook-mode = Colour mode\nlook-tint = Temperature\nlook-contrast = Contrast\nlook-motion = Motion\nlook-language = Language\n\nskin-graphite = Graphite\nskin-mazika = Sticker Deck\nskin-pip = Pip\n\nmode-system = Auto\nmode-light = Light\nmode-dark = Dark\n\ntint-neutral = Neutral\ntint-cool = Cool\ntint-warm = Warm\n\ncontrast-system = Follow system\ncontrast-standard = Standard\ncontrast-more = More\n\nmotion-system = Auto\nmotion-full = Full\nmotion-reduced = Reduced\n\n# A language setting that follows the system or browser.\nlanguage-system = Auto\n\n## Knob (controls.js knob)\n\n# The value line of a knob that cannot move, with the reason.\nknob-value-reason = { $value }, { $reason }\n",
-    "sound": "# SPDX-License-Identifier: MIT\n# The sound vocabulary the mazika apps share: the parts of a synth sound, its settings and their\n# units. An app maps its own parameter ids onto these ids (la7za: PARAMS in\n# crates/la7za-audio/src/patch.rs), so a setting has one name in every UI, API and SDK.\n# A setting's value is its long name (the accessible name); .short is its label on a knob.\n# Values reach a unit already rounded: the code rounds, the catalog only words them.\n\n## Groups\n\nsound-oscillators = Oscillators\nsound-filter = Filter\nsound-filter-envelope = Filter envelope\nsound-amp-envelope = Amp envelope\nsound-pitch = Pitch\nsound-vibrato = Vibrato\n\n## Waveforms and filter kinds\n\nwave-sine = Sine\nwave-triangle = Triangle\nwave-saw = Saw\nwave-square = Square\n\nfilter-lowpass = Low-pass\nfilter-highpass = High-pass\nfilter-bandpass = Band-pass\n\n## Settings\n\n# { $wave } is a waveform's name (wave-*).\nsound-osc-level = { $wave } level\n    .short = { $wave }\nsound-osc-octave = { $wave } octave\n    .short = Oct\nsound-osc-detune = { $wave } detune\n    .short = Detune\nsound-noise = Noise level\n    .short = Noise\nsound-filter-kind = Filter type\n    .short = Type\nsound-frequency = Filter frequency\n    .short = Freq\nsound-resonance = Filter resonance\n    .short = Res\nsound-filter-amount = Filter envelope amount\n    .short = Env\nsound-filter-attack = Filter envelope attack\n    .short = Attack\nsound-filter-decay = Filter envelope decay\n    .short = Decay\nsound-filter-sustain = Filter envelope sustain\n    .short = Sustain\nsound-filter-release = Filter envelope release\n    .short = Release\nsound-amp-attack = Amp attack\n    .short = Attack\nsound-amp-decay = Amp decay\n    .short = Decay\nsound-amp-sustain = Amp sustain\n    .short = Sustain\nsound-amp-release = Amp release\n    .short = Release\nsound-pitch-start = Pitch envelope start\n    .short = Start\nsound-pitch-time = Pitch envelope time\n    .short = Settle\nsound-vibrato-rate = Vibrato rate\n    .short = Rate\nsound-vibrato-depth = Vibrato depth\n    .short = Depth\nsound-hold = Hold time\n    .short = Hold\n\n## Comparing two sounds\n\n# How one setting of another sound differs from this one. { $setting } is the setting's long\n# name in the value and its .short name in .short; the arrow is a shape, so the state is not\n# colour alone.\ncompare-higher = { $setting }: higher\n    .short = { $setting } ▲\ncompare-lower = { $setting }: lower\n    .short = { $setting } ▼\n# A setting with no order, such as the filter type: { $value } is the other sound's.\ncompare-other = { $setting }: { $value }\n    .short = { $value }\n# How alike two sounds are; { $percent } is a whole number from 0 to 100.\ncompare-similarity = { $percent }% similar\n\n## Units: { $value } arrives rounded\n\nunit-hz = { $value } Hz\nunit-khz = { NUMBER($value, minimumFractionDigits: 1) } kHz\nunit-ms = { $value } ms\nunit-s = { NUMBER($value, minimumFractionDigits: 2) } s\nunit-percent = { $value }%\nunit-q = Q { NUMBER($value, minimumFractionDigits: 2) }\nunit-octaves = { NUMBER($value, minimumFractionDigits: 1) } oct\nunit-semitones = { NUMBER($value, minimumFractionDigits: 1) } st\nunit-cents = { $value } ct\nunit-rate = { NUMBER($value, minimumFractionDigits: 1) } Hz\nunit-off = off\n"
+    "sound": "# SPDX-License-Identifier: MIT\n# The sound vocabulary the mazika apps share: the parts of a synth sound, its settings and their\n# units. An app maps its own parameter ids onto these ids (la7za: PARAMS in\n# crates/la7za-audio/src/patch.rs), so a setting has one name in every UI, API and SDK.\n# A setting's value is its long name (the accessible name); .short is its label on a knob.\n# A value reaches a unit as text the code wrote (its decimals and sign come from the setting's\n# unit rules, aui-docs/I18N.md); the catalog only places it with its unit.\n\n## Groups\n\nsound-oscillators = Oscillators\nsound-filter = Filter\nsound-filter-envelope = Filter envelope\nsound-amp-envelope = Amp envelope\nsound-pitch = Pitch\nsound-vibrato = Vibrato\n\n## Waveforms and filter kinds\n\nwave-sine = Sine\nwave-triangle = Triangle\nwave-saw = Saw\nwave-square = Square\n\nfilter-lowpass = Low-pass\nfilter-highpass = High-pass\nfilter-bandpass = Band-pass\n\n## Settings\n\n# { $wave } is a waveform's name (wave-*).\nsound-osc-level = { $wave } level\n    .short = { $wave }\nsound-osc-octave = { $wave } octave\n    .short = Oct\nsound-osc-detune = { $wave } detune\n    .short = Detune\nsound-noise = Noise level\n    .short = Noise\nsound-filter-kind = Filter type\n    .short = Type\nsound-frequency = Filter frequency\n    .short = Freq\nsound-resonance = Filter resonance\n    .short = Res\nsound-filter-amount = Filter envelope amount\n    .short = Env\nsound-filter-attack = Filter envelope attack\n    .short = Attack\nsound-filter-decay = Filter envelope decay\n    .short = Decay\nsound-filter-sustain = Filter envelope sustain\n    .short = Sustain\nsound-filter-release = Filter envelope release\n    .short = Release\nsound-amp-attack = Amp attack\n    .short = Attack\nsound-amp-decay = Amp decay\n    .short = Decay\nsound-amp-sustain = Amp sustain\n    .short = Sustain\nsound-amp-release = Amp release\n    .short = Release\nsound-pitch-start = Pitch envelope start\n    .short = Start\nsound-pitch-time = Pitch envelope time\n    .short = Settle\nsound-vibrato-rate = Vibrato rate\n    .short = Rate\nsound-vibrato-depth = Vibrato depth\n    .short = Depth\nsound-hold = Hold time\n    .short = Hold\n\n## Comparing two sounds\n\n# How one setting of another sound differs from this one. { $setting } is the setting's long\n# name in the value and its .short name in .short; the arrow is a shape, so the state is not\n# colour alone.\ncompare-higher = { $setting }: higher\n    .short = { $setting } ▲\ncompare-lower = { $setting }: lower\n    .short = { $setting } ▼\n# A setting with no order, such as the filter type: { $value } is the other sound's.\ncompare-other = { $setting }: { $value }\n    .short = { $value }\n# How alike two sounds are; { $percent } is a whole number from 0 to 100.\ncompare-similarity = { $percent }% similar\n\n## Units: { $value } is text, already rounded and signed\n\nunit-hz = { $value } Hz\nunit-khz = { $value } kHz\nunit-ms = { $value } ms\nunit-s = { $value } s\nunit-percent = { $value }%\nunit-q = Q { $value }\nunit-octaves = { $value } oct\nunit-semitones = { $value } st\nunit-cents = { $value } ct\nunit-off = off\n"
   },
   "ar": {
     "aui": "# SPDX-License-Identifier: MIT\n# Arabic. A first draft, to be reviewed by a native speaker. Ids missing here fall back to English.\n\n## The Look menu and an app's appearance settings\n\nlook = المظهر\nlook-button = المظهر: { $skin }\nlook-skin = السمة\nlook-mode = وضع الألوان\nlook-tint = حرارة الألوان\nlook-contrast = التباين\nlook-motion = الحركة\nlook-language = اللغة\n\nmode-system = تلقائي\nmode-light = فاتح\nmode-dark = داكن\n\ntint-neutral = محايد\ntint-cool = بارد\ntint-warm = دافئ\n\ncontrast-system = حسب النظام\ncontrast-standard = عادي\ncontrast-more = أعلى\n\nmotion-system = تلقائي\nmotion-full = كاملة\nmotion-reduced = مخفّفة\n\nlanguage-system = تلقائي\n\n## Knob\n\nknob-value-reason = { $value }، { $reason }\n",
     "sound": "# SPDX-License-Identifier: MIT\n# Arabic. A first draft, to be reviewed by a native speaker. Units keep their international\n# symbols (Hz, ms), so they come from English.\n\n## Groups\n\nsound-oscillators = المذبذبات\nsound-filter = المرشّح\nsound-filter-envelope = غلاف المرشّح\nsound-amp-envelope = غلاف مستوى الصوت\nsound-pitch = طبقة الصوت\nsound-vibrato = الاهتزاز\n\n## Waveforms and filter kinds\n\nwave-sine = جيبية\nwave-triangle = مثلثية\nwave-saw = منشارية\nwave-square = مربعة\n\nfilter-lowpass = تمرير منخفض\nfilter-highpass = تمرير عالٍ\nfilter-bandpass = تمرير نطاق\n\n## Settings\n\nsound-osc-level = مستوى الموجة { $wave }\n    .short = { $wave }\nsound-osc-octave = أوكتاف الموجة { $wave }\n    .short = أوكتاف\nsound-osc-detune = انحراف ضبط الموجة { $wave }\n    .short = الانحراف\nsound-noise = مستوى الضجيج\n    .short = ضجيج\nsound-filter-kind = نوع المرشّح\n    .short = النوع\nsound-frequency = تردد المرشّح\n    .short = التردد\nsound-resonance = رنين المرشّح\n    .short = الرنين\nsound-filter-amount = مقدار غلاف المرشّح\n    .short = الغلاف\nsound-filter-attack = هجوم غلاف المرشّح\n    .short = الهجوم\nsound-filter-decay = تلاشي غلاف المرشّح\n    .short = التلاشي\nsound-filter-sustain = ثبات غلاف المرشّح\n    .short = الثبات\nsound-filter-release = تحرير غلاف المرشّح\n    .short = التحرير\nsound-amp-attack = هجوم مستوى الصوت\n    .short = الهجوم\nsound-amp-decay = تلاشي مستوى الصوت\n    .short = التلاشي\nsound-amp-sustain = ثبات مستوى الصوت\n    .short = الثبات\nsound-amp-release = تحرير مستوى الصوت\n    .short = التحرير\nsound-pitch-start = بداية غلاف الطبقة\n    .short = البداية\nsound-pitch-time = زمن استقرار الطبقة\n    .short = الاستقرار\nsound-vibrato-rate = سرعة الاهتزاز\n    .short = السرعة\nsound-vibrato-depth = عمق الاهتزاز\n    .short = العمق\nsound-hold = مدة الإمساك\n    .short = الإمساك\n\n## Comparing two sounds\n\ncompare-higher = { $setting }: أعلى\n    .short = { $setting } ▲\ncompare-lower = { $setting }: أدنى\n    .short = { $setting } ▼\ncompare-other = { $setting }: { $value }\n    .short = { $value }\ncompare-similarity = متشابه بنسبة { $percent }٪\n\nunit-off = متوقف\n\nunit-percent = { $value }٪\n"
   }
+});
+
+/** How a value is worded, by unit name (i18n/units.json): see wordValue. */
+const UNITS = Object.freeze({
+  "time": [
+    {
+      "below": 1,
+      "message": "unit-ms",
+      "times": 1000
+    },
+    {
+      "message": "unit-s",
+      "decimals": 2
+    }
+  ],
+  "frequency": [
+    {
+      "below": 1000,
+      "message": "unit-hz"
+    },
+    {
+      "message": "unit-khz",
+      "times": 0.001,
+      "decimals": 1
+    }
+  ],
+  "rate": [
+    {
+      "message": "unit-hz",
+      "decimals": 1
+    }
+  ],
+  "percent": [
+    {
+      "message": "unit-percent",
+      "times": 100
+    }
+  ],
+  "q": [
+    {
+      "message": "unit-q",
+      "decimals": 2
+    }
+  ],
+  "amount-octaves": [
+    {
+      "below": 0.05,
+      "message": "unit-off"
+    },
+    {
+      "message": "unit-octaves",
+      "decimals": 1,
+      "sign": true
+    }
+  ],
+  "octaves": [
+    {
+      "message": "unit-octaves",
+      "sign": true
+    }
+  ],
+  "semitones": [
+    {
+      "message": "unit-semitones",
+      "decimals": 1,
+      "sign": true
+    }
+  ],
+  "cents": [
+    {
+      "message": "unit-cents"
+    }
+  ],
+  "cents-signed": [
+    {
+      "message": "unit-cents",
+      "sign": true
+    }
+  ]
 });
 
 /** The source language, and the fallback for every message. */
@@ -76,6 +155,7 @@ function negotiate(requested, available = LOCALES, fallback = SOURCE_LOCALE) {
  *   translate(root)        fills every [data-l10n-id] under root (text, and title, aria-label,
  *                          placeholder… from the message's attributes); data-l10n-args is JSON
  *   number(value, options) Intl.NumberFormat in this language
+ *   value(v, unit)         a value in its unit's words (wordValue)
  * A missing message or a broken pattern is reported once through onError and shows its id.
  */
 function createL10n({ locale = SOURCE_LOCALE, resources = {}, onError } = {}) {
@@ -103,9 +183,17 @@ function createL10n({ locale = SOURCE_LOCALE, resources = {}, onError } = {}) {
     }
     return [null, null];
   };
+  // An argument given as { message, args } is worded first, so an API can send a setting as
+  // ids alone: { wave: { message: "wave-saw" } }.
+  const words = (args) => {
+    if (!args) return null;
+    const out = {};
+    for (const [k, v] of Object.entries(args)) out[k] = v && typeof v === "object" && typeof v.message === "string" ? t(v.message, v.args) : v;
+    return out;
+  };
   const format = (bundle, pattern, args, id) => {
     const errors = [];
-    const text = bundle.formatPattern(pattern, args ?? null, errors);
+    const text = bundle.formatPattern(pattern, words(args), errors);
     if (errors.length) once(`format:${id}`, `The words for ${id} are missing a value.`, errors[0]);
     return text;
   };
@@ -146,7 +234,39 @@ function createL10n({ locale = SOURCE_LOCALE, resources = {}, onError } = {}) {
       }
     }
   };
-  return Object.freeze({ locale: chain[0], dir: direction(chain[0]), t, attr, has, number, translate });
+  const value = (v, unit) => wordValue({ t }, v, unit);
+  return Object.freeze({ locale: chain[0], dir: direction(chain[0]), t, attr, has, number, value, translate });
+}
+
+/**
+ * A number as text, the same in every app and language: rounded half away from zero to
+ * `decimals` places after multiplying by `times`, with U+2212 for minus and, when `sign` is set,
+ * "+" for a value above zero. la7za-i18n (Rust) does the same; dist/i18n/value-cases.json holds
+ * the cases both must pass.
+ */
+function formatNumber(value, { times = 1, decimals = 0, sign = false } = {}) {
+  const m = 10 ** decimals;
+  const scaled = Math.abs(value * times) * m;
+  const n = Math.floor(scaled + 0.5 + 1e-9 * Math.max(1, scaled));
+  const text = (n / m).toFixed(decimals);
+  if (n === 0) return text;
+  if (value < 0) return `\u2212${text}`;
+  return sign ? `+${text}` : text;
+}
+
+/**
+ * A value in its unit's words. `unit` is a unit's name in UNITS ("time", "frequency"…) or a
+ * list of rules, and the first rule that fits wins:
+ *   { below?: number, message: string, times?: number, decimals?: number, sign?: boolean }
+ * A rule fits when it has no `below` or the value is under it. The number goes to the message
+ * as { $value }. Example, a time: [{ below: 1, message: "unit-ms", times: 1000 },
+ * { message: "unit-s", decimals: 2 }].
+ */
+function wordValue(l10n, value, unit) {
+  const rules = Array.isArray(unit) ? unit : (UNITS[unit] ?? []);
+  const rule = rules.find((r) => r.below === undefined || r.below === null || value < r.below) ?? rules[rules.length - 1];
+  if (!rule) return formatNumber(value);
+  return l10n.t(rule.message, { value: formatNumber(value, rule) });
 }
 
 /** Puts a localizer's language and direction on <html> (or another root). */
@@ -166,5 +286,5 @@ function autonym(locale) {
   }
 }
 
-globalThis.auiI18n = Object.freeze({ CATALOGS, SOURCE_LOCALE, LOCALES, direction, negotiate, createL10n, applyLocale, autonym });
+globalThis.auiI18n = Object.freeze({ CATALOGS, UNITS, SOURCE_LOCALE, LOCALES, direction, negotiate, createL10n, formatNumber, wordValue, applyLocale, autonym });
 })();

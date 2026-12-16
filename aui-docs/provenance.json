@@ -281,6 +281,18 @@
       "note": "Written by scripts/build.mjs."
     },
     {
+      "path": "dist/i18n/units.json",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Copied by scripts/build.mjs from i18n/units.json."
+    },
+    {
+      "path": "dist/i18n/value-cases.json",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Copied by scripts/build.mjs from i18n/value-cases.json."
+    },
+    {
       "path": "dist/tokens.css",
       "origin": "generated",
       "licence": "MIT",
@@ -410,6 +422,16 @@
       "origin": "new",
       "licence": "MIT",
       "note": "Written for aui; the Look menu's words follow mazika's (ServerPage LookMenu)."
+    },
+    {
+      "path": "i18n/units.json",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "i18n/value-cases.json",
+      "origin": "new",
+      "licence": "MIT"
     },
     {
       "path": "js/appearance.mjs",

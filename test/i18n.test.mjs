@@ -81,3 +81,23 @@ test("negotiation: exact, then the same language elsewhere, then English", () =>
   assert.equal(i18n.direction("fa-IR"), "rtl");
   assert.equal(i18n.direction("ja"), "ltr");
 });
+
+test("values are worded by unit, as dist/i18n/value-cases.json says (la7za-i18n passes the same cases)", () => {
+  const { cases } = JSON.parse(readFileSync(join(root, "i18n", "value-cases.json"), "utf8"));
+  for (const c of cases) {
+    const l10n = i18n.createL10n({ locale: c.locale });
+    assert.equal(l10n.value(c.value, c.unit), c.expect, `${c.locale} ${c.value} ${c.unit}`);
+  }
+  for (const [name, rules] of Object.entries(i18n.UNITS)) {
+    for (const rule of rules) assert.ok(ids(catalogs.en.sound).has(rule.message), `${name}: ${rule.message} is in sound.ftl`);
+  }
+});
+
+test("an argument can be another message, worded first", () => {
+  const l10n = i18n.createL10n({ locale: "en" });
+  const strip = (s) => s.replace(/[⁨⁩]/g, "");
+  assert.equal(strip(l10n.t("sound-osc-level", { wave: { message: "wave-saw" } })), "Saw level");
+  assert.equal(strip(l10n.attr("compare-higher", "short", { setting: { message: "sound-frequency" } })), "Filter frequency ▲");
+  assert.equal(i18n.formatNumber(-2.5, { decimals: 0 }), "−3");
+  assert.equal(i18n.formatNumber(2.5, { sign: true }), "+3");
+});

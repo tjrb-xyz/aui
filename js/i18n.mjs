@@ -11,6 +11,9 @@
 
 export const CATALOGS = Object.freeze({}); // filled in by scripts/build.mjs from i18n/
 
+/** How a value is worded, by unit name (i18n/units.json): see wordValue. */
+export const UNITS = Object.freeze({}); // filled in by scripts/build.mjs from i18n/units.json
+
 /** The source language, and the fallback for every message. */
 export const SOURCE_LOCALE = "en";
 
@@ -64,6 +67,7 @@ export function negotiate(requested, available = LOCALES, fallback = SOURCE_LOCA
  *   translate(root)        fills every [data-l10n-id] under root (text, and title, aria-label,
  *                          placeholder… from the message's attributes); data-l10n-args is JSON
  *   number(value, options) Intl.NumberFormat in this language
+ *   value(v, unit)         a value in its unit's words (wordValue)
  * A missing message or a broken pattern is reported once through onError and shows its id.
  */
 export function createL10n({ locale = SOURCE_LOCALE, resources = {}, onError } = {}) {
@@ -91,9 +95,17 @@ export function createL10n({ locale = SOURCE_LOCALE, resources = {}, onError } =
     }
     return [null, null];
   };
+  // An argument given as { message, args } is worded first, so an API can send a setting as
+  // ids alone: { wave: { message: "wave-saw" } }.
+  const words = (args) => {
+    if (!args) return null;
+    const out = {};
+    for (const [k, v] of Object.entries(args)) out[k] = v && typeof v === "object" && typeof v.message === "string" ? t(v.message, v.args) : v;
+    return out;
+  };
   const format = (bundle, pattern, args, id) => {
     const errors = [];
-    const text = bundle.formatPattern(pattern, args ?? null, errors);
+    const text = bundle.formatPattern(pattern, words(args), errors);
     if (errors.length) once(`format:${id}`, `The words for ${id} are missing a value.`, errors[0]);
     return text;
   };
@@ -134,7 +146,39 @@ export function createL10n({ locale = SOURCE_LOCALE, resources = {}, onError } =
       }
     }
   };
-  return Object.freeze({ locale: chain[0], dir: direction(chain[0]), t, attr, has, number, translate });
+  const value = (v, unit) => wordValue({ t }, v, unit);
+  return Object.freeze({ locale: chain[0], dir: direction(chain[0]), t, attr, has, number, value, translate });
+}
+
+/**
+ * A number as text, the same in every app and language: rounded half away from zero to
+ * `decimals` places after multiplying by `times`, with U+2212 for minus and, when `sign` is set,
+ * "+" for a value above zero. la7za-i18n (Rust) does the same; dist/i18n/value-cases.json holds
+ * the cases both must pass.
+ */
+export function formatNumber(value, { times = 1, decimals = 0, sign = false } = {}) {
+  const m = 10 ** decimals;
+  const scaled = Math.abs(value * times) * m;
+  const n = Math.floor(scaled + 0.5 + 1e-9 * Math.max(1, scaled));
+  const text = (n / m).toFixed(decimals);
+  if (n === 0) return text;
+  if (value < 0) return `\u2212${text}`;
+  return sign ? `+${text}` : text;
+}
+
+/**
+ * A value in its unit's words. `unit` is a unit's name in UNITS ("time", "frequency"…) or a
+ * list of rules, and the first rule that fits wins:
+ *   { below?: number, message: string, times?: number, decimals?: number, sign?: boolean }
+ * A rule fits when it has no `below` or the value is under it. The number goes to the message
+ * as { $value }. Example, a time: [{ below: 1, message: "unit-ms", times: 1000 },
+ * { message: "unit-s", decimals: 2 }].
+ */
+export function wordValue(l10n, value, unit) {
+  const rules = Array.isArray(unit) ? unit : (UNITS[unit] ?? []);
+  const rule = rules.find((r) => r.below === undefined || r.below === null || value < r.below) ?? rules[rules.length - 1];
+  if (!rule) return formatNumber(value);
+  return l10n.t(rule.message, { value: formatNumber(value, rule) });
 }
 
 /** Puts a localizer's language and direction on <html> (or another root). */
