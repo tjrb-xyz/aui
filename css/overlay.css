@@ -1,0 +1,129 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Toast: a short sentence at the bottom centre, with at most one action (Undo).
+ *   <div class="aui-toast" role="status" aria-live="polite" data-open>Saved</div>
+ * Banner: a 36px band with a sentence and at most two buttons.
+ *   <div class="aui-banner" data-kind="info|warning" role="status">…</div>
+ * Sheet: a side panel over the view.
+ *   <aside class="aui-sheet" data-open aria-label="Sample">…</aside>
+ *   <div class="aui-scrim" data-open></div> behind it, when it is modal.
+ * Drop zone: <div class="aui-dropzone" data-open>Drop to upload</div> covers the view.
+ */
+.aui-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 8px 14px;
+  border: var(--aui-line-control) solid var(--aui-outline);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-chip);
+  color: var(--aui-on-chip);
+  font: var(--aui-weight-semibold) var(--aui-size-dense) / var(--aui-leading-dense) var(--aui-font-ui);
+  box-shadow: var(--aui-stamp);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 6px);
+  transition: opacity var(--aui-dur-quick) var(--aui-ease-out), transform var(--aui-dur-quick) var(--aui-ease-out);
+}
+.aui-toast[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.aui-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: var(--aui-line-divider) solid var(--aui-border-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-accent-tint);
+  color: var(--aui-text-1);
+  font-size: var(--aui-size-dense);
+}
+.aui-banner[data-kind="warning"] {
+  position: relative;
+  padding-inline-start: calc(12px + var(--aui-line-hazard-edge));
+  background: var(--aui-surface);
+  border-color: var(--aui-outline);
+}
+.aui-banner[data-kind="warning"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 auto;
+  width: var(--aui-line-hazard-edge);
+  border-start-start-radius: var(--aui-radius-md);
+  border-end-start-radius: var(--aui-radius-md);
+  background: var(--aui-hazard-stripes);
+}
+
+.aui-sheet {
+  position: fixed;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 30;
+  width: min(440px, 100%);
+  padding: 14px 16px;
+  overflow: auto;
+  border-inline-start: var(--aui-line-divider) solid var(--aui-border-strong);
+  background: var(--aui-surface);
+  color: var(--aui-text-1);
+  box-shadow: var(--aui-lifted-shadow);
+  transform: translateX(var(--aui-sheet-away, 105%));
+  visibility: hidden;
+  transition: transform var(--aui-dur-panel) var(--aui-ease-out), visibility 0s linear var(--aui-dur-panel);
+}
+.aui-sheet[data-open] {
+  transform: none;
+  visibility: visible;
+  transition: transform var(--aui-dur-panel) var(--aui-ease-out);
+}
+.aui-sheet:dir(rtl) {
+  --aui-sheet-away: -105%;
+}
+.aui-sheet__close {
+  position: absolute;
+  top: 10px;
+  inset-inline-end: 10px;
+}
+.aui-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  background: var(--aui-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--aui-dur-quick) var(--aui-ease-out);
+}
+.aui-scrim[data-open] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.aui-dropzone {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  border: 3px dashed var(--aui-outline);
+  background: var(--aui-scrim);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-display) var(--aui-size-view) / var(--aui-leading-view) var(--aui-font-display);
+}
+.aui-dropzone[data-open] {
+  display: flex;
+}
+.aui-dropzone > span {
+  padding: 10px 18px;
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface);
+}

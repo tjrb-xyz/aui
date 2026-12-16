@@ -1,0 +1,110 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * base: the app surface, text roles, focus and the helpers every part uses.
+ * Every colour is a token (dist/tokens.css). No part names a theme: the
+ * variant tokens (--aui-sel-*, --aui-btn-*, --aui-stamp) carry the difference.
+ */
+
+/* The app's root. Put it on <body> (or a view's root) to get the face, size and canvas. */
+.aui-app {
+  margin: 0;
+  background: var(--aui-bg);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-regular) var(--aui-size-body) / var(--aui-leading-body) var(--aui-font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+.aui-app *,
+.aui-app *::before,
+.aui-app *::after {
+  box-sizing: border-box;
+}
+
+/* Focus is always a 3px ring at a 2px offset: never a glow, never removed. */
+.aui-app :focus-visible {
+  outline: var(--aui-focus-width) solid var(--aui-focus);
+  outline-offset: var(--aui-focus-offset);
+}
+
+/* Text roles. Sentence case everywhere; titles use the display face only at 17px and up. */
+.aui-title-view {
+  margin: 0;
+  font: var(--aui-weight-display) var(--aui-size-view) / var(--aui-leading-view) var(--aui-font-display);
+}
+.aui-title-panel {
+  margin: 0;
+  font: var(--aui-weight-display) var(--aui-size-panel) / var(--aui-leading-panel) var(--aui-font-display);
+}
+.aui-title-section {
+  margin: 0;
+  font: var(--aui-weight-semibold) var(--aui-size-dense) / var(--aui-leading-dense) var(--aui-font-ui);
+}
+.aui-caption {
+  color: var(--aui-text-2);
+  font-size: var(--aui-size-caption);
+  line-height: var(--aui-leading-caption);
+}
+.aui-quiet {
+  color: var(--aui-text-3);
+}
+.aui-mono {
+  font-family: var(--aui-font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.aui-strong {
+  font-weight: var(--aui-weight-semibold);
+}
+.aui-ok {
+  color: var(--aui-ok);
+}
+/* Links: text-1, underlined. The accent is a fill in a flat theme, never text. */
+.aui-link {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.aui-link:hover {
+  color: var(--aui-text-1);
+  text-decoration-thickness: 2px;
+}
+.aui-kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 5px;
+  border: var(--aui-line-control) solid var(--aui-border-strong);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-semibold) var(--aui-size-caption) / 18px var(--aui-font-mono);
+  text-align: center;
+}
+
+/* Read by assistive tech, never drawn. */
+.aui-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Every warning wears hazard tape; there is no warning hue. */
+.aui-hazard {
+  background: var(--aui-hazard-stripes);
+}
+
+/* The one soft shadow: sheets, menus and popovers only. */
+.aui-lifted {
+  box-shadow: var(--aui-lifted-shadow);
+}
+
+/* Something waiting for its first content: words, centred, never colour alone. */
+.aui-empty {
+  padding: 32px 16px;
+  color: var(--aui-text-2);
+  text-align: center;
+}

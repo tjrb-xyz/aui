@@ -1,0 +1,274 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>aui gallery</title>
+<link rel="stylesheet" href="../dist/fonts.css">
+<link rel="stylesheet" href="../dist/tokens.css">
+<link rel="stylesheet" href="../dist/aui.css">
+<script src="../dist/fluent-bundle.js"></script>
+<script src="../dist/appearance.js"></script>
+<script src="../dist/i18n.js"></script>
+<script src="../dist/controls.js"></script>
+<script>
+auiAppearance.apply(Object.assign({ theme: "graphite" }, Object.fromEntries(new URLSearchParams(location.search))));
+auiI18n.applyLocale(auiI18n.createL10n({ locale: auiI18n.negotiate([new URLSearchParams(location.search).get("lang") || "en"]) }));
+</script>
+<style>
+  .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  .g-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
+  .g-swatch { display: flex; align-items: center; gap: 6px; }
+  .g-toast .aui-toast { position: static; transform: none; display: inline-flex; }
+  .g-swatch i { width: 20px; height: 20px; border-radius: var(--aui-radius-sm); border: 1px solid var(--aui-border-subtle); }
+</style>
+</head>
+<body class="aui-app">
+<header class="aui-appbar">
+  <span class="aui-appbar__mark">aui</span>
+  <nav class="aui-seg" role="tablist" aria-label="Views">
+    <button class="aui-seg__option" role="tab" aria-selected="true">Parts</button>
+    <button class="aui-seg__option" role="tab" aria-selected="false">Tokens</button>
+    <button class="aui-seg__option" role="tab" aria-selected="false">Pads</button>
+  </nav>
+  <span class="aui-appbar__status aui-caption" id="status"></span>
+  <button class="aui-btn" id="look" type="button"></button>
+</header>
+<main class="aui-view aui-stack">
+  <section class="aui-panel">
+    <header class="aui-panel__head"><h1 class="aui-title-view">Appearance</h1><span class="aui-caption">Settings live on &lt;html&gt;; CSS does the switching.</span></header>
+    <div class="aui-toolbar" id="settings"></div>
+  </section>
+
+  <div class="g-grid">
+    <section class="aui-panel">
+      <header class="aui-panel__head"><h2 class="aui-title-panel">Buttons</h2></header>
+      <div class="aui-toolbar">
+        <button class="aui-btn">Secondary</button>
+        <button class="aui-btn" data-variant="primary">Primary</button>
+        <button class="aui-btn" data-variant="quiet">Quiet</button>
+        <button class="aui-btn" data-variant="destructive">Move to Trash…</button>
+      </div>
+      <div class="aui-toolbar">
+        <button class="aui-btn" data-icon aria-pressed="false" aria-label="Play">▶</button>
+        <button class="aui-btn" data-icon aria-pressed="true" aria-label="Pause">❚❚</button>
+        <button class="aui-btn" aria-pressed="true">Loop on</button>
+        <button class="aui-btn" aria-disabled="true" title="Nothing to export yet">Export</button>
+        <button class="aui-btn" data-size="small">Small</button>
+      </div>
+    </section>
+
+    <section class="aui-panel">
+      <header class="aui-panel__head"><h2 class="aui-title-panel">Fields</h2></header>
+      <input class="aui-field" type="search" placeholder="Search: dusty kick bpm:85..95 key:Am">
+      <div class="aui-toolbar">
+        <label class="aui-label">Tempo <input class="aui-field" type="number" value="120" style="width:72px"></label>
+        <label class="aui-label">Key <select class="aui-field"><option>A minor</option><option>C major</option></select></label>
+        <label class="aui-label"><input type="checkbox" class="aui-check" checked> Bass note</label>
+      </div>
+      <div class="aui-toolbar">
+        <label class="aui-toggle"><input type="checkbox" role="switch" class="aui-toggle__input" checked><span class="aui-toggle__track" aria-hidden="true"><span class="aui-toggle__thumb"></span></span>Autoplay <span class="aui-toggle__state">On</span></label>
+        <label class="aui-toggle"><input type="checkbox" role="switch" class="aui-toggle__input"><span class="aui-toggle__track" aria-hidden="true"><span class="aui-toggle__thumb"></span></span>Random start <span class="aui-toggle__state">Off</span></label>
+      </div>
+      <div class="aui-toolbar aui-native">
+        <span class="aui-caption">Bare fields under .aui-native:</span>
+        <input type="text" placeholder="Name"> <select><option>Any service</option></select>
+        <label class="aui-label"><input type="checkbox" checked> autoplay</label>
+      </div>
+    </section>
+
+    <section class="aui-panel">
+      <header class="aui-panel__head"><h2 class="aui-title-panel">Segmented</h2></header>
+      <div class="aui-toolbar">
+        <div class="aui-seg" role="radiogroup" aria-label="Shape">
+          <button class="aui-seg__option" role="radio" aria-checked="false">Rise</button>
+          <button class="aui-seg__option" role="radio" aria-checked="true">Peak</button>
+          <button class="aui-seg__option" role="radio" aria-checked="false">Wave</button>
+        </div>
+        <div class="aui-seg" data-size="small" role="radiogroup" aria-label="Unit">
+          <button class="aui-seg__option" role="radio" aria-checked="true">Bars</button>
+          <button class="aui-seg__option" role="radio" aria-checked="false">Time</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="aui-panel">
+      <header class="aui-panel__head"><h2 class="aui-title-panel">Tags and pills</h2></header>
+      <div class="aui-toolbar">
+        <span class="aui-tag" data-kind="fill">DEMO</span>
+        <span class="aui-tag" data-kind="dotted">SIM</span>
+        <span class="aui-tag">Planned</span>
+        <span class="aui-tag" data-kind="live">LIVE</span>
+        <span class="aui-tag" data-kind="hazard">CLIP</span>
+        <span class="aui-tag" data-kind="ok">Saved</span>
+      </div>
+      <div class="aui-pills">
+        <button class="aui-pill"><span class="aui-pill__ns">genre:</span>trap</button>
+        <button class="aui-pill" aria-pressed="true"><span class="aui-pill__ns">kind:</span>loop</button>
+        <button class="aui-pill"><span class="aui-pill__ns">instrument:</span>kick<span class="aui-pill__x" aria-hidden="true">×</span></button>
+        <button class="aui-pill">is:fav</button>
+      </div>
+    </section>
+  </div>
+
+  <section class="aui-panel">
+    <header class="aui-panel__head"><h2 class="aui-title-panel">List</h2><span class="aui-caption">Hover, selection and the row that plays</span></header>
+    <div class="aui-list" role="list">
+      <div class="aui-row" role="listitem" data-interactive>
+        <button class="aui-btn" data-icon aria-pressed="false" aria-label="Play">▶</button>
+        <div class="aui-row__main"><div class="aui-row__title">Dusty kick 04</div><div class="aui-row__meta">one-shot · 120 ms · local</div></div>
+        <div class="aui-row__end"><span class="aui-key">8A</span><span class="aui-bar" style="--value:.3" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.3"></span></div>
+      </div>
+      <div class="aui-row" role="listitem" data-interactive data-now>
+        <button class="aui-btn" data-icon aria-pressed="true" aria-label="Pause">❚❚</button>
+        <div class="aui-row__main"><div class="aui-row__title">Night drive loop</div><div class="aui-row__meta">loop · 92 bpm · Am · 0:08 · playing</div></div>
+        <div class="aui-row__end"><span class="aui-key">8A</span><span class="aui-bar" style="--value:.7" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.7"></span></div>
+      </div>
+      <div class="aui-row" role="listitem" data-interactive aria-selected="true">
+        <button class="aui-btn" data-icon aria-pressed="false" aria-label="Play">▶</button>
+        <div class="aui-row__main"><div class="aui-row__title">Rhodes chords in F</div><div class="aui-row__meta">loop · 84 bpm · F · 0:16 · selected</div></div>
+        <div class="aui-row__end"><span class="aui-key">7B</span><span class="aui-bar" style="--value:.5" role="meter" aria-label="Energy" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.5"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="aui-panel">
+    <header class="aui-panel__head"><h2 class="aui-title-panel">Knobs</h2><span class="aui-caption">Drag up or right, arrow keys, double-click for the default. Size from the skin; 56 and 72 on request.</span></header>
+    <div class="aui-knobs" id="knobs"></div>
+  </section>
+
+  <section class="aui-panel">
+    <header class="aui-panel__head"><h2 class="aui-title-panel">Waveform</h2><span class="aui-caption">A chosen region with a playhead and marks; below, a row's waveform as it plays</span></header>
+    <canvas class="aui-wave" data-size="large" id="wave1" aria-label="Waveform with a region"></canvas>
+    <canvas class="aui-wave" data-size="small" id="wave2" aria-label="Waveform, a third played" style="margin-top:8px"></canvas>
+  </section>
+
+  <section class="aui-panel">
+    <header class="aui-panel__head"><h2 class="aui-title-panel">Step grid</h2><span class="aui-caption">Ghost, hit and accent; step 5 is sounding</span></header>
+    <div class="aui-steps"><table class="aui-steps__grid" id="steps" aria-label="Drum part"></table></div>
+  </section>
+
+  <div class="g-grid">
+    <section class="aui-panel">
+      <header class="aui-panel__head"><h2 class="aui-title-panel">Pads</h2><span class="aui-caption">Pad 2 is sounding, pad 5 is selected</span></header>
+      <div class="aui-pads" style="--cols:4">
+        <button class="aui-pad" data-track="1"><span class="aui-pad__num">1</span><span class="aui-pad__name">Kick</span><span class="aui-pad__meta">C1</span></button>
+        <button class="aui-pad" data-track="2" data-hit><span class="aui-pad__num">2</span><span class="aui-pad__name">Snare</span><span class="aui-pad__meta">D1</span></button>
+        <button class="aui-pad" data-track="3"><span class="aui-pad__num">3</span><span class="aui-pad__name">Hat</span><span class="aui-pad__meta">F#1</span></button>
+        <button class="aui-pad" data-track="4"><span class="aui-pad__num">4</span><span class="aui-pad__name">Open hat</span><span class="aui-pad__meta">A#1</span></button>
+        <button class="aui-pad" data-track="5" aria-pressed="true"><span class="aui-pad__num">5</span><span class="aui-pad__name">Clap</span><span class="aui-pad__meta">D#1</span></button>
+        <button class="aui-pad" data-track="6"><span class="aui-pad__num">6</span><span class="aui-pad__name">Rim</span><span class="aui-pad__meta">C#1</span></button>
+        <button class="aui-pad" data-empty><span class="aui-pad__num">7</span><span class="aui-pad__name">Empty</span><span class="aui-pad__meta">Drop a sound</span></button>
+        <button class="aui-pad" data-empty><span class="aui-pad__num">8</span><span class="aui-pad__name">Empty</span><span class="aui-pad__meta">Drop a sound</span></button>
+      </div>
+    </section>
+
+    <section class="aui-panel">
+      <header class="aui-panel__head"><h2 class="aui-title-panel">Banners and data</h2></header>
+      <div class="aui-stack">
+        <div class="aui-banner" role="status">Shown inside mazika: the theme follows the host. <button class="aui-btn" data-size="small">Details</button></div>
+        <div class="aui-banner" data-kind="warning" role="status">Not saving: the library folder is full.</div>
+        <dl class="aui-props"><dt>Tempo</dt><dd class="aui-mono">120.0 bpm</dd><dt>Key</dt><dd>A minor <span class="aui-key">8A</span></dd><dt>Length</dt><dd class="aui-mono">0:08.000</dd></dl>
+        <div class="aui-well" style="height:56px"></div>
+        <div class="g-toast"><div class="aui-toast" role="status" data-open>Added to the setlist <button class="aui-btn" data-size="small" data-variant="quiet" style="color:inherit">Undo</button></div></div>
+        <p class="aui-caption">Keys: <span class="aui-kbd">Space</span> play · <span class="aui-kbd">N</span> next · <a class="aui-link" href="#">a link</a></p>
+      </div>
+    </section>
+  </div>
+
+  <section class="aui-panel">
+    <header class="aui-panel__head"><h2 class="aui-title-panel">Colour roles</h2><span class="aui-caption">The current palette</span></header>
+    <div class="g-swatches" id="swatches"></div>
+  </section>
+</main>
+<script>
+"use strict";
+const root = document.documentElement;
+const labels = { theme: Object.fromEntries(auiAppearance.THEMES.map(t => [t.id, t.name])) };
+const box = document.getElementById("settings");
+for (const [key, values] of Object.entries(auiAppearance.SETTINGS)) {
+  if (key === "density" || key === "motion") continue;
+  const seg = document.createElement("div");
+  seg.className = "aui-seg"; seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", key);
+  const current = root.getAttribute("data-" + key) || (key === "theme" ? "graphite" : key === "tint" ? "neutral" : "system");
+  for (const v of values) {
+    const b = document.createElement("button");
+    b.className = "aui-seg__option"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", String(v === current));
+    b.textContent = (labels[key] && labels[key][v]) || v[0].toUpperCase() + v.slice(1);
+    b.onclick = () => { auiAppearance.apply({ [key]: v }); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b))); paint(); };
+    seg.append(b);
+  }
+  const l = document.createElement("span"); l.className = "aui-caption"; l.textContent = key[0].toUpperCase() + key.slice(1);
+  box.append(l, seg);
+}
+// Knobs: one of each state.
+const fmtHz = v => v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${Math.round(v)} Hz`;
+const knobs = document.getElementById("knobs");
+knobs.append(
+  auiControls.knob({ label: "Freq", name: "Filter frequency", min: 20, max: 20000, scale: "log", value: 1200, format: fmtHz }),
+  auiControls.knob({ label: "Res", name: "Filter resonance", min: 0.1, max: 12, value: 2.4, step: 0.1, format: v => v.toFixed(1) }),
+  auiControls.knob({ label: "Pitch", name: "Pitch envelope", min: -24, max: 24, value: 7, step: 1, center: true, format: v => `${v > 0 ? "+" : ""}${v} st` }),
+  auiControls.knob({ label: "Level", name: "Track 2 level", track: 2, value: 0.8, format: v => `${Math.round(v * 100)}%` }),
+  auiControls.knob({ label: "Attack", name: "Attack, 56px", size: 56, min: 1, max: 4000, scale: "log", value: 12, format: v => `${Math.round(v)} ms` }),
+  auiControls.knob({ label: "Drive", name: "Drive, 72px", size: 72, value: 0.35, format: v => `${Math.round(v * 100)}%` }),
+);
+const off = auiControls.knob({ label: "Noise", name: "Noise level", value: 0.2, format: v => `${Math.round(v * 100)}%` });
+off.dataset.off = ""; off.querySelector(".aui-knob__value").textContent = "not heard";
+const dis = auiControls.knob({ label: "Glide", name: "Glide", value: 0.5, disabled: "Mono only" });
+knobs.append(off, dis);
+
+// Waveforms: a made-up decaying tone, drawn again whenever the look changes.
+const peaks = Array.from({ length: 600 }, (_, i) => Math.exp(-i / 260) * (0.55 + 0.45 * Math.abs(Math.sin(i / 7))));
+const drawWaves = () => {
+  auiControls.drawWave(document.getElementById("wave1"), { min: peaks.map(p => -p), max: peaks, region: [0.18, 0.62], playhead: 0.4, marks: [0.18, 0.75] });
+  auiControls.drawWave(document.getElementById("wave2"), { min: peaks.map(p => -p * 0.8), max: peaks, progress: 0.34 });
+};
+drawWaves();
+auiAppearance.watch(() => {
+  drawWaves(); paint();
+  for (const seg of box.querySelectorAll(".aui-seg")) {
+    const key = seg.getAttribute("aria-label");
+    const now = root.getAttribute("data-" + key) || (key === "theme" ? "graphite" : key === "tint" ? "neutral" : "system");
+    seg.querySelectorAll("button").forEach((x, i) => x.setAttribute("aria-checked", String(auiAppearance.SETTINGS[key][i] === now)));
+  }
+});
+addEventListener("resize", drawWaves);
+
+// Step grid: two bars of a beat.
+const lanes = [["Kick", "1...1.....1....."], ["Snare", "....3...a...3..."], ["Hat", "2a2a2a2a2a2a2a3a"]];
+const head = Array.from({ length: 16 }, (_, i) => i % 4 ? "<th></th>" : `<th ${i ? "data-beat" : "data-bar"}><span>${i ? i / 4 + 1 : "1.1"}</span></th>`).join("");
+const vel = { "1": 2, "2": 2, "3": 3, "a": 1 };
+document.getElementById("steps").innerHTML = `<thead><tr><th class="aui-steps__lane"></th>${head}</tr></thead><tbody>${lanes.map(([name, pat]) =>
+  `<tr><th class="aui-steps__lane" scope="row">${name}</th>${[...pat].map((c, i) => `<td${i % 4 ? "" : i ? " data-beat" : " data-bar"}${Math.floor(i / 4) % 2 ? " data-alt" : ""}${i === 4 ? " data-now" : ""}${vel[c] ? ` data-vel="${vel[c]}"` : ""}></td>`).join("")}</tr>`).join("")}</tbody>`;
+
+auiControls.mountLook(document.getElementById("look"), { key: "aui.gallery.look" });
+
+// Language: the page's lang and dir; the Look menu and the knobs follow.
+{
+  const seg = document.createElement("div");
+  seg.className = "aui-seg"; seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", "Language");
+  for (const l of auiI18n.LOCALES) {
+    const b = document.createElement("button");
+    b.className = "aui-seg__option"; b.setAttribute("role", "radio"); b.lang = l;
+    b.setAttribute("aria-checked", String(root.lang === l));
+    b.textContent = auiI18n.autonym(l);
+    b.onclick = () => { auiI18n.applyLocale(auiI18n.createL10n({ locale: l })); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b))); };
+    seg.append(b);
+  }
+  const l = document.createElement("span"); l.className = "aui-caption"; l.textContent = "Language";
+  box.append(l, seg);
+}
+
+fetch("../dist/tokens.json").then(r => r.json()).then(t => { window.roles = t.roles; paint(); }).catch(() => {});
+function paint() {
+  const cs = getComputedStyle(root);
+  document.getElementById("status").textContent = ["theme", "mode", "tint", "contrast"].map(k => root.getAttribute("data-" + k) || "").filter(Boolean).join(" · ");
+  const s = document.getElementById("swatches");
+  if (!window.roles) return;
+  s.replaceChildren(...window.roles.map(r => { const d = document.createElement("div"); d.className = "g-swatch aui-caption"; const i = document.createElement("i"); i.style.background = `var(--aui-${r})`; d.append(i, r + " " + cs.getPropertyValue("--aui-" + r).trim()); return d; }));
+}
+</script>
+</body>
+</html>

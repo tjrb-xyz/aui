@@ -1,0 +1,537 @@
+{
+  "$comment": "One row per tracked file: where it came from and its licence (aui-docs/REQUIREMENTS.md §2.4). test/repo.test.mjs checks it. No row may say fork.",
+  "files": [
+    {
+      "path": ".gitignore",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "CLAUDE.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "LICENSE",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "README.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "aui-docs/DECISIONS.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "aui-docs/HANDOFF.md",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written by aui's planning session, 2026-09-29."
+    },
+    {
+      "path": "aui-docs/I18N.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "aui-docs/PARTS.md",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "aui-docs/REQUESTS.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "aui-docs/REQUIREMENTS.md",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written by aui's planning session, 2026-09-29."
+    },
+    {
+      "path": "aui-docs/THIRD-PARTY.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "aui-docs/provenance.json",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/appbar.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/base.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/button.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/data.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/field.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/knob.css",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui from mazika's ux-spec §9.5 and §9.7 (the knob's anatomy and Graphite's variant)."
+    },
+    {
+      "path": "css/list.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/menu.css",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui from mazika's ux-spec §9.5 (popover) and its Look menu's behaviour."
+    },
+    {
+      "path": "css/overlay.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/pads.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/panel.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/segmented.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/steps.css",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: la7za's drum step grid as a shared part."
+    },
+    {
+      "path": "css/tag.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/toggle.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/wave.css",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: the well a waveform is drawn in."
+    },
+    {
+      "path": "dist/appearance.js",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/appearance.mjs",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/aui.css",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/controls.js",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/controls.mjs",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/fluent-bundle.js",
+      "origin": "third-party",
+      "licence": "Apache-2.0",
+      "note": "Copied by scripts/build.mjs from vendor/fluent-bundle-0.19.1.js. @fluent/bundle 0.19.1 (Mozilla, projectfluent/fluent.js), the UMD build as published on npm, unmodified."
+    },
+    {
+      "path": "dist/fonts.css",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/fonts/atkinson-hyperlegible-mono-latin-ext-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "Copied from fonts/ by scripts/build.mjs."
+    },
+    {
+      "path": "dist/fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "Copied from fonts/ by scripts/build.mjs."
+    },
+    {
+      "path": "dist/fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "Copied from fonts/ by scripts/build.mjs."
+    },
+    {
+      "path": "dist/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "Copied from fonts/ by scripts/build.mjs."
+    },
+    {
+      "path": "dist/fonts/fredoka-latin-ext-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "Copied from fonts/ by scripts/build.mjs."
+    },
+    {
+      "path": "dist/fonts/fredoka-latin-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "Copied from fonts/ by scripts/build.mjs."
+    },
+    {
+      "path": "dist/fonts/inter-latin-ext-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "Copied from fonts/ by scripts/build.mjs."
+    },
+    {
+      "path": "dist/fonts/inter-latin-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "Copied from fonts/ by scripts/build.mjs."
+    },
+    {
+      "path": "dist/fonts/noto-sans-arabic-arabic-wght-normal.woff2",
+      "origin": "generated",
+      "licence": "OFL-1.1",
+      "note": "Copied by scripts/build.mjs from fonts/noto-sans-arabic."
+    },
+    {
+      "path": "dist/i18n.js",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/i18n.mjs",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/i18n/ar/aui.ftl",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/i18n/ar/sound.ftl",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/i18n/en/aui.ftl",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/i18n/en/sound.ftl",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/i18n/units.json",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Copied by scripts/build.mjs from i18n/units.json."
+    },
+    {
+      "path": "dist/i18n/value-cases.json",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Copied by scripts/build.mjs from i18n/value-cases.json."
+    },
+    {
+      "path": "dist/tokens.css",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/tokens.json",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "fonts/atkinson-hyperlegible-mono/OFL.txt",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/atkinson-hyperlegible-mono/atkinson-hyperlegible-mono-latin-ext-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/atkinson-hyperlegible-mono/atkinson-hyperlegible-mono-latin-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/atkinson-hyperlegible-next/OFL.txt",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/atkinson-hyperlegible-next/atkinson-hyperlegible-next-latin-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/fredoka/OFL.txt",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/fredoka/fredoka-latin-ext-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/fredoka/fredoka-latin-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/inter/OFL.txt",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/inter/inter-latin-ext-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/inter/inter-latin-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/noto-sans-arabic/OFL.txt",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "@fontsource-variable/noto-sans-arabic 5.3.1, arabic subset, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/noto-sans-arabic/noto-sans-arabic-arabic-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "@fontsource-variable/noto-sans-arabic 5.3.1, arabic subset, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/unicode-ranges.json",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "The latin and latin-ext ranges from @fontsource-variable/inter 5.3.0 unicode.json."
+    },
+    {
+      "path": "gallery/index.html",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "i18n/ar/aui.ftl",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: Arabic, a first draft for a native speaker to review."
+    },
+    {
+      "path": "i18n/ar/sound.ftl",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: Arabic, a first draft for a native speaker to review."
+    },
+    {
+      "path": "i18n/en/aui.ftl",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui; the Look menu's words follow mazika's (ServerPage LookMenu)."
+    },
+    {
+      "path": "i18n/en/sound.ftl",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui; the Look menu's words follow mazika's (ServerPage LookMenu)."
+    },
+    {
+      "path": "i18n/units.json",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "i18n/value-cases.json",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "js/appearance.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "js/controls.mjs",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: knob, drawWave and the Look menu."
+    },
+    {
+      "path": "js/i18n.mjs",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui."
+    },
+    {
+      "path": "scripts/build.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "scripts/gen-tokens.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "scripts/shot.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "test/appearance.test.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "test/contrast.test.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "test/controls.test.mjs",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui."
+    },
+    {
+      "path": "test/css.test.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "test/i18n.test.mjs",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui."
+    },
+    {
+      "path": "test/repo.test.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "tokens/graphite.json",
+      "origin": "ported",
+      "licence": "MIT",
+      "note": "mazika@65e3488:src/themes (theme data), shared through aui with the owner's OK (DECISIONS 2026-12-12)."
+    },
+    {
+      "path": "tokens/pip.json",
+      "origin": "ported",
+      "licence": "MIT",
+      "note": "mazika@65e3488:src/themes/pip (theme data), shared through aui with the owner's OK (DECISIONS 2026-12-12)."
+    },
+    {
+      "path": "tokens/shared.json",
+      "origin": "ported",
+      "licence": "MIT",
+      "note": "mazika@65e3488:src/themes (theme data), shared through aui with the owner's OK (DECISIONS 2026-12-12)."
+    },
+    {
+      "path": "tokens/sticker-deck.json",
+      "origin": "ported",
+      "licence": "MIT",
+      "note": "mazika@65e3488:src/themes (theme data), shared through aui with the owner's OK (DECISIONS 2026-12-12)."
+    },
+    {
+      "path": "vendor/fluent-bundle-0.19.1.js",
+      "origin": "third-party",
+      "licence": "Apache-2.0",
+      "note": "@fluent/bundle 0.19.1 (Mozilla, projectfluent/fluent.js), the UMD build as published on npm, unmodified."
+    },
+    {
+      "path": "vendor/fluent-bundle-LICENSE.txt",
+      "origin": "third-party",
+      "licence": "Apache-2.0",
+      "note": "The Apache License 2.0 text (apache.org), for vendor/fluent-bundle-0.19.1.js."
+    }
+  ]
+}

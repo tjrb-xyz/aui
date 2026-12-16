@@ -1,0 +1,73 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Toggle: a two-state switch, built on a real checkbox so forms and keys just work.
+ *   <label class="aui-toggle">
+ *     <input type="checkbox" role="switch" class="aui-toggle__input">
+ *     <span class="aui-toggle__track" aria-hidden="true"><span class="aui-toggle__thumb"></span></span>
+ *     Autoplay
+ *   </label>
+ * The on state is a shape (the thumb moves, the track fills) as well as a colour; add a
+ * state word with <span class="aui-toggle__state"> when there is room.
+ */
+.aui-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--aui-target-min);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-semibold) var(--aui-size-dense) / var(--aui-leading-dense) var(--aui-font-ui);
+  cursor: pointer;
+}
+.aui-toggle__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.aui-toggle__track {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  border: var(--aui-line-control) solid var(--aui-border-strong);
+  border-radius: var(--aui-btn-radius);
+  background: var(--aui-surface-sunken);
+  transition: background var(--aui-dur-quick) var(--aui-ease-out);
+}
+.aui-toggle__thumb {
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 14px;
+  height: 14px;
+  border: var(--aui-line-control) solid var(--aui-outline);
+  border-radius: var(--aui-btn-radius);
+  background: var(--aui-surface);
+  transition: transform var(--aui-dur-quick) var(--aui-ease-out);
+}
+.aui-toggle__input:checked + .aui-toggle__track {
+  border-color: var(--aui-sel-frame);
+  background: var(--aui-accent);
+}
+.aui-toggle__input:checked + .aui-toggle__track .aui-toggle__thumb {
+  transform: translateX(var(--aui-toggle-on, 16px));
+  border-color: var(--aui-on-accent);
+  background: var(--aui-on-accent);
+}
+.aui-toggle__thumb:dir(rtl) {
+  --aui-toggle-on: -16px;
+}
+.aui-toggle__input:focus-visible + .aui-toggle__track {
+  outline: var(--aui-focus-width) solid var(--aui-focus);
+  outline-offset: var(--aui-focus-offset);
+}
+.aui-toggle__input:disabled + .aui-toggle__track {
+  border-style: dashed;
+  border-color: var(--aui-icon-disabled);
+}
+.aui-toggle__state {
+  min-width: 2.2em;
+  color: var(--aui-text-2);
+  font-weight: var(--aui-weight-regular);
+}

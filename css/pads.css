@@ -1,0 +1,96 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Pads: a grid of playable pads (a drum kit, a chord kit, a controller's layout).
+ *   <div class="aui-pads" style="--cols: 4">
+ *     <button class="aui-pad" data-track="1" aria-label="Pad 1, Kick, C1">
+ *       <span class="aui-pad__num">1</span><span class="aui-pad__name">Kick</span><span class="aui-pad__meta">C1</span>
+ *     </button> …
+ *   </div>
+ *   data-track  1-8 colours the pad's identity edge (with its number, never colour alone)
+ *   data-hit    lit while the pad sounds (from a click, a key or MIDI); :active lights it too
+ *   data-empty  nothing loaded: a dashed outline and the words the app gives
+ *   aria-pressed true marks the pad that is selected for editing
+ */
+.aui-pads {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+  gap: 6px;
+}
+.aui-pad {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  min-height: 56px;
+  aspect-ratio: var(--pad-aspect, 1.4);
+  padding: 6px 8px 6px 10px;
+  overflow: hidden;
+  border: var(--aui-line-control) solid var(--aui-border-strong);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-regular) var(--aui-size-caption) / var(--aui-leading-caption) var(--aui-font-ui);
+  text-align: start;
+  box-shadow: var(--aui-stamp);
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+.aui-pad::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline: 0 auto;
+  width: 4px;
+  background: var(--trk, var(--aui-border-strong));
+}
+.aui-pad:hover {
+  background: var(--aui-surface);
+}
+.aui-pad:is([data-hit], :active:not([data-empty])) {
+  border: 2px solid var(--aui-sel-frame);
+  background: var(--aui-accent);
+  color: var(--aui-on-accent);
+  box-shadow: none;
+  transform: translateY(var(--aui-press-shift));
+}
+.aui-pad[aria-pressed="true"] {
+  outline: var(--aui-line-outline) solid var(--aui-outline);
+  outline-offset: 1px;
+}
+.aui-pad[data-empty] {
+  border-style: dashed;
+  background: transparent;
+  box-shadow: none;
+  cursor: default;
+}
+.aui-pad[data-empty]::before {
+  display: none;
+}
+.aui-pad__num {
+  color: inherit;
+  font: var(--aui-weight-bold) var(--aui-size-caption) / 1 var(--aui-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.aui-pad__name,
+.aui-pad__meta {
+  unicode-bidi: plaintext;
+  text-align: match-parent;
+}
+.aui-pad__name {
+  overflow: hidden;
+  font-weight: var(--aui-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aui-pad__meta {
+  overflow: hidden;
+  color: var(--aui-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aui-pad:is([data-hit], :active:not([data-empty])) .aui-pad__meta,
+.aui-pad[data-empty] :is(.aui-pad__name, .aui-pad__meta) {
+  color: inherit;
+}

@@ -1,0 +1,125 @@
+{
+  "$comment": "SPDX-License-Identifier: MIT. Cases every implementation of wordValue must pass (aui's i18n.js, la7za-i18n in Rust): a value in a named unit (units.json) and the words expected, with Fluent's isolation marks (U+2068, U+2069) around the number.",
+  "cases": [
+    {
+      "locale": "en",
+      "value": 0.0123,
+      "unit": "time",
+      "expect": "⁨12⁩ ms"
+    },
+    {
+      "locale": "en",
+      "value": 0.9994,
+      "unit": "time",
+      "expect": "⁨999⁩ ms"
+    },
+    {
+      "locale": "en",
+      "value": 1.5,
+      "unit": "time",
+      "expect": "⁨1.50⁩ s"
+    },
+    {
+      "locale": "en",
+      "value": 440,
+      "unit": "frequency",
+      "expect": "⁨440⁩ Hz"
+    },
+    {
+      "locale": "en",
+      "value": 1234,
+      "unit": "frequency",
+      "expect": "⁨1.2⁩ kHz"
+    },
+    {
+      "locale": "en",
+      "value": 5.55,
+      "unit": "rate",
+      "expect": "⁨5.6⁩ Hz"
+    },
+    {
+      "locale": "en",
+      "value": 0.456,
+      "unit": "percent",
+      "expect": "⁨46⁩%"
+    },
+    {
+      "locale": "en",
+      "value": 0.707,
+      "unit": "q",
+      "expect": "Q ⁨0.71⁩"
+    },
+    {
+      "locale": "en",
+      "value": 0.02,
+      "unit": "amount-octaves",
+      "expect": "off"
+    },
+    {
+      "locale": "en",
+      "value": 2.25,
+      "unit": "amount-octaves",
+      "expect": "⁨+2.3⁩ oct"
+    },
+    {
+      "locale": "en",
+      "value": -1,
+      "unit": "octaves",
+      "expect": "⁨−1⁩ oct"
+    },
+    {
+      "locale": "en",
+      "value": 12,
+      "unit": "semitones",
+      "expect": "⁨+12.0⁩ st"
+    },
+    {
+      "locale": "en",
+      "value": -3.04,
+      "unit": "semitones",
+      "expect": "⁨−3.0⁩ st"
+    },
+    {
+      "locale": "en",
+      "value": 0.04,
+      "unit": "semitones",
+      "expect": "⁨0.0⁩ st"
+    },
+    {
+      "locale": "en",
+      "value": 0.15,
+      "unit": "semitones",
+      "expect": "⁨+0.2⁩ st"
+    },
+    {
+      "locale": "en",
+      "value": -0.004,
+      "unit": "cents-signed",
+      "expect": "⁨0⁩ ct"
+    },
+    {
+      "locale": "en",
+      "value": 7,
+      "unit": "cents-signed",
+      "expect": "⁨+7⁩ ct"
+    },
+    {
+      "locale": "ar",
+      "value": 0.456,
+      "unit": "percent",
+      "expect": "⁨46⁩٪"
+    },
+    {
+      "locale": "ar",
+      "value": 0.02,
+      "unit": "amount-octaves",
+      "expect": "متوقف"
+    },
+    {
+      "locale": "ar",
+      "value": 1234,
+      "unit": "frequency",
+      "expect": "⁨1.2⁩ kHz"
+    }
+  ]
+}

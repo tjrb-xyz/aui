@@ -1,0 +1,106 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Steps: a step grid (a drum part, a pattern): lanes down the side, steps across, scrolling sideways.
+ *   <div class="aui-steps">
+ *     <table class="aui-steps__grid" aria-label="Drum part">
+ *       <thead><tr><th class="aui-steps__lane"></th><th data-bar><span>1.1</span></th><th></th><th data-beat><span>2</span></th> …</tr></thead>
+ *       <tbody><tr><th class="aui-steps__lane" scope="row">Kick</th><td data-bar data-vel="3" title="velocity 118"></td><td></td> …</tr></tbody>
+ *     </table>
+ *   </div>
+ *   data-vel   1 ghost (a small hollow ring), 2 a hit (a framed block), 3 an accent (a full block with a heavier frame)
+ *   data-beat  a beat line; data-bar a bar line (heavier); data-alt shades every other beat
+ *   data-now   the step that is sounding: a playhead line down its left edge
+ *   data-track 1-8 on a row colours its hits and gives its lane an identity edge
+ * Every cell is a 24px target. A header label sits in a <span> and may run into the next cells.
+ * Time runs left to right in every language, as on a score: the grid keeps that direction in a
+ * right-to-left page, and only the lane names follow their own language.
+ */
+.aui-steps {
+  direction: ltr;
+  overflow-x: auto;
+  border: var(--aui-line-divider) solid var(--aui-border-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-sunken);
+}
+.aui-steps__grid {
+  border-collapse: separate;
+  border-spacing: 0;
+  color: var(--aui-text-2);
+  font: var(--aui-weight-regular) var(--aui-size-caption) / 1 var(--aui-font-mono);
+  user-select: none;
+}
+.aui-steps__grid th {
+  position: relative;
+  height: 22px;
+  padding: 0;
+  font-weight: var(--aui-weight-regular);
+  text-align: left;
+}
+.aui-steps__grid thead th > span {
+  position: absolute;
+  bottom: 4px;
+  left: 3px;
+  white-space: nowrap;
+}
+.aui-steps__grid thead th[data-bar] > span {
+  color: var(--aui-text-1);
+  font-weight: var(--aui-weight-bold);
+}
+.aui-steps__grid .aui-steps__lane {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 76px;
+  padding: 0 8px 0 10px;
+  border-right: var(--aui-line-divider) solid var(--aui-border-subtle);
+  background: var(--aui-surface);
+  color: var(--aui-text-1);
+  font-family: var(--aui-font-ui);
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+}
+.aui-steps__grid tr[data-track] .aui-steps__lane {
+  box-shadow: inset 4px 0 0 var(--trk);
+}
+.aui-steps__grid td {
+  position: relative;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  padding: 0;
+  border-top: var(--aui-line-divider) solid var(--aui-border-subtle);
+  border-left: var(--aui-line-divider) solid var(--aui-border-subtle);
+  cursor: pointer;
+}
+.aui-steps__grid td[data-alt] {
+  background: var(--aui-surface);
+}
+.aui-steps__grid td[data-beat] {
+  border-left-color: var(--aui-border-strong);
+}
+.aui-steps__grid :is(td, th)[data-bar] {
+  border-left: 2px solid var(--aui-grid-bar);
+}
+.aui-steps__grid td:hover {
+  background: var(--aui-accent-tint);
+}
+.aui-steps__grid td[data-vel]::after {
+  content: "";
+  position: absolute;
+  inset: 5px 4px;
+  border: 2px solid var(--aui-sel-frame);
+  border-radius: var(--aui-radius-sm);
+  background: var(--trk, var(--aui-accent));
+}
+.aui-steps__grid td[data-vel="1"]::after {
+  inset: 8px 7px;
+  border-radius: 50%;
+  background: transparent;
+}
+.aui-steps__grid td[data-vel="3"]::after {
+  inset: 2px 3px;
+  border-width: 3px;
+}
+.aui-steps__grid :is(td, th)[data-now] {
+  box-shadow: inset 2px 0 0 var(--aui-playhead);
+}
