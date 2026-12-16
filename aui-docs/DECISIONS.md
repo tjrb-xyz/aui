@@ -4,6 +4,14 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 ---
 
+## 2026-12-16
+
+**[What should la7za's Sampler look like?]** The owner, in the la7za project:
+
+> "can you update the sampler UI to match the design system of mazika with support for skins and themeing"
+
+mazika's skins are Graphite, Sticker Deck and Pip (its ux-spec §9), so aui ships Pip too, as data on the same terms as the other two (2026-12-12): Sticker Deck with Pip's Lilac accent family. Each skin draws its own face for the parts that look different per skin (a knob, a waveform, a step grid), through variant tokens and `--aui-face`; no part names a skin.
+
 ## 2026-12-13
 
 **[Q-07: Which prefix should the shared kit's tokens and CSS classes use?]** The owner chose **"aui's own: --aui- and .aui-"**.

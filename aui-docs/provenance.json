@@ -1,5 +1,5 @@
 {
-  "$comment": "One row per tracked file: where it came from and its licence (aui-docs/REQUIREMENTS.md \u00a72.4). test/repo.test.mjs checks it. No row may say fork.",
+  "$comment": "One row per tracked file: where it came from and its licence (aui-docs/REQUIREMENTS.md §2.4). test/repo.test.mjs checks it. No row may say fork.",
   "files": [
     {
       "path": ".gitignore",
@@ -85,9 +85,21 @@
       "licence": "MIT"
     },
     {
+      "path": "css/knob.css",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui from mazika's ux-spec §9.5 and §9.7 (the knob's anatomy and Graphite's variant)."
+    },
+    {
       "path": "css/list.css",
       "origin": "new",
       "licence": "MIT"
+    },
+    {
+      "path": "css/menu.css",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui from mazika's ux-spec §9.5 (popover) and its Look menu's behaviour."
     },
     {
       "path": "css/overlay.css",
@@ -110,6 +122,12 @@
       "licence": "MIT"
     },
     {
+      "path": "css/steps.css",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: la7za's drum step grid as a shared part."
+    },
+    {
       "path": "css/tag.css",
       "origin": "new",
       "licence": "MIT"
@@ -118,6 +136,12 @@
       "path": "css/toggle.css",
       "origin": "new",
       "licence": "MIT"
+    },
+    {
+      "path": "css/wave.css",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: the well a waveform is drawn in."
     },
     {
       "path": "dist/appearance.js",
@@ -133,6 +157,18 @@
     },
     {
       "path": "dist/aui.css",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/controls.js",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/controls.mjs",
       "origin": "generated",
       "licence": "MIT",
       "note": "Written by scripts/build.mjs."
@@ -292,6 +328,12 @@
       "licence": "MIT"
     },
     {
+      "path": "js/controls.mjs",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: knob, drawWave and the Look menu."
+    },
+    {
       "path": "scripts/build.mjs",
       "origin": "new",
       "licence": "MIT"
@@ -317,6 +359,12 @@
       "licence": "MIT"
     },
     {
+      "path": "test/controls.test.mjs",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui."
+    },
+    {
       "path": "test/css.test.mjs",
       "origin": "new",
       "licence": "MIT"
@@ -331,6 +379,12 @@
       "origin": "ported",
       "licence": "MIT",
       "note": "mazika@65e3488:src/themes (theme data), shared through aui with the owner's OK (DECISIONS 2026-12-12)."
+    },
+    {
+      "path": "tokens/pip.json",
+      "origin": "ported",
+      "licence": "MIT",
+      "note": "mazika@65e3488:src/themes/pip (theme data), shared through aui with the owner's OK (DECISIONS 2026-12-12)."
     },
     {
       "path": "tokens/shared.json",

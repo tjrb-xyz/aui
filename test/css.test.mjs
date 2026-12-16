@@ -96,7 +96,7 @@ test("every colour in a part is a token", () => {
 
 test("every variable a part reads is defined by the tokens (or is the part's own input)", () => {
   const defined = new Set([...built["tokens.css"].matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
-  const ownInputs = new Set(["--cols", "--pad-aspect", "--value", "--trk", "--trk-tint", "--trk-line"]);
+  const ownInputs = new Set(["--cols", "--pad-aspect", "--value", "--knob", "--trk", "--trk-tint", "--trk-line"]);
   const missing = new Set();
   for (const m of built["aui.css"].matchAll(/var\((--[a-z0-9-]+)/g)) if (!defined.has(m[1]) && !ownInputs.has(m[1])) missing.add(m[1]);
   assert.deepEqual([...missing], []);

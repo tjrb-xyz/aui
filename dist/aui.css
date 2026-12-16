@@ -730,6 +730,89 @@
   }
 
   /*
+   * Menu: a popover of choices in titled groups (the Look menu is one).
+   *   <button class="aui-btn" aria-haspopup="menu" aria-expanded="true" aria-controls="look">Look: Graphite</button>
+   *   <div class="aui-menu" id="look" role="menu" aria-label="Look" data-open style="left: 12px; top: 48px">
+   *     <div class="aui-menu__group" role="group" aria-labelledby="look-skin">
+   *       <div class="aui-menu__head" id="look-skin">Skin</div>
+   *       <button class="aui-menu__item" role="menuitemradio" aria-checked="true">Graphite</button> …
+   *     </div>
+   *     <div class="aui-menu__sep" role="separator"></div> …
+   *   </div>
+   *   data-open             shown; it sits where left and top put it (controls.js places it under its button)
+   *   aria-checked="true"   a check mark and heavier words, never colour alone
+   *   aria-disabled="true"  quiet words; the app says why in a .aui-menu__note
+   */
+  .aui-menu {
+    position: fixed;
+    z-index: 50;
+    display: none;
+    min-width: 240px;
+    max-width: calc(100vw - 16px);
+    max-height: min(70vh, 560px);
+    overflow: auto;
+    padding: 6px;
+    border: var(--aui-line-control) solid var(--aui-outline);
+    border-radius: var(--aui-radius-md);
+    background: var(--aui-surface);
+    color: var(--aui-text-1);
+    font: var(--aui-weight-regular) var(--aui-size-dense) / var(--aui-leading-dense) var(--aui-font-ui);
+    box-shadow: var(--aui-lifted-shadow);
+  }
+  .aui-menu[data-open] {
+    display: block;
+  }
+  .aui-menu__head {
+    padding: 6px 8px 2px;
+    color: var(--aui-text-2);
+    font: var(--aui-weight-semibold) var(--aui-size-caption) / var(--aui-leading-caption) var(--aui-font-ui);
+  }
+  .aui-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    min-height: max(28px, var(--aui-target-min));
+    padding: 2px 10px 2px 6px;
+    border: 0;
+    border-radius: var(--aui-radius-sm);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .aui-menu__item::before {
+    content: "";
+    flex: none;
+    width: 16px;
+    text-align: center;
+  }
+  .aui-menu__item[aria-checked="true"] {
+    font-weight: var(--aui-weight-semibold);
+  }
+  .aui-menu__item[aria-checked="true"]::before {
+    content: "✓";
+  }
+  .aui-menu__item:is(:hover, :focus-visible) {
+    background: var(--aui-accent-tint);
+  }
+  .aui-menu__item[aria-disabled="true"] {
+    color: var(--aui-text-3);
+    cursor: not-allowed;
+  }
+  .aui-menu__note {
+    padding: 0 8px 4px 28px;
+    color: var(--aui-text-2);
+    font-size: var(--aui-size-caption);
+    line-height: var(--aui-leading-caption);
+  }
+  .aui-menu__sep {
+    margin: 4px 2px;
+    border-top: var(--aui-line-divider) solid var(--aui-border-subtle);
+  }
+
+  /*
    * Toggle: a two-state switch, built on a real checkbox so forms and keys just work.
    *   <label class="aui-toggle">
    *     <input type="checkbox" role="switch" class="aui-toggle__input">
@@ -887,6 +970,301 @@
   .aui-pad:is([data-hit], :active:not([data-empty])) .aui-pad__meta,
   .aui-pad[data-empty] :is(.aui-pad__name, .aui-pad__meta) {
     color: inherit;
+  }
+
+  /*
+   * Knob: a 270° dial with its name above and its value below, both always visible.
+   *   <div class="aui-knob" role="slider" tabindex="0" aria-label="Filter frequency"
+   *        aria-valuemin="20" aria-valuemax="20000" aria-valuenow="1200" aria-valuetext="1.2 kHz"
+   *        style="--value: 0.52">
+   *     <span class="aui-knob__label">Freq</span>
+   *     <span class="aui-knob__dial" aria-hidden="true"><span class="aui-knob__cap"></span><span class="aui-knob__needle"></span></span>
+   *     <span class="aui-knob__value">1.2 kHz</span>
+   *   </div>
+   *   --value      0-1, where the value sits on the dial (the app maps its range, linear or log)
+   *   data-size    32 | 44 | 56 | 72; without it the skin's size (Graphite 32, Sticker Deck 44)
+   *   data-center  the arc grows from 12 o'clock (a pan, a pitch offset)
+   *   data-drag    while it is being dragged: the value turns bold
+   *   data-off     not heard: a hollow cap, no value arc; the app says why in the value line
+   *   aria-disabled="true"  no arc and no needle; the app gives the reason in the value line or title
+   * The skin draws it (variant tokens --aui-knob-*): Graphite a 2px arc inside a 4px dial and a
+   * needle from the centre; Sticker Deck a 4px arc on a 4px ring and a stamped cap with a pointer.
+   * A track (data-track) colours the arc. aui's controls.js makes one (knob) and binds drag, keys
+   * and double-click (back to the default).
+   * Knobs in a row: <div class="aui-knobs"> wraps them and never shrinks one. A titled group:
+   *   <section class="aui-knobs__group"><h4 class="aui-knobs__title">Filter</h4><div class="aui-knobs">…</div></section>
+   */
+  .aui-knob {
+    --knob: var(--aui-knob-size);
+    display: inline-grid;
+    justify-items: center;
+    align-content: start;
+    gap: 2px;
+    min-width: max(var(--knob), 56px);
+    max-width: 96px;
+    padding: 2px 4px;
+    border-radius: var(--aui-radius-sm);
+    color: var(--aui-text-1);
+    font: var(--aui-weight-regular) var(--aui-size-caption) / var(--aui-leading-caption) var(--aui-font-ui);
+    cursor: ns-resize;
+    user-select: none;
+    touch-action: none;
+  }
+  .aui-knob[data-size="32"] {
+    --knob: 32px;
+  }
+  .aui-knob[data-size="44"] {
+    --knob: 44px;
+  }
+  .aui-knob[data-size="56"] {
+    --knob: 56px;
+  }
+  .aui-knob[data-size="72"] {
+    --knob: 72px;
+  }
+  .aui-knob__label {
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--aui-text-2);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .aui-knob__value {
+    max-width: 100%;
+    overflow: hidden;
+    font-family: var(--aui-font-mono);
+    font-variant-numeric: tabular-nums;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .aui-knob__dial {
+    position: relative;
+    width: var(--knob);
+    height: var(--knob);
+    border-radius: 50%;
+  }
+  /* The dial: a 270° ring from 7:30 to 4:30. */
+  .aui-knob__dial::before,
+  .aui-knob__dial::after {
+    content: "";
+    position: absolute;
+    border-radius: 50%;
+  }
+  .aui-knob__dial::before {
+    inset: 0;
+    background: conic-gradient(from 225deg, var(--aui-dial) 0 270deg, transparent 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--aui-knob-ring)), currentColor calc(100% - var(--aui-knob-ring) + 0.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--aui-knob-ring)), currentColor calc(100% - var(--aui-knob-ring) + 0.5px));
+  }
+  /* The value arc, centred in the ring: as wide as the ring in Sticker Deck, half of it in Graphite. */
+  .aui-knob__dial::after {
+    inset: calc((var(--aui-knob-ring) - var(--aui-knob-arc-w)) / 2);
+    background: conic-gradient(from 225deg, var(--trk, var(--aui-arc)) 0 calc(var(--value, 0) * 270deg), transparent 0);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--aui-knob-arc-w)), currentColor calc(100% - var(--aui-knob-arc-w) + 0.5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - var(--aui-knob-arc-w)), currentColor calc(100% - var(--aui-knob-arc-w) + 0.5px));
+  }
+  .aui-knob[data-center] .aui-knob__dial::after {
+    background: conic-gradient(
+      from 225deg,
+      transparent 0 min(135deg, calc(var(--value, 0.5) * 270deg)),
+      var(--trk, var(--aui-arc)) 0 max(135deg, calc(var(--value, 0.5) * 270deg)),
+      transparent 0
+    );
+  }
+  .aui-knob__cap {
+    position: absolute;
+    inset: calc(var(--aui-knob-ring) + var(--aui-knob-cap-gap));
+    border: var(--aui-knob-cap-line) solid var(--aui-outline);
+    border-radius: 50%;
+    background: var(--aui-knob-cap-bg);
+    box-shadow: var(--aui-knob-cap-shadow);
+  }
+  .aui-knob__needle {
+    position: absolute;
+    inset: 0;
+    transform: rotate(calc(-135deg + var(--value, 0) * 270deg));
+  }
+  .aui-knob__needle::after {
+    content: "";
+    position: absolute;
+    top: var(--aui-knob-needle-top);
+    left: calc(50% - 1px);
+    width: 2px;
+    height: var(--aui-knob-needle-len);
+    border-radius: 1px;
+    background: var(--aui-text-1);
+  }
+  .aui-knob:hover .aui-knob__label {
+    color: var(--aui-text-1);
+  }
+  .aui-knob[data-drag] .aui-knob__value {
+    font-weight: var(--aui-weight-bold);
+  }
+  .aui-knob[data-off] .aui-knob__dial::after {
+    display: none;
+  }
+  .aui-knob[data-off] .aui-knob__cap {
+    border: var(--aui-line-outline) solid var(--aui-outline);
+    background: transparent;
+    box-shadow: none;
+  }
+  .aui-knob[aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  .aui-knob[aria-disabled="true"] :is(.aui-knob__label, .aui-knob__value) {
+    color: var(--aui-text-3);
+  }
+  .aui-knob[aria-disabled="true"] .aui-knob__dial::after,
+  .aui-knob[aria-disabled="true"] .aui-knob__needle {
+    display: none;
+  }
+
+  /* A row of knobs: wraps, never shrinks a knob. */
+  .aui-knobs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 8px 4px;
+  }
+  .aui-knobs__group {
+    display: grid;
+    gap: 4px;
+    padding: 6px 8px 8px;
+    border: var(--aui-line-divider) solid var(--aui-border-subtle);
+    border-radius: var(--aui-radius-md);
+    background: var(--aui-surface);
+  }
+  .aui-knobs__title {
+    margin: 0;
+    color: var(--aui-text-2);
+    font: var(--aui-weight-semibold) var(--aui-size-caption) / var(--aui-leading-caption) var(--aui-font-ui);
+  }
+
+  /*
+   * Steps: a step grid (a drum part, a pattern): lanes down the side, steps across, scrolling sideways.
+   *   <div class="aui-steps">
+   *     <table class="aui-steps__grid" aria-label="Drum part">
+   *       <thead><tr><th class="aui-steps__lane"></th><th data-bar><span>1.1</span></th><th></th><th data-beat><span>2</span></th> …</tr></thead>
+   *       <tbody><tr><th class="aui-steps__lane" scope="row">Kick</th><td data-bar data-vel="3" title="velocity 118"></td><td></td> …</tr></tbody>
+   *     </table>
+   *   </div>
+   *   data-vel   1 ghost (a small hollow ring), 2 a hit (a framed block), 3 an accent (a full block with a heavier frame)
+   *   data-beat  a beat line; data-bar a bar line (heavier); data-alt shades every other beat
+   *   data-now   the step that is sounding: a playhead line down its left edge
+   *   data-track 1-8 on a row colours its hits and gives its lane an identity edge
+   * Every cell is a 24px target. A header label sits in a <span> and may run into the next cells.
+   */
+  .aui-steps {
+    overflow-x: auto;
+    border: var(--aui-line-divider) solid var(--aui-border-subtle);
+    border-radius: var(--aui-radius-md);
+    background: var(--aui-surface-sunken);
+  }
+  .aui-steps__grid {
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--aui-text-2);
+    font: var(--aui-weight-regular) var(--aui-size-caption) / 1 var(--aui-font-mono);
+    user-select: none;
+  }
+  .aui-steps__grid th {
+    position: relative;
+    height: 22px;
+    padding: 0;
+    font-weight: var(--aui-weight-regular);
+    text-align: left;
+  }
+  .aui-steps__grid thead th > span {
+    position: absolute;
+    bottom: 4px;
+    left: 3px;
+    white-space: nowrap;
+  }
+  .aui-steps__grid thead th[data-bar] > span {
+    color: var(--aui-text-1);
+    font-weight: var(--aui-weight-bold);
+  }
+  .aui-steps__grid .aui-steps__lane {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    min-width: 76px;
+    padding: 0 8px 0 10px;
+    border-right: var(--aui-line-divider) solid var(--aui-border-subtle);
+    background: var(--aui-surface);
+    color: var(--aui-text-1);
+    font-family: var(--aui-font-ui);
+    white-space: nowrap;
+  }
+  .aui-steps__grid tr[data-track] .aui-steps__lane {
+    box-shadow: inset 4px 0 0 var(--trk);
+  }
+  .aui-steps__grid td {
+    position: relative;
+    width: 24px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0;
+    border-top: var(--aui-line-divider) solid var(--aui-border-subtle);
+    border-left: var(--aui-line-divider) solid var(--aui-border-subtle);
+    cursor: pointer;
+  }
+  .aui-steps__grid td[data-alt] {
+    background: var(--aui-surface);
+  }
+  .aui-steps__grid td[data-beat] {
+    border-left-color: var(--aui-border-strong);
+  }
+  .aui-steps__grid :is(td, th)[data-bar] {
+    border-left: 2px solid var(--aui-grid-bar);
+  }
+  .aui-steps__grid td:hover {
+    background: var(--aui-accent-tint);
+  }
+  .aui-steps__grid td[data-vel]::after {
+    content: "";
+    position: absolute;
+    inset: 5px 4px;
+    border: 2px solid var(--aui-sel-frame);
+    border-radius: var(--aui-radius-sm);
+    background: var(--trk, var(--aui-accent));
+  }
+  .aui-steps__grid td[data-vel="1"]::after {
+    inset: 8px 7px;
+    border-radius: 50%;
+    background: transparent;
+  }
+  .aui-steps__grid td[data-vel="3"]::after {
+    inset: 2px 3px;
+    border-width: 3px;
+  }
+  .aui-steps__grid :is(td, th)[data-now] {
+    box-shadow: inset 2px 0 0 var(--aui-playhead);
+  }
+
+  /*
+   * Wave: a well for a waveform, drawn on a canvas by aui's controls.js (drawWave) in the skin's face.
+   *   <canvas class="aui-wave" aria-label="Waveform: drag to choose a region"></canvas>
+   *   data-size   small (40px) | large (140px); without it 72px
+   *   data-track  1-8 draws the region in that track's colours
+   * Graphite draws the region as a solid arc-coloured block with an ink waveform and lit in and out
+   * lines; Sticker Deck (and Pip) as a rounded tint with an ink outline, the rest of the sample hatched.
+   * A canvas does not follow CSS: redraw it from auiAppearance.watch() when the look changes.
+   */
+  .aui-wave {
+    display: block;
+    width: 100%;
+    height: 72px;
+    border: var(--aui-line-divider) solid var(--aui-border-subtle);
+    border-radius: var(--aui-radius-md);
+    background: var(--aui-surface-sunken);
+    cursor: pointer;
+  }
+  .aui-wave[data-size="small"] {
+    height: 40px;
+  }
+  .aui-wave[data-size="large"] {
+    height: 140px;
   }
 
   /*

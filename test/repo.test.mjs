@@ -42,6 +42,7 @@ test("no take, keep or star in aui's class names, variables or exports", () => {
     ...built["aui.css"].matchAll(/\.(aui-[a-z0-9_-]+)/g),
     ...built["tokens.css"].matchAll(/(--[a-z0-9-]+)\s*:/g),
     ...built["appearance.mjs"].matchAll(/^export (?:const|function) (\w+)/gm),
+    ...built["controls.mjs"].matchAll(/^export (?:const|function) (\w+)/gm),
   ].map((m) => m[1]);
   assert.deepEqual(names.filter((n) => /(^|[-_])(take|keep|star)s?($|[-_])|^(take|keep|star)/i.test(n)), []);
 });

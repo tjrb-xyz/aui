@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../dist/tokens.css">
 <link rel="stylesheet" href="../dist/aui.css">
 <script src="../dist/appearance.js"></script>
+<script src="../dist/controls.js"></script>
 <script>auiAppearance.apply(Object.assign({ theme: "graphite" }, Object.fromEntries(new URLSearchParams(location.search))));</script>
 <style>
   .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
@@ -28,6 +29,7 @@
     <button class="aui-seg__option" role="tab" aria-selected="false">Pads</button>
   </nav>
   <span class="aui-appbar__status aui-caption" id="status"></span>
+  <button class="aui-btn" id="look" type="button"></button>
 </header>
 <main class="aui-view aui-stack">
   <section class="aui-panel">
@@ -127,6 +129,22 @@
     </div>
   </section>
 
+  <section class="aui-panel">
+    <header class="aui-panel__head"><h2 class="aui-title-panel">Knobs</h2><span class="aui-caption">Drag up or right, arrow keys, double-click for the default. Size from the skin; 56 and 72 on request.</span></header>
+    <div class="aui-knobs" id="knobs"></div>
+  </section>
+
+  <section class="aui-panel">
+    <header class="aui-panel__head"><h2 class="aui-title-panel">Waveform</h2><span class="aui-caption">A chosen region with a playhead and marks; below, a row's waveform as it plays</span></header>
+    <canvas class="aui-wave" data-size="large" id="wave1" aria-label="Waveform with a region"></canvas>
+    <canvas class="aui-wave" data-size="small" id="wave2" aria-label="Waveform, a third played" style="margin-top:8px"></canvas>
+  </section>
+
+  <section class="aui-panel">
+    <header class="aui-panel__head"><h2 class="aui-title-panel">Step grid</h2><span class="aui-caption">Ghost, hit and accent; step 5 is sounding</span></header>
+    <div class="aui-steps"><table class="aui-steps__grid" id="steps" aria-label="Drum part"></table></div>
+  </section>
+
   <div class="g-grid">
     <section class="aui-panel">
       <header class="aui-panel__head"><h2 class="aui-title-panel">Pads</h2><span class="aui-caption">Pad 2 is sounding, pad 5 is selected</span></header>
@@ -163,7 +181,7 @@
 <script>
 "use strict";
 const root = document.documentElement;
-const labels = { theme: { graphite: "Graphite", mazika: "Sticker Deck" } };
+const labels = { theme: Object.fromEntries(auiAppearance.THEMES.map(t => [t.id, t.name])) };
 const box = document.getElementById("settings");
 for (const [key, values] of Object.entries(auiAppearance.SETTINGS)) {
   if (key === "density" || key === "motion") continue;
@@ -180,6 +198,48 @@ for (const [key, values] of Object.entries(auiAppearance.SETTINGS)) {
   const l = document.createElement("span"); l.className = "aui-caption"; l.textContent = key[0].toUpperCase() + key.slice(1);
   box.append(l, seg);
 }
+// Knobs: one of each state.
+const fmtHz = v => v >= 1000 ? `${(v / 1000).toFixed(1)} kHz` : `${Math.round(v)} Hz`;
+const knobs = document.getElementById("knobs");
+knobs.append(
+  auiControls.knob({ label: "Freq", name: "Filter frequency", min: 20, max: 20000, scale: "log", value: 1200, format: fmtHz }),
+  auiControls.knob({ label: "Res", name: "Filter resonance", min: 0.1, max: 12, value: 2.4, step: 0.1, format: v => v.toFixed(1) }),
+  auiControls.knob({ label: "Pitch", name: "Pitch envelope", min: -24, max: 24, value: 7, step: 1, center: true, format: v => `${v > 0 ? "+" : ""}${v} st` }),
+  auiControls.knob({ label: "Level", name: "Track 2 level", track: 2, value: 0.8, format: v => `${Math.round(v * 100)}%` }),
+  auiControls.knob({ label: "Attack", name: "Attack, 56px", size: 56, min: 1, max: 4000, scale: "log", value: 12, format: v => `${Math.round(v)} ms` }),
+  auiControls.knob({ label: "Drive", name: "Drive, 72px", size: 72, value: 0.35, format: v => `${Math.round(v * 100)}%` }),
+);
+const off = auiControls.knob({ label: "Noise", name: "Noise level", value: 0.2, format: v => `${Math.round(v * 100)}%` });
+off.dataset.off = ""; off.querySelector(".aui-knob__value").textContent = "not heard";
+const dis = auiControls.knob({ label: "Glide", name: "Glide", value: 0.5, disabled: "Mono only" });
+knobs.append(off, dis);
+
+// Waveforms: a made-up decaying tone, drawn again whenever the look changes.
+const peaks = Array.from({ length: 600 }, (_, i) => Math.exp(-i / 260) * (0.55 + 0.45 * Math.abs(Math.sin(i / 7))));
+const drawWaves = () => {
+  auiControls.drawWave(document.getElementById("wave1"), { min: peaks.map(p => -p), max: peaks, region: [0.18, 0.62], playhead: 0.4, marks: [0.18, 0.75] });
+  auiControls.drawWave(document.getElementById("wave2"), { min: peaks.map(p => -p * 0.8), max: peaks, progress: 0.34 });
+};
+drawWaves();
+auiAppearance.watch(() => {
+  drawWaves(); paint();
+  for (const seg of box.querySelectorAll(".aui-seg")) {
+    const key = seg.getAttribute("aria-label");
+    const now = root.getAttribute("data-" + key) || (key === "theme" ? "graphite" : key === "tint" ? "neutral" : "system");
+    seg.querySelectorAll("button").forEach((x, i) => x.setAttribute("aria-checked", String(auiAppearance.SETTINGS[key][i] === now)));
+  }
+});
+addEventListener("resize", drawWaves);
+
+// Step grid: two bars of a beat.
+const lanes = [["Kick", "1...1.....1....."], ["Snare", "....3...a...3..."], ["Hat", "2a2a2a2a2a2a2a3a"]];
+const head = Array.from({ length: 16 }, (_, i) => i % 4 ? "<th></th>" : `<th ${i ? "data-beat" : "data-bar"}><span>${i ? i / 4 + 1 : "1.1"}</span></th>`).join("");
+const vel = { "1": 2, "2": 2, "3": 3, "a": 1 };
+document.getElementById("steps").innerHTML = `<thead><tr><th class="aui-steps__lane"></th>${head}</tr></thead><tbody>${lanes.map(([name, pat]) =>
+  `<tr><th class="aui-steps__lane" scope="row">${name}</th>${[...pat].map((c, i) => `<td${i % 4 ? "" : i ? " data-beat" : " data-bar"}${Math.floor(i / 4) % 2 ? " data-alt" : ""}${i === 4 ? " data-now" : ""}${vel[c] ? ` data-vel="${vel[c]}"` : ""}></td>`).join("")}</tr>`).join("")}</tbody>`;
+
+auiControls.mountLook(document.getElementById("look"), { key: "aui.gallery.look" });
+
 fetch("../dist/tokens.json").then(r => r.json()).then(t => { window.roles = t.roles; paint(); }).catch(() => {});
 function paint() {
   const cs = getComputedStyle(root);

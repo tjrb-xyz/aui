@@ -1,0 +1,25 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Wave: a well for a waveform, drawn on a canvas by aui's controls.js (drawWave) in the skin's face.
+ *   <canvas class="aui-wave" aria-label="Waveform: drag to choose a region"></canvas>
+ *   data-size   small (40px) | large (140px); without it 72px
+ *   data-track  1-8 draws the region in that track's colours
+ * Graphite draws the region as a solid arc-coloured block with an ink waveform and lit in and out
+ * lines; Sticker Deck (and Pip) as a rounded tint with an ink outline, the rest of the sample hatched.
+ * A canvas does not follow CSS: redraw it from auiAppearance.watch() when the look changes.
+ */
+.aui-wave {
+  display: block;
+  width: 100%;
+  height: 72px;
+  border: var(--aui-line-divider) solid var(--aui-border-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-sunken);
+  cursor: pointer;
+}
+.aui-wave[data-size="small"] {
+  height: 40px;
+}
+.aui-wave[data-size="large"] {
+  height: 140px;
+}

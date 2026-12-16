@@ -1,0 +1,168 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Knob: a 270° dial with its name above and its value below, both always visible.
+ *   <div class="aui-knob" role="slider" tabindex="0" aria-label="Filter frequency"
+ *        aria-valuemin="20" aria-valuemax="20000" aria-valuenow="1200" aria-valuetext="1.2 kHz"
+ *        style="--value: 0.52">
+ *     <span class="aui-knob__label">Freq</span>
+ *     <span class="aui-knob__dial" aria-hidden="true"><span class="aui-knob__cap"></span><span class="aui-knob__needle"></span></span>
+ *     <span class="aui-knob__value">1.2 kHz</span>
+ *   </div>
+ *   --value      0-1, where the value sits on the dial (the app maps its range, linear or log)
+ *   data-size    32 | 44 | 56 | 72; without it the skin's size (Graphite 32, Sticker Deck 44)
+ *   data-center  the arc grows from 12 o'clock (a pan, a pitch offset)
+ *   data-drag    while it is being dragged: the value turns bold
+ *   data-off     not heard: a hollow cap, no value arc; the app says why in the value line
+ *   aria-disabled="true"  no arc and no needle; the app gives the reason in the value line or title
+ * The skin draws it (variant tokens --aui-knob-*): Graphite a 2px arc inside a 4px dial and a
+ * needle from the centre; Sticker Deck a 4px arc on a 4px ring and a stamped cap with a pointer.
+ * A track (data-track) colours the arc. aui's controls.js makes one (knob) and binds drag, keys
+ * and double-click (back to the default).
+ * Knobs in a row: <div class="aui-knobs"> wraps them and never shrinks one. A titled group:
+ *   <section class="aui-knobs__group"><h4 class="aui-knobs__title">Filter</h4><div class="aui-knobs">…</div></section>
+ */
+.aui-knob {
+  --knob: var(--aui-knob-size);
+  display: inline-grid;
+  justify-items: center;
+  align-content: start;
+  gap: 2px;
+  min-width: max(var(--knob), 56px);
+  max-width: 96px;
+  padding: 2px 4px;
+  border-radius: var(--aui-radius-sm);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-regular) var(--aui-size-caption) / var(--aui-leading-caption) var(--aui-font-ui);
+  cursor: ns-resize;
+  user-select: none;
+  touch-action: none;
+}
+.aui-knob[data-size="32"] {
+  --knob: 32px;
+}
+.aui-knob[data-size="44"] {
+  --knob: 44px;
+}
+.aui-knob[data-size="56"] {
+  --knob: 56px;
+}
+.aui-knob[data-size="72"] {
+  --knob: 72px;
+}
+.aui-knob__label {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--aui-text-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aui-knob__value {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--aui-font-mono);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aui-knob__dial {
+  position: relative;
+  width: var(--knob);
+  height: var(--knob);
+  border-radius: 50%;
+}
+/* The dial: a 270° ring from 7:30 to 4:30. */
+.aui-knob__dial::before,
+.aui-knob__dial::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+.aui-knob__dial::before {
+  inset: 0;
+  background: conic-gradient(from 225deg, var(--aui-dial) 0 270deg, transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--aui-knob-ring)), currentColor calc(100% - var(--aui-knob-ring) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--aui-knob-ring)), currentColor calc(100% - var(--aui-knob-ring) + 0.5px));
+}
+/* The value arc, centred in the ring: as wide as the ring in Sticker Deck, half of it in Graphite. */
+.aui-knob__dial::after {
+  inset: calc((var(--aui-knob-ring) - var(--aui-knob-arc-w)) / 2);
+  background: conic-gradient(from 225deg, var(--trk, var(--aui-arc)) 0 calc(var(--value, 0) * 270deg), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--aui-knob-arc-w)), currentColor calc(100% - var(--aui-knob-arc-w) + 0.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--aui-knob-arc-w)), currentColor calc(100% - var(--aui-knob-arc-w) + 0.5px));
+}
+.aui-knob[data-center] .aui-knob__dial::after {
+  background: conic-gradient(
+    from 225deg,
+    transparent 0 min(135deg, calc(var(--value, 0.5) * 270deg)),
+    var(--trk, var(--aui-arc)) 0 max(135deg, calc(var(--value, 0.5) * 270deg)),
+    transparent 0
+  );
+}
+.aui-knob__cap {
+  position: absolute;
+  inset: calc(var(--aui-knob-ring) + var(--aui-knob-cap-gap));
+  border: var(--aui-knob-cap-line) solid var(--aui-outline);
+  border-radius: 50%;
+  background: var(--aui-knob-cap-bg);
+  box-shadow: var(--aui-knob-cap-shadow);
+}
+.aui-knob__needle {
+  position: absolute;
+  inset: 0;
+  transform: rotate(calc(-135deg + var(--value, 0) * 270deg));
+}
+.aui-knob__needle::after {
+  content: "";
+  position: absolute;
+  top: var(--aui-knob-needle-top);
+  left: calc(50% - 1px);
+  width: 2px;
+  height: var(--aui-knob-needle-len);
+  border-radius: 1px;
+  background: var(--aui-text-1);
+}
+.aui-knob:hover .aui-knob__label {
+  color: var(--aui-text-1);
+}
+.aui-knob[data-drag] .aui-knob__value {
+  font-weight: var(--aui-weight-bold);
+}
+.aui-knob[data-off] .aui-knob__dial::after {
+  display: none;
+}
+.aui-knob[data-off] .aui-knob__cap {
+  border: var(--aui-line-outline) solid var(--aui-outline);
+  background: transparent;
+  box-shadow: none;
+}
+.aui-knob[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+.aui-knob[aria-disabled="true"] :is(.aui-knob__label, .aui-knob__value) {
+  color: var(--aui-text-3);
+}
+.aui-knob[aria-disabled="true"] .aui-knob__dial::after,
+.aui-knob[aria-disabled="true"] .aui-knob__needle {
+  display: none;
+}
+
+/* A row of knobs: wraps, never shrinks a knob. */
+.aui-knobs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 8px 4px;
+}
+.aui-knobs__group {
+  display: grid;
+  gap: 4px;
+  padding: 6px 8px 8px;
+  border: var(--aui-line-divider) solid var(--aui-border-subtle);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface);
+}
+.aui-knobs__title {
+  margin: 0;
+  color: var(--aui-text-2);
+  font: var(--aui-weight-semibold) var(--aui-size-caption) / var(--aui-leading-caption) var(--aui-font-ui);
+}

@@ -31,6 +31,8 @@ const runs = [
   ["graphite", "dark", "warm", "more"],
   ["mazika", "light", "neutral", "standard"],
   ["mazika", "dark", "neutral", "standard"],
+  ["pip", "light", "neutral", "standard"],
+  ["pip", "dark", "neutral", "standard"],
 ];
 const browser = await chromium.launch();
 await mkdir(join(root, ".shots"), { recursive: true });

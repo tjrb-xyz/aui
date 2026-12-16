@@ -33,7 +33,16 @@ export const PAIRS = [
   ["border-strong", "border-strong", ["bg", "surface", "surface-raised"], 3, "control boundaries"],
   ["outline", "outline", SURFACES, 3, "selection outlines, destructive buttons"],
   ["focus", "focus", SURFACES, 3, "the focus ring"],
-  ["arc-dial", "arc", ["dial"], 3, "a value bar's fill in its dial"],
+  ["arc-dial", "arc", ["dial"], 3, "a value bar's fill in its dial, a knob's arc"],
+  ["on-arc", "on-arc", ["arc"], 3, "the ink waveform on a Graphite region"],
+  ["frame", "lit-frame", ["surface-sunken", "surface", "surface-raised"], 3, "a lit frame, a step's hit (Graphite)"],
+  ["playhead", "playhead", ["surface-sunken", "accent-tint"], 3, "the playhead over a waveform"],
+];
+
+/** Pairs only one face draws: [faces, id, foreground, backgrounds, floor, what]. */
+export const FACE_PAIRS = [
+  [["sticker"], "arc-tint", "arc", ["accent-tint"], 3, "the waveform inside a Sticker Deck region"],
+  [["sticker"], "arc-well", "arc", ["surface-sunken"], 3, "the played part of a waveform in its well"],
 ];
 
 export function check(colours, pairs = PAIRS) {
@@ -47,14 +56,23 @@ export function check(colours, pairs = PAIRS) {
   return failures;
 }
 
-const { graphite, sticker } = loadThemes();
-for (const [name, theme] of [["Graphite", graphite], ["Sticker Deck", sticker]]) {
+const { graphite, sticker, pip } = loadThemes();
+for (const [name, theme, face] of [["Graphite", graphite, "flat"], ["Sticker Deck", sticker, "sticker"], ["Pip", pip, "sticker"]]) {
+  const pairs = [...PAIRS, ...FACE_PAIRS.filter(([faces]) => faces.includes(face)).map(([, ...pair]) => pair)];
   for (const [id, palette] of Object.entries(theme.palettes)) {
     test(`${name} ${id} meets every floor`, () => {
-      assert.deepEqual(check(palette.colours), []);
+      assert.deepEqual(check(palette.colours, pairs), []);
     });
   }
 }
+
+test("Pip is Sticker Deck with only its accent family changed", () => {
+  for (const mode of ["light", "dark"]) {
+    const changed = Object.keys(pip.palettes[mode].colours).filter((r) => pip.palettes[mode].colours[r] !== sticker.palettes[mode].colours[r]);
+    assert.deepEqual(changed.filter((r) => !["accent", "accent-hover", "arc", "on-accent", "on-arc"].includes(r)), [], `${mode}: only the accent family`);
+    assert.ok(changed.includes("accent") && changed.includes("arc"), `${mode}: the accent and the arc are Pip's`);
+  }
+});
 
 test("the check fails a planted broken palette", () => {
   const broken = { ...graphite.palettes["dark-neutral-standard"].colours, "text-2": "#555555" };

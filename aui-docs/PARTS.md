@@ -123,6 +123,25 @@ Sheet: a side panel over the view.
 Drop zone: <div class="aui-dropzone" data-open>Drop to upload</div> covers the view.
 ```
 
+## menu
+
+Source: `css/menu.css`.
+
+```text
+Menu: a popover of choices in titled groups (the Look menu is one).
+  <button class="aui-btn" aria-haspopup="menu" aria-expanded="true" aria-controls="look">Look: Graphite</button>
+  <div class="aui-menu" id="look" role="menu" aria-label="Look" data-open style="left: 12px; top: 48px">
+    <div class="aui-menu__group" role="group" aria-labelledby="look-skin">
+      <div class="aui-menu__head" id="look-skin">Skin</div>
+      <button class="aui-menu__item" role="menuitemradio" aria-checked="true">Graphite</button> …
+    </div>
+    <div class="aui-menu__sep" role="separator"></div> …
+  </div>
+  data-open             shown; it sits where left and top put it (controls.js places it under its button)
+  aria-checked="true"   a check mark and heavier words, never colour alone
+  aria-disabled="true"  quiet words; the app says why in a .aui-menu__note
+```
+
 ## toggle
 
 Source: `css/toggle.css`.
@@ -153,6 +172,66 @@ Pads: a grid of playable pads (a drum kit, a chord kit, a controller's layout).
   data-hit    lit while the pad sounds (from a click, a key or MIDI); :active lights it too
   data-empty  nothing loaded: a dashed outline and the words the app gives
   aria-pressed true marks the pad that is selected for editing
+```
+
+## knob
+
+Source: `css/knob.css`.
+
+```text
+Knob: a 270° dial with its name above and its value below, both always visible.
+  <div class="aui-knob" role="slider" tabindex="0" aria-label="Filter frequency"
+       aria-valuemin="20" aria-valuemax="20000" aria-valuenow="1200" aria-valuetext="1.2 kHz"
+       style="--value: 0.52">
+    <span class="aui-knob__label">Freq</span>
+    <span class="aui-knob__dial" aria-hidden="true"><span class="aui-knob__cap"></span><span class="aui-knob__needle"></span></span>
+    <span class="aui-knob__value">1.2 kHz</span>
+  </div>
+  --value      0-1, where the value sits on the dial (the app maps its range, linear or log)
+  data-size    32 | 44 | 56 | 72; without it the skin's size (Graphite 32, Sticker Deck 44)
+  data-center  the arc grows from 12 o'clock (a pan, a pitch offset)
+  data-drag    while it is being dragged: the value turns bold
+  data-off     not heard: a hollow cap, no value arc; the app says why in the value line
+  aria-disabled="true"  no arc and no needle; the app gives the reason in the value line or title
+The skin draws it (variant tokens --aui-knob-*): Graphite a 2px arc inside a 4px dial and a
+needle from the centre; Sticker Deck a 4px arc on a 4px ring and a stamped cap with a pointer.
+A track (data-track) colours the arc. aui's controls.js makes one (knob) and binds drag, keys
+and double-click (back to the default).
+Knobs in a row: <div class="aui-knobs"> wraps them and never shrinks one. A titled group:
+  <section class="aui-knobs__group"><h4 class="aui-knobs__title">Filter</h4><div class="aui-knobs">…</div></section>
+```
+
+## steps
+
+Source: `css/steps.css`.
+
+```text
+Steps: a step grid (a drum part, a pattern): lanes down the side, steps across, scrolling sideways.
+  <div class="aui-steps">
+    <table class="aui-steps__grid" aria-label="Drum part">
+      <thead><tr><th class="aui-steps__lane"></th><th data-bar><span>1.1</span></th><th></th><th data-beat><span>2</span></th> …</tr></thead>
+      <tbody><tr><th class="aui-steps__lane" scope="row">Kick</th><td data-bar data-vel="3" title="velocity 118"></td><td></td> …</tr></tbody>
+    </table>
+  </div>
+  data-vel   1 ghost (a small hollow ring), 2 a hit (a framed block), 3 an accent (a full block with a heavier frame)
+  data-beat  a beat line; data-bar a bar line (heavier); data-alt shades every other beat
+  data-now   the step that is sounding: a playhead line down its left edge
+  data-track 1-8 on a row colours its hits and gives its lane an identity edge
+Every cell is a 24px target. A header label sits in a <span> and may run into the next cells.
+```
+
+## wave
+
+Source: `css/wave.css`.
+
+```text
+Wave: a well for a waveform, drawn on a canvas by aui's controls.js (drawWave) in the skin's face.
+  <canvas class="aui-wave" aria-label="Waveform: drag to choose a region"></canvas>
+  data-size   small (40px) | large (140px); without it 72px
+  data-track  1-8 draws the region in that track's colours
+Graphite draws the region as a solid arc-coloured block with an ink waveform and lit in and out
+lines; Sticker Deck (and Pip) as a rounded tint with an ink outline, the rest of the sample hatched.
+A canvas does not follow CSS: redraw it from auiAppearance.watch() when the look changes.
 ```
 
 ## appbar

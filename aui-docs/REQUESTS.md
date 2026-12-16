@@ -4,6 +4,7 @@
 
 | Date | From | Request | Status |
 |---|---|---|---|
+| 2026-12-16 | la7za (lilly: "update the sampler UI to match the design system of mazika with support for skins and themeing") | The Sampler in mazika's skins: its waveform, pads, step grid and the rebuilt synth's values, and a way to switch skins from the Sampler itself. | Built: the **Pip** skin (mazika's third: Sticker Deck with a Lilac accent), a `--aui-face` token per skin, four parts (`knob`, `steps`, `wave`, `menu`) and `controls.js` (`knob`, `drawWave`, `mountLook`), plus `auiAppearance.watch()` so canvases redraw when the look changes. la7za takes them on `claude/project-thread-lnb64p`. |
 | 2026-12-13 | lilly (owner) | Use aui's own prefix, `--aui-` and `.aui-`, not mazika's `--mz-` (Q-07). | Done: every token, class and the `auiAppearance` global renamed; a host's `--mz-*` tokens are still taken. la7za re-synced. |
 | 2026-12-12 | la7za (lilly, "la7za being a mazika app") | Use mazika's design language and underlying UI system, so la7za looks and behaves native inside mazika and on its own. Needs: the theme tokens (Graphite, Sticker Deck), an app bar with view tabs, buttons with a lit state, fields, segmented controls, tags and tag pills, panels, dense list rows with a playing row, toast, banner, side sheet, switch, drum pads, a value bar, a well for waveforms and grids, and a way to take the host's theme (`ui.tokens`) when mazika frames la7za. | Built: tokens, parts, `appearance.js`, gallery. la7za adopts them on its branch `claude/project-thread-lnb64p`. While adopting, two more: `.aui-native` (bare fields of a plain HTML page take the field look) and `.aui-range` (a token-coloured slider). |
 
@@ -18,3 +19,4 @@ Say which app needs it, what the part must show and do, and which states it has.
 3. Put the settings on `<html>` (`data-theme`, `data-mode`, …), with `appearance.js` or by hand, before first paint.
 4. Build the DOM each part's contract names (`aui-docs/PARTS.md`). Use the tokens (`var(--aui-…)`) for the app's own layout.
 5. Inside a host, pass the host's `ui.tokens` to `auiAppearance.applyHostTokens`.
+6. Parts that need a script (a knob, a waveform, the Look menu) come from `controls.js`; load `appearance.js` before it. A canvas does not follow CSS, so redraw it from `auiAppearance.watch()`.

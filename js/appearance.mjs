@@ -12,13 +12,23 @@ export const PREFIX = "aui";
 
 /** The settings and the values each may take. A value outside its list is refused. */
 export const SETTINGS = Object.freeze({
-  theme: ["graphite", "mazika"],
+  theme: ["graphite", "mazika", "pip"],
   mode: ["system", "light", "dark"],
   tint: ["neutral", "cool", "warm"],
   contrast: ["system", "standard", "more"],
   density: ["compact", "comfortable", "touch"],
   motion: ["system", "full", "reduced"],
 });
+
+/**
+ * The skins, for a menu: id (the data-theme value), name, and whether the skin has a
+ * temperature (data-tint). Graphite is the default. Pip is Sticker Deck with a Lilac accent.
+ */
+export const THEMES = Object.freeze([
+  Object.freeze({ id: "graphite", name: "Graphite", tints: true }),
+  Object.freeze({ id: "mazika", name: "Sticker Deck", tints: false }),
+  Object.freeze({ id: "pip", name: "Pip", tints: false }),
+]);
 
 const NAME = /^--[a-z0-9]+(?:-[a-z0-9]+){0,8}$/;
 const VALUE = /^[^;{}<>\\]{1,200}$/;
@@ -128,11 +138,13 @@ export function applyHostTokens(body, { root = globalThis.document?.documentElem
           doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, hostSheet];
         }
         hostSheet.replaceSync(css);
+        notify();
       } else {
         for (const d of decls) {
           const [n, ...rest] = d.replace(/ !important;$/, "").split(": ");
           root.style.setProperty(n, rest.join(": "));
         }
+        notify();
       }
       result.tokens = decls.length;
     } catch (e) {
@@ -163,4 +175,43 @@ export function applyHostTokens(body, { root = globalThis.document?.documentElem
 /** Forgets a host's tokens (when the frame is shown on its own again). */
 export function clearHostTokens() {
   if (hostSheet) hostSheet.replaceSync("");
+  notify();
+}
+
+const watchers = new Set();
+let observer = null;
+let queued = false;
+const ATTRS = Object.keys(SETTINGS).map((k) => `data-${k}`);
+const QUERIES = ["(prefers-color-scheme: dark)", "(prefers-contrast: more)", "(prefers-reduced-motion: reduce)"];
+
+function notify() {
+  if (queued || !watchers.size) return;
+  queued = true;
+  queueMicrotask(() => {
+    queued = false;
+    for (const cb of [...watchers]) {
+      try {
+        cb();
+      } catch (e) {
+        globalThis.reportError?.(e);
+      }
+    }
+  });
+}
+
+/**
+ * Calls cb whenever the look may have changed: a setting on <html> (from this page, another
+ * part of it, or a host), the system's light, dark or contrast answer, or a host's tokens.
+ * Canvases redraw from it. Several changes in one task make one call. Returns a function that
+ * stops watching. Where there is no document (a test, a worker) it watches nothing.
+ */
+export function watch(cb, { root = globalThis.document?.documentElement } = {}) {
+  if (typeof cb !== "function") return () => {};
+  watchers.add(cb);
+  if (!observer && root && typeof MutationObserver === "function") {
+    observer = new MutationObserver(notify);
+    observer.observe(root, { attributes: true, attributeFilter: ATTRS });
+    for (const q of QUERIES) globalThis.matchMedia?.(q)?.addEventListener?.("change", notify);
+  }
+  return () => watchers.delete(cb);
 }

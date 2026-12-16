@@ -1,0 +1,83 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Menu: a popover of choices in titled groups (the Look menu is one).
+ *   <button class="aui-btn" aria-haspopup="menu" aria-expanded="true" aria-controls="look">Look: Graphite</button>
+ *   <div class="aui-menu" id="look" role="menu" aria-label="Look" data-open style="left: 12px; top: 48px">
+ *     <div class="aui-menu__group" role="group" aria-labelledby="look-skin">
+ *       <div class="aui-menu__head" id="look-skin">Skin</div>
+ *       <button class="aui-menu__item" role="menuitemradio" aria-checked="true">Graphite</button> …
+ *     </div>
+ *     <div class="aui-menu__sep" role="separator"></div> …
+ *   </div>
+ *   data-open             shown; it sits where left and top put it (controls.js places it under its button)
+ *   aria-checked="true"   a check mark and heavier words, never colour alone
+ *   aria-disabled="true"  quiet words; the app says why in a .aui-menu__note
+ */
+.aui-menu {
+  position: fixed;
+  z-index: 50;
+  display: none;
+  min-width: 240px;
+  max-width: calc(100vw - 16px);
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  padding: 6px;
+  border: var(--aui-line-control) solid var(--aui-outline);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-regular) var(--aui-size-dense) / var(--aui-leading-dense) var(--aui-font-ui);
+  box-shadow: var(--aui-lifted-shadow);
+}
+.aui-menu[data-open] {
+  display: block;
+}
+.aui-menu__head {
+  padding: 6px 8px 2px;
+  color: var(--aui-text-2);
+  font: var(--aui-weight-semibold) var(--aui-size-caption) / var(--aui-leading-caption) var(--aui-font-ui);
+}
+.aui-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: max(28px, var(--aui-target-min));
+  padding: 2px 10px 2px 6px;
+  border: 0;
+  border-radius: var(--aui-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.aui-menu__item::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  text-align: center;
+}
+.aui-menu__item[aria-checked="true"] {
+  font-weight: var(--aui-weight-semibold);
+}
+.aui-menu__item[aria-checked="true"]::before {
+  content: "✓";
+}
+.aui-menu__item:is(:hover, :focus-visible) {
+  background: var(--aui-accent-tint);
+}
+.aui-menu__item[aria-disabled="true"] {
+  color: var(--aui-text-3);
+  cursor: not-allowed;
+}
+.aui-menu__note {
+  padding: 0 8px 4px 28px;
+  color: var(--aui-text-2);
+  font-size: var(--aui-size-caption);
+  line-height: var(--aui-leading-caption);
+}
+.aui-menu__sep {
+  margin: 4px 2px;
+  border-top: var(--aui-line-divider) solid var(--aui-border-subtle);
+}
