@@ -184,7 +184,8 @@ function clearHostTokens() {
 const watchers = new Set();
 let observer = null;
 let queued = false;
-const ATTRS = Object.keys(SETTINGS).map((k) => `data-${k}`);
+// The settings, and the page's language and direction (a canvas or a label may depend on them).
+const ATTRS = [...Object.keys(SETTINGS).map((k) => `data-${k}`), "lang", "dir"];
 const QUERIES = ["(prefers-color-scheme: dark)", "(prefers-contrast: more)", "(prefers-reduced-motion: reduce)"];
 
 function notify() {
@@ -204,7 +205,8 @@ function notify() {
 
 /**
  * Calls cb whenever the look may have changed: a setting on <html> (from this page, another
- * part of it, or a host), the system's light, dark or contrast answer, or a host's tokens.
+ * part of it, or a host), its lang or dir, the system's light, dark or contrast answer, or a
+ * host's tokens.
  * Canvases redraw from it. Several changes in one task make one call. Returns a function that
  * stops watching. Where there is no document (a test, a worker) it watches nothing.
  */

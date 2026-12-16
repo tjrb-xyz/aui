@@ -38,7 +38,7 @@
 .aui-toggle__thumb {
   position: absolute;
   top: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: 14px;
   height: 14px;
   border: var(--aui-line-control) solid var(--aui-outline);
@@ -51,9 +51,12 @@
   background: var(--aui-accent);
 }
 .aui-toggle__input:checked + .aui-toggle__track .aui-toggle__thumb {
-  transform: translateX(16px);
+  transform: translateX(var(--aui-toggle-on, 16px));
   border-color: var(--aui-on-accent);
   background: var(--aui-on-accent);
+}
+.aui-toggle__thumb:dir(rtl) {
+  --aui-toggle-on: -16px;
 }
 .aui-toggle__input:focus-visible + .aui-toggle__track {
   outline: var(--aui-focus-width) solid var(--aui-focus);

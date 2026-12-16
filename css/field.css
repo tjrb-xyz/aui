@@ -47,7 +47,7 @@
 }
 select.aui-field,
 :where(.aui-native) :where(select) {
-  padding-right: 4px;
+  padding-inline-end: 4px;
   cursor: pointer;
 }
 textarea.aui-field,

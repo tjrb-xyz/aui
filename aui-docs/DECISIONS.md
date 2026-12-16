@@ -6,6 +6,14 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 ## 2026-12-16
 
+**[How should the Sampler show a patch among others, and in which languages?]** The owner, in the la7za project:
+
+> "we need in this interface to see the patch relative to others, use a similarity algorithm to rank a list and display a list of these patch in the starting side of the screen depending on i18n - take i18n into account as part of accessibility try to minimize duplication and use same language values across the uis, app(s),sdk(s) and apis"
+
+So every word has one id in a Fluent catalog, and the same files serve the browser, the servers, the command lines, MCP tools and SDKs (`aui-docs/I18N.md`). aui holds its own words and the sound vocabulary the apps share (`sound.ftl`); an app holds its own. "The starting side" is the inline start: parts use logical sides and mirror on a right-to-left page, except time (a step grid, a waveform), which runs left to right in every language. Arabic is the first right-to-left language, as a draft for review.
+
+## 2026-12-16 (earlier)
+
 **[What should la7za's Sampler look like?]** The owner, in the la7za project:
 
 > "can you update the sampler UI to match the design system of mazika with support for skins and themeing"

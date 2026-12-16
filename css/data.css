@@ -36,7 +36,8 @@
 .aui-bar::after {
   content: "";
   position: absolute;
-  inset: 1px auto 1px 1px;
+  inset-block: 1px;
+  inset-inline: 1px auto;
   width: calc((100% - 2px) * var(--value, 0));
   border-radius: var(--aui-radius-sm);
   background: var(--aui-arc);

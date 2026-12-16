@@ -35,8 +35,7 @@ before(async () => {
   await page.route("http://aui.test/**", (route) => route.fulfill({ body: html, contentType: "text/html" }));
   await page.goto("http://aui.test/");
   await page.addStyleTag({ content: built["tokens.css"] + built["aui.css"] });
-  await page.addScriptTag({ content: built["appearance.js"] });
-  await page.addScriptTag({ content: built["controls.js"] });
+  for (const file of ["fluent-bundle.js", "appearance.js", "i18n.js", "controls.js"]) await page.addScriptTag({ content: built[file] });
   assert.deepEqual(errors, []);
 });
 after(async () => {
@@ -154,7 +153,8 @@ btest("the Look menu: skins, a temperature only for Graphite, kept under the app
     const button = document.getElementById("look");
     const changes = [];
     const look = auiControls.mountLook(button, { key: "test.look", onChange: (s) => changes.push(s) });
-    const out = { label: button.textContent, popup: button.getAttribute("aria-haspopup") };
+    const words = (el) => el.textContent.replace(/[\u2068\u2069]/g, "");
+    const out = { label: words(button), popup: button.getAttribute("aria-haspopup") };
     button.click();
     const menu = document.querySelector(".aui-menu[data-open]");
     out.open = !!menu && button.getAttribute("aria-expanded") === "true";
@@ -164,14 +164,14 @@ btest("the Look menu: skins, a temperature only for Graphite, kept under the app
     await new Promise((r) => setTimeout(r, 0));
     out.theme = document.documentElement.dataset.theme;
     out.stored = JSON.parse(localStorage.getItem("test.look"));
-    out.after = { label: button.textContent, heads: [...menu.querySelectorAll(".aui-menu__head")].map((h) => h.textContent), focused: document.activeElement.textContent };
+    out.after = { label: words(button), heads: [...menu.querySelectorAll(".aui-menu__head")].map((h) => h.textContent), focused: document.activeElement.textContent };
     document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true }));
     out.down = document.activeElement.textContent;
     document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     out.closed = !("open" in menu.dataset) && document.activeElement === button;
     auiAppearance.apply({ theme: "mazika" });
     await new Promise((r) => setTimeout(r, 0));
-    out.followed = button.textContent;
+    out.followed = words(button);
     out.changes = changes.length;
     look.destroy();
     return out;
@@ -203,4 +203,51 @@ btest("watch: one call for several changes in a task, none after it stops", asyn
     return [first, n];
   });
   assert.deepEqual(calls, [1, 1]);
+});
+
+btest("right to left: Arabic words, a menu under the button's start, a knob's arrows swapped, parts on the start side", async () => {
+  const r = await page.evaluate(async () => {
+    localStorage.clear();
+    const root = document.documentElement;
+    auiAppearance.apply({ theme: "mazika", mode: "light" });
+    const l10n = auiI18n.createL10n({ locale: "ar" });
+    auiI18n.applyLocale(l10n);
+    const box = document.getElementById("box");
+    box.replaceChildren();
+    const button = document.getElementById("look");
+    button.style.cssText = "display: block; margin-inline-start: auto";
+    const look = auiControls.mountLook(button, { key: "test.rtl", l10n });
+    button.click();
+    const menu = document.querySelector(".aui-menu[data-open]");
+    const b = button.getBoundingClientRect();
+    const m = menu.getBoundingClientRect();
+    const out = { lang: root.lang, dir: root.dir, label: button.textContent.replace(/[\u2068\u2069]/g, ""), head: menu.querySelector(".aui-menu__head").textContent, aligned: Math.round(m.left) === Math.round(Math.max(8, b.left)) };
+    look.destroy();
+    button.style.cssText = "";
+    const k = auiControls.knob({ name: "Res", min: 0, max: 10, step: 1, value: 5, l10n });
+    box.append(k);
+    k.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    out.right = k.auiKnob.value;
+    k.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    k.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    out.left = k.auiKnob.value;
+    k.auiKnob.disable("أحادي فقط");
+    out.reason = k.getAttribute("aria-valuetext").replace(/[\u2068\u2069]/g, "");
+    const pad = document.createElement("button");
+    pad.className = "aui-pad"; pad.dataset.track = "1"; pad.style.width = "120px";
+    box.append(pad);
+    const edge = getComputedStyle(pad, "::before");
+    out.padEdge = [edge.right, edge.left];
+    auiI18n.applyLocale(auiI18n.createL10n({ locale: "en" }));
+    return out;
+  });
+  assert.equal(r.lang, "ar");
+  assert.equal(r.dir, "rtl");
+  assert.equal(r.label, "المظهر: Sticker Deck");
+  assert.equal(r.head, "السمة");
+  assert.equal(r.aligned, true, "a button at the end of the line (the left in Arabic) opens its menu towards the start");
+  assert.equal(r.right, 4, "the right arrow lowers a knob in a right-to-left page");
+  assert.equal(r.left, 6);
+  assert.equal(r.reason, "6، أحادي فقط", "the reason joins the value with an Arabic comma");
+  assert.equal(r.padEdge[0], "0px", "a pad's identity edge sits on its start side, the right");
 });

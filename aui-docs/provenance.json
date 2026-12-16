@@ -33,6 +33,11 @@
       "note": "Written by aui's planning session, 2026-09-29."
     },
     {
+      "path": "aui-docs/I18N.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "aui-docs/PARTS.md",
       "origin": "generated",
       "licence": "MIT",
@@ -174,6 +179,12 @@
       "note": "Written by scripts/build.mjs."
     },
     {
+      "path": "dist/fluent-bundle.js",
+      "origin": "third-party",
+      "licence": "Apache-2.0",
+      "note": "Copied by scripts/build.mjs from vendor/fluent-bundle-0.19.1.js. @fluent/bundle 0.19.1 (Mozilla, projectfluent/fluent.js), the UMD build as published on npm, unmodified."
+    },
+    {
       "path": "dist/fonts.css",
       "origin": "generated",
       "licence": "MIT",
@@ -226,6 +237,48 @@
       "origin": "third-party",
       "licence": "OFL-1.1",
       "note": "Copied from fonts/ by scripts/build.mjs."
+    },
+    {
+      "path": "dist/fonts/noto-sans-arabic-arabic-wght-normal.woff2",
+      "origin": "generated",
+      "licence": "OFL-1.1",
+      "note": "Copied by scripts/build.mjs from fonts/noto-sans-arabic."
+    },
+    {
+      "path": "dist/i18n.js",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/i18n.mjs",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/i18n/ar/aui.ftl",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/i18n/ar/sound.ftl",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/i18n/en/aui.ftl",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/i18n/en/sound.ftl",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
     },
     {
       "path": "dist/tokens.css",
@@ -312,6 +365,18 @@
       "note": "From @fontsource-variable 5.3.0, unmodified (aui-docs/THIRD-PARTY.md)."
     },
     {
+      "path": "fonts/noto-sans-arabic/OFL.txt",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "@fontsource-variable/noto-sans-arabic 5.3.1, arabic subset, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
+      "path": "fonts/noto-sans-arabic/noto-sans-arabic-arabic-wght-normal.woff2",
+      "origin": "third-party",
+      "licence": "OFL-1.1",
+      "note": "@fontsource-variable/noto-sans-arabic 5.3.1, arabic subset, unmodified (aui-docs/THIRD-PARTY.md)."
+    },
+    {
       "path": "fonts/unicode-ranges.json",
       "origin": "third-party",
       "licence": "OFL-1.1",
@@ -323,6 +388,30 @@
       "licence": "MIT"
     },
     {
+      "path": "i18n/ar/aui.ftl",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: Arabic, a first draft for a native speaker to review."
+    },
+    {
+      "path": "i18n/ar/sound.ftl",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: Arabic, a first draft for a native speaker to review."
+    },
+    {
+      "path": "i18n/en/aui.ftl",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui; the Look menu's words follow mazika's (ServerPage LookMenu)."
+    },
+    {
+      "path": "i18n/en/sound.ftl",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui; the Look menu's words follow mazika's (ServerPage LookMenu)."
+    },
+    {
       "path": "js/appearance.mjs",
       "origin": "new",
       "licence": "MIT"
@@ -332,6 +421,12 @@
       "origin": "new",
       "licence": "MIT",
       "note": "Written for aui: knob, drawWave and the Look menu."
+    },
+    {
+      "path": "js/i18n.mjs",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui."
     },
     {
       "path": "scripts/build.mjs",
@@ -370,6 +465,12 @@
       "licence": "MIT"
     },
     {
+      "path": "test/i18n.test.mjs",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui."
+    },
+    {
       "path": "test/repo.test.mjs",
       "origin": "new",
       "licence": "MIT"
@@ -397,6 +498,18 @@
       "origin": "ported",
       "licence": "MIT",
       "note": "mazika@65e3488:src/themes (theme data), shared through aui with the owner's OK (DECISIONS 2026-12-12)."
+    },
+    {
+      "path": "vendor/fluent-bundle-0.19.1.js",
+      "origin": "third-party",
+      "licence": "Apache-2.0",
+      "note": "@fluent/bundle 0.19.1 (Mozilla, projectfluent/fluent.js), the UMD build as published on npm, unmodified."
+    },
+    {
+      "path": "vendor/fluent-bundle-LICENSE.txt",
+      "origin": "third-party",
+      "licence": "Apache-2.0",
+      "note": "The Apache License 2.0 text (apache.org), for vendor/fluent-bundle-0.19.1.js."
     }
   ]
 }

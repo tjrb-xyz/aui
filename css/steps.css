@@ -12,8 +12,11 @@
  *   data-now   the step that is sounding: a playhead line down its left edge
  *   data-track 1-8 on a row colours its hits and gives its lane an identity edge
  * Every cell is a 24px target. A header label sits in a <span> and may run into the next cells.
+ * Time runs left to right in every language, as on a score: the grid keeps that direction in a
+ * right-to-left page, and only the lane names follow their own language.
  */
 .aui-steps {
+  direction: ltr;
   overflow-x: auto;
   border: var(--aui-line-divider) solid var(--aui-border-subtle);
   border-radius: var(--aui-radius-md);
@@ -54,6 +57,7 @@
   color: var(--aui-text-1);
   font-family: var(--aui-font-ui);
   white-space: nowrap;
+  unicode-bidi: plaintext;
 }
 .aui-steps__grid tr[data-track] .aui-steps__lane {
   box-shadow: inset 4px 0 0 var(--trk);

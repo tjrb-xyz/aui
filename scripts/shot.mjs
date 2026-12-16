@@ -33,19 +33,20 @@ const runs = [
   ["mazika", "dark", "neutral", "standard"],
   ["pip", "light", "neutral", "standard"],
   ["pip", "dark", "neutral", "standard"],
+  ["mazika", "light", "neutral", "standard", "ar"],
 ];
 const browser = await chromium.launch();
 await mkdir(join(root, ".shots"), { recursive: true });
 try {
-  for (const [theme, mode, tint, contrast] of runs) {
+  for (const [theme, mode, tint, contrast, lang = "en"] of runs) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: scale });
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    await page.goto(`http://127.0.0.1:${port}/gallery/index.html?theme=${theme}&mode=${mode}&tint=${tint}&contrast=${contrast}`);
+    await page.goto(`http://127.0.0.1:${port}/gallery/index.html?theme=${theme}&mode=${mode}&tint=${tint}&contrast=${contrast}&lang=${lang}`);
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(150);
-    const file = join(root, ".shots", `gallery-${theme}-${mode}-${tint}-${contrast}.png`);
+    const file = join(root, ".shots", `gallery-${theme}-${mode}-${tint}-${contrast}${lang === "en" ? "" : `-${lang}`}.png`);
     await page.screenshot({ path: file, fullPage: true });
     console.log(file, errors.length ? `errors: ${errors.join(" | ")}` : "no errors");
     await page.close();

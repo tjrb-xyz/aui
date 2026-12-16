@@ -39,8 +39,17 @@
 .aui-row[data-now] {
   box-shadow: inset 2px 0 0 var(--aui-playhead);
 }
+.aui-row[data-now]:dir(rtl) {
+  box-shadow: inset -2px 0 0 var(--aui-playhead);
+}
 .aui-row__main {
   min-width: 0;
+}
+.aui-row__title,
+.aui-row__meta {
+  /* A name or a unit reads in its own direction; the row keeps the page's side. */
+  unicode-bidi: plaintext;
+  text-align: match-parent;
 }
 .aui-row__title {
   overflow: hidden;

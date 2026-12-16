@@ -218,6 +218,8 @@ Steps: a step grid (a drum part, a pattern): lanes down the side, steps across, 
   data-now   the step that is sounding: a playhead line down its left edge
   data-track 1-8 on a row colours its hits and gives its lane an identity edge
 Every cell is a 24px target. A header label sits in a <span> and may run into the next cells.
+Time runs left to right in every language, as on a score: the grid keeps that direction in a
+right-to-left page, and only the lane names follow their own language.
 ```
 
 ## wave

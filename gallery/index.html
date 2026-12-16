@@ -9,9 +9,14 @@
 <link rel="stylesheet" href="../dist/fonts.css">
 <link rel="stylesheet" href="../dist/tokens.css">
 <link rel="stylesheet" href="../dist/aui.css">
+<script src="../dist/fluent-bundle.js"></script>
 <script src="../dist/appearance.js"></script>
+<script src="../dist/i18n.js"></script>
 <script src="../dist/controls.js"></script>
-<script>auiAppearance.apply(Object.assign({ theme: "graphite" }, Object.fromEntries(new URLSearchParams(location.search))));</script>
+<script>
+auiAppearance.apply(Object.assign({ theme: "graphite" }, Object.fromEntries(new URLSearchParams(location.search))));
+auiI18n.applyLocale(auiI18n.createL10n({ locale: auiI18n.negotiate([new URLSearchParams(location.search).get("lang") || "en"]) }));
+</script>
 <style>
   .g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
   .g-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
@@ -239,6 +244,22 @@ document.getElementById("steps").innerHTML = `<thead><tr><th class="aui-steps__l
   `<tr><th class="aui-steps__lane" scope="row">${name}</th>${[...pat].map((c, i) => `<td${i % 4 ? "" : i ? " data-beat" : " data-bar"}${Math.floor(i / 4) % 2 ? " data-alt" : ""}${i === 4 ? " data-now" : ""}${vel[c] ? ` data-vel="${vel[c]}"` : ""}></td>`).join("")}</tr>`).join("")}</tbody>`;
 
 auiControls.mountLook(document.getElementById("look"), { key: "aui.gallery.look" });
+
+// Language: the page's lang and dir; the Look menu and the knobs follow.
+{
+  const seg = document.createElement("div");
+  seg.className = "aui-seg"; seg.setAttribute("role", "radiogroup"); seg.setAttribute("aria-label", "Language");
+  for (const l of auiI18n.LOCALES) {
+    const b = document.createElement("button");
+    b.className = "aui-seg__option"; b.setAttribute("role", "radio"); b.lang = l;
+    b.setAttribute("aria-checked", String(root.lang === l));
+    b.textContent = auiI18n.autonym(l);
+    b.onclick = () => { auiI18n.applyLocale(auiI18n.createL10n({ locale: l })); seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", String(x === b))); };
+    seg.append(b);
+  }
+  const l = document.createElement("span"); l.className = "aui-caption"; l.textContent = "Language";
+  box.append(l, seg);
+}
 
 fetch("../dist/tokens.json").then(r => r.json()).then(t => { window.roles = t.roles; paint(); }).catch(() => {});
 function paint() {

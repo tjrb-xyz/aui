@@ -49,6 +49,11 @@
 .aui-knob[data-size="72"] {
   --knob: 72px;
 }
+.aui-knob__label,
+.aui-knob__value {
+  /* "1.2 kHz" stays "1.2 kHz" on a right-to-left page. */
+  unicode-bidi: plaintext;
+}
 .aui-knob__label {
   max-width: 100%;
   overflow: hidden;

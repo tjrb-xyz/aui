@@ -28,7 +28,7 @@
   letter-spacing: 0.01em;
 }
 .aui-appbar__status {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--aui-text-2);
   font-variant-numeric: tabular-nums;
 }
@@ -48,6 +48,6 @@
 @media (max-width: 640px) {
   .aui-appbar__status {
     width: 100%;
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }

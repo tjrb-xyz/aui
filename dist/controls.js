@@ -7,17 +7,32 @@
 //
 // Framework-free, like appearance. The build writes dist/controls.mjs (an ES module that
 // imports ./appearance.mjs) and dist/controls.js (a plain script that defines
-// globalThis.auiControls and uses globalThis.auiAppearance, so load appearance.js first).
-// Presentation only: no audio, MIDI, storage of its own or network. The app passes its words in.
+// globalThis.auiControls; load fluent-bundle.js, appearance.js and i18n.js first).
+// Presentation only: no audio, MIDI, storage of its own or network. Words come from the catalogs
+// (i18n/): pass an app's localizer as l10n, or the page's language is used.
+// Right-to-left pages: a knob's left and right arrows swap, as a slider's do, and menus open
+// towards the start of the line.
 
 if (!globalThis.auiAppearance) throw new Error("Load aui's appearance.js before controls.js.");
 const { apply, load, save, watch, THEMES, SETTINGS } = globalThis.auiAppearance;
+if (!globalThis.auiI18n) throw new Error("Load aui's i18n.js before controls.js.");
+const { createL10n, negotiate } = globalThis.auiI18n;
 
 const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 
 function report(onError, sentence, cause) {
   if (onError) onError({ source: "aui.controls", sentence, cause: cause === undefined ? undefined : String(cause) });
 }
+
+const pageL10n = new Map();
+/** The page's localizer when the app passes none: <html lang>, then the browser's languages. */
+function l10nFor(element, onError) {
+  const lang = element?.ownerDocument?.documentElement?.getAttribute("lang") || "";
+  const locale = negotiate([lang, ...(globalThis.navigator?.languages ?? [])]);
+  if (!pageL10n.has(locale)) pageL10n.set(locale, createL10n({ locale, onError }));
+  return pageL10n.get(locale);
+}
+const isRtl = (element) => typeof getComputedStyle === "function" && element?.isConnected && getComputedStyle(element).direction === "rtl";
 
 // ------------------------------------------------------------------------------------ knob
 
@@ -58,7 +73,9 @@ function knob(options = {}) {
  *   format(v)     the value's words (shown below the dial and as aria-valuetext)
  *   onInput(v)    while it moves; onChange(v) once a drag or a key press ends
  *   disabled      a reason (words): the knob does not move, and says why in its value line
- * Drag up or right to raise it (Shift for fine moves). Returns { value, set(v), reset(), disable(reason) }.
+ *   l10n          the app's localizer (createL10n); default: the page's language
+ * Drag up, or towards the end of the line, to raise it (Shift for fine moves). Returns
+ * { value, set(v), reset(), disable(reason) }.
  */
 function bindKnob(root, options = {}) {
   const { min = 0, max = 1, scale = "linear", format = (v) => String(Math.round(v * 100) / 100), onInput, onChange, onError } = options;
@@ -84,7 +101,7 @@ function bindKnob(root, options = {}) {
     const words = format(value);
     root.style.setProperty("--value", String(+clamp(toPos(value), 0, 1).toFixed(4)));
     root.setAttribute("aria-valuenow", String(+value.toFixed(6)));
-    root.setAttribute("aria-valuetext", disabled ? `${words}, ${disabled}` : words);
+    root.setAttribute("aria-valuetext", disabled ? (options.l10n ?? l10nFor(root, onError)).t("knob-value-reason", { value: words, reason: disabled }) : words);
     if (valueEl) valueEl.textContent = disabled || words;
     if (disabled) root.setAttribute("aria-disabled", "true");
     else root.removeAttribute("aria-disabled");
@@ -114,7 +131,8 @@ function bindKnob(root, options = {}) {
   });
   root.addEventListener("pointermove", (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    const travel = (drag.y - e.clientY + (e.clientX - drag.x)) / (e.shiftKey ? 1000 : 200);
+    const along = (e.clientX - drag.x) * (isRtl(root) ? -1 : 1);
+    const travel = (drag.y - e.clientY + along) / (e.shiftKey ? 1000 : 200);
     drag.moved = true;
     setPos(drag.pos + travel, false);
   });
@@ -133,7 +151,8 @@ function bindKnob(root, options = {}) {
   root.addEventListener("keydown", (e) => {
     if (disabled) return;
     const p = toPos(value);
-    const moves = { ArrowUp: keyStep, ArrowRight: keyStep, ArrowDown: -keyStep, ArrowLeft: -keyStep, PageUp: keyStep * 10, PageDown: -keyStep * 10 };
+    const forward = isRtl(root) ? -keyStep : keyStep;
+    const moves = { ArrowUp: keyStep, ArrowRight: forward, ArrowDown: -keyStep, ArrowLeft: -forward, PageUp: keyStep * 10, PageDown: -keyStep * 10 };
     if (e.key in moves) setPos(p + moves[e.key] * (e.shiftKey ? 0.1 : 1), true);
     else if (e.key === "Home") setPos(0, true);
     else if (e.key === "End") setPos(1, true);
@@ -306,20 +325,6 @@ function drawWave(canvas, { min = [], max = [], region = null, progress = 0, pla
 
 // ------------------------------------------------------------------------------------ look menu
 
-/** The Look menu's words; an app may pass its own. */
-const LOOK_WORDS = Object.freeze({
-  look: "Look",
-  skin: "Skin",
-  mode: "Colour mode",
-  tint: "Temperature",
-  contrast: "Contrast",
-  values: Object.freeze({
-    mode: Object.freeze({ system: "Auto", light: "Light", dark: "Dark" }),
-    tint: Object.freeze({ neutral: "Neutral", cool: "Cool", warm: "Warm" }),
-    contrast: Object.freeze({ system: "Follow system", standard: "Standard", more: "More" }),
-  }),
-});
-
 let menuCount = 0;
 
 /**
@@ -329,20 +334,23 @@ let menuCount = 0;
  * in step). Another window's choice (the storage event) and any other change to <html> update it.
  *   key       the localStorage key the app keeps its appearance under
  *   themes    the skins to offer (default THEMES)
- *   words     LOOK_WORDS, or the app's own
+ *   l10n      the app's localizer (createL10n), for its language; default: the page's language.
+ *             Words: look, look-button, look-skin, look-mode, look-tint, look-contrast,
+ *             skin-<id>, mode-<value>, tint-<value>, contrast-<value> (i18n/<locale>/aui.ftl)
  *   onChange(settings), onError(error)
  * Returns { close(), destroy() }.
  */
-function mountLook(button, { key, themes = THEMES, words = LOOK_WORDS, onChange, onError } = {}) {
+function mountLook(button, { key, themes = THEMES, l10n, onChange, onError } = {}) {
   const doc = button?.ownerDocument;
   if (!doc) return { close() {}, destroy() {} };
+  const words = () => l10n ?? l10nFor(button, onError);
   const root = doc.documentElement;
   const id = `aui-look-${++menuCount}`;
   const menu = doc.createElement("div");
   menu.className = "aui-menu";
   menu.id = id;
   menu.setAttribute("role", "menu");
-  menu.setAttribute("aria-label", words.look);
+  menu.setAttribute("aria-label", words().t("look"));
   button.setAttribute("aria-haspopup", "menu");
   button.setAttribute("aria-expanded", "false");
   button.setAttribute("aria-controls", id);
@@ -353,9 +361,10 @@ function mountLook(button, { key, themes = THEMES, words = LOOK_WORDS, onChange,
     tint: root.getAttribute("data-tint") || "neutral",
     contrast: root.getAttribute("data-contrast") || "system",
   });
-  const skinName = (theme) => themes.find((s) => s.id === theme)?.name ?? theme;
+  const skinName = (theme) => (words().has(`skin-${theme}`) ? words().t(`skin-${theme}`) : (themes.find((s) => s.id === theme)?.name ?? theme));
   const label = () => {
-    button.textContent = `${words.look}: ${skinName(current().theme)}`;
+    button.textContent = words().t("look-button", { skin: skinName(current().theme) });
+    menu.setAttribute("aria-label", words().t("look"));
   };
 
   function group(name, heading, options, chosen) {
@@ -390,13 +399,15 @@ function mountLook(button, { key, themes = THEMES, words = LOOK_WORDS, onChange,
       s.setAttribute("role", "separator");
       return s;
     };
+    const w = words();
+    const options = (setting) => SETTINGS[setting].map((v) => [v, w.t(`${setting}-${v}`)]);
     const parts = [
-      group("theme", words.skin, themes.map((s) => [s.id, s.name]), now.theme),
+      group("theme", w.t("look-skin"), themes.map((s) => [s.id, skinName(s.id)]), now.theme),
       sep(),
-      group("mode", words.mode, SETTINGS.mode.map((v) => [v, words.values.mode[v] ?? v]), now.mode),
+      group("mode", w.t("look-mode"), options("mode"), now.mode),
     ];
-    if (themes.find((s) => s.id === now.theme)?.tints) parts.push(sep(), group("tint", words.tint, SETTINGS.tint.map((v) => [v, words.values.tint[v] ?? v]), now.tint));
-    parts.push(sep(), group("contrast", words.contrast, SETTINGS.contrast.map((v) => [v, words.values.contrast[v] ?? v]), now.contrast));
+    if (themes.find((s) => s.id === now.theme)?.tints) parts.push(sep(), group("tint", w.t("look-tint"), options("tint"), now.tint));
+    parts.push(sep(), group("contrast", w.t("look-contrast"), options("contrast"), now.contrast));
     menu.replaceChildren(...parts);
   }
   const items = () => [...menu.querySelectorAll(".aui-menu__item")];
@@ -406,7 +417,8 @@ function mountLook(button, { key, themes = THEMES, words = LOOK_WORDS, onChange,
     const view = doc.defaultView;
     const mw = menu.offsetWidth;
     const mh = menu.offsetHeight;
-    const left = clamp(r.right - mw, 8, Math.max(8, view.innerWidth - mw - 8));
+    // Under the button, lined up with its end edge: the right in a left-to-right page.
+    const left = clamp(isRtl(button) ? r.left : r.right - mw, 8, Math.max(8, view.innerWidth - mw - 8));
     const below = r.bottom + 4;
     const top = below + mh > view.innerHeight - 8 && r.top - mh - 4 > 8 ? r.top - mh - 4 : below;
     menu.style.left = `${Math.round(left)}px`;
@@ -485,5 +497,5 @@ function mountLook(button, { key, themes = THEMES, words = LOOK_WORDS, onChange,
   };
 }
 
-globalThis.auiControls = Object.freeze({ knob, bindKnob, faceOf, drawWave, LOOK_WORDS, mountLook });
+globalThis.auiControls = Object.freeze({ knob, bindKnob, faceOf, drawWave, mountLook });
 })();

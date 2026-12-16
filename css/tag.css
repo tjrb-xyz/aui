@@ -53,14 +53,15 @@
 .aui-tag[data-kind="hazard"] {
   position: relative;
   overflow: hidden;
-  padding-left: 12px;
+  padding-inline-start: 12px;
   border: var(--aui-line-control) solid var(--aui-outline);
   color: var(--aui-text-1);
 }
 .aui-tag[data-kind="hazard"]::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
+  inset-block: 0;
+  inset-inline: 0 auto;
   width: 6px;
   background: var(--aui-hazard-stripes);
 }
@@ -91,7 +92,7 @@
   font-weight: var(--aui-weight-regular);
 }
 .aui-pill__x {
-  margin-left: 4px;
+  margin-inline-start: 4px;
   color: var(--aui-text-2);
 }
 .aui-pill[aria-pressed="true"] {

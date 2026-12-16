@@ -50,33 +50,34 @@
 }
 .aui-banner[data-kind="warning"] {
   position: relative;
-  padding-left: calc(12px + var(--aui-line-hazard-edge));
+  padding-inline-start: calc(12px + var(--aui-line-hazard-edge));
   background: var(--aui-surface);
   border-color: var(--aui-outline);
 }
 .aui-banner[data-kind="warning"]::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
+  inset-block: 0;
+  inset-inline: 0 auto;
   width: var(--aui-line-hazard-edge);
-  border-radius: var(--aui-radius-md) 0 0 var(--aui-radius-md);
+  border-start-start-radius: var(--aui-radius-md);
+  border-end-start-radius: var(--aui-radius-md);
   background: var(--aui-hazard-stripes);
 }
 
 .aui-sheet {
   position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
+  inset-block: 0;
+  inset-inline-end: 0;
   z-index: 30;
   width: min(440px, 100%);
   padding: 14px 16px;
   overflow: auto;
-  border-left: var(--aui-line-divider) solid var(--aui-border-strong);
+  border-inline-start: var(--aui-line-divider) solid var(--aui-border-strong);
   background: var(--aui-surface);
   color: var(--aui-text-1);
   box-shadow: var(--aui-lifted-shadow);
-  transform: translateX(105%);
+  transform: translateX(var(--aui-sheet-away, 105%));
   visibility: hidden;
   transition: transform var(--aui-dur-panel) var(--aui-ease-out), visibility 0s linear var(--aui-dur-panel);
 }
@@ -85,10 +86,13 @@
   visibility: visible;
   transition: transform var(--aui-dur-panel) var(--aui-ease-out);
 }
+.aui-sheet:dir(rtl) {
+  --aui-sheet-away: -105%;
+}
 .aui-sheet__close {
   position: absolute;
   top: 10px;
-  right: 10px;
+  inset-inline-end: 10px;
 }
 .aui-scrim {
   position: fixed;

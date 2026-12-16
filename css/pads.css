@@ -31,7 +31,7 @@
   background: var(--aui-surface-raised);
   color: var(--aui-text-1);
   font: var(--aui-weight-regular) var(--aui-size-caption) / var(--aui-leading-caption) var(--aui-font-ui);
-  text-align: left;
+  text-align: start;
   box-shadow: var(--aui-stamp);
   cursor: pointer;
   user-select: none;
@@ -40,7 +40,8 @@
 .aui-pad::before {
   content: "";
   position: absolute;
-  inset: 0 auto 0 0;
+  inset-block: 0;
+  inset-inline: 0 auto;
   width: 4px;
   background: var(--trk, var(--aui-border-strong));
 }
@@ -71,6 +72,11 @@
   color: inherit;
   font: var(--aui-weight-bold) var(--aui-size-caption) / 1 var(--aui-font-mono);
   font-variant-numeric: tabular-nums;
+}
+.aui-pad__name,
+.aui-pad__meta {
+  unicode-bidi: plaintext;
+  text-align: match-parent;
 }
 .aui-pad__name {
   overflow: hidden;

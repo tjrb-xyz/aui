@@ -95,7 +95,8 @@ test("every colour in a part is a token", () => {
 });
 
 test("every variable a part reads is defined by the tokens (or is the part's own input)", () => {
-  const defined = new Set([...built["tokens.css"].matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
+  // Defined by the tokens, or by a part for its own use (a direction-dependent offset).
+  const defined = new Set([...(built["tokens.css"] + built["aui.css"]).matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
   const ownInputs = new Set(["--cols", "--pad-aspect", "--value", "--knob", "--trk", "--trk-tint", "--trk-line"]);
   const missing = new Set();
   for (const m of built["aui.css"].matchAll(/var\((--[a-z0-9-]+)/g)) if (!defined.has(m[1]) && !ownInputs.has(m[1])) missing.add(m[1]);
@@ -108,7 +109,7 @@ test("dist/ is in step with its sources", () => {
     assert.equal(readFileSync(join(root, "dist", name), "utf8"), text, `dist/${name} is current: run node scripts/build.mjs`);
   }
   const fonts = readdirSync(join(root, "dist", "fonts"));
-  assert.equal(fonts.length, 8);
+  assert.equal(fonts.length, 9, "four latin faces in two subsets, and the Arabic face");
 });
 
 test("the scope check fails a planted global rule", () => {
