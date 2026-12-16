@@ -98,6 +98,7 @@ test("an argument can be another message, worded first", () => {
   const strip = (s) => s.replace(/[⁨⁩]/g, "");
   assert.equal(strip(l10n.t("sound-osc-level", { wave: { message: "wave-saw" } })), "Saw level");
   assert.equal(strip(l10n.attr("compare-higher", "short", { setting: { message: "sound-frequency" } })), "Filter frequency ▲");
+  assert.equal(strip(l10n.attr("compare-higher", "short", { setting: { message: "sound-frequency", attr: "short" } })), "Freq ▲");
   assert.equal(i18n.formatNumber(-2.5, { decimals: 0 }), "−3");
   assert.equal(i18n.formatNumber(2.5, { sign: true }), "+3");
 });

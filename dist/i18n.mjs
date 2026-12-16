@@ -180,12 +180,16 @@ export function createL10n({ locale = SOURCE_LOCALE, resources = {}, onError } =
     }
     return [null, null];
   };
-  // An argument given as { message, args } is worded first, so an API can send a setting as
-  // ids alone: { wave: { message: "wave-saw" } }.
+  // An argument given as { message, attr?, args? } is worded first, so an API can send a
+  // setting as ids alone: { wave: { message: "wave-saw" } }, { setting: { message:
+  // "sound-frequency", attr: "short" } }.
   const words = (args) => {
     if (!args) return null;
     const out = {};
-    for (const [k, v] of Object.entries(args)) out[k] = v && typeof v === "object" && typeof v.message === "string" ? t(v.message, v.args) : v;
+    for (const [k, v] of Object.entries(args)) {
+      const ref = v && typeof v === "object" && typeof v.message === "string";
+      out[k] = !ref ? v : v.attr ? attr(v.message, v.attr, v.args) : t(v.message, v.args);
+    }
     return out;
   };
   const format = (bundle, pattern, args, id) => {
