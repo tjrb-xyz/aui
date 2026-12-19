@@ -94,13 +94,20 @@
     width: 100%;
     margin-inline-start: 0;
   }
+  /* One column, as the bar wraps without a second row: the mark, the tabs, the status line. */
   .aui-appbar:has(> .aui-appbar__sub:not([hidden])) {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aui-appbar:has(> .aui-appbar__sub:not([hidden])) > .aui-appbar__mark {
+    grid-area: 1 / 1;
+  }
+  .aui-appbar:has(> .aui-appbar__sub:not([hidden])) > .aui-seg:not(.aui-appbar__sub) {
+    grid-area: 2 / 1;
   }
   .aui-appbar:has(> .aui-appbar__sub:not([hidden])) > .aui-appbar__status {
-    grid-area: 2 / 1 / 3 / -1;
+    grid-area: 3 / 1;
   }
   .aui-appbar__sub {
-    grid-area: 3 / 1 / 4 / -1;
+    grid-area: 4 / 1;
   }
 }

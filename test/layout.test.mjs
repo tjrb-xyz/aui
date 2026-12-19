@@ -115,6 +115,11 @@ btest("the app bar's second row starts under the tabs, and is the whole bar insi
   const [tabs, sub, status] = [await box("#tabs"), await box("#sub"), await box("#status")];
   assert.ok(Math.abs(sub.x - tabs.x) < 1 && sub.y >= tabs.bottom, `under the tabs: ${JSON.stringify({ tabs, sub })}`);
   assert.ok(status.y < sub.y && status.x > tabs.right, "the status line stays on the first row, at the end");
+  await page.setViewportSize({ width: 600, height: 600 });
+  await put(bar("").replace("width:760px", "width:560px"));
+  const narrow = await Promise.all(["#mark", "#tabs", "#status", "#sub"].map(box));
+  await page.setViewportSize({ width: 800, height: 600 });
+  for (let i = 1; i < narrow.length; i++) assert.ok(narrow[i].y >= narrow[i - 1].bottom - 1, `narrow: one under another (${i})`);
   await put(bar("hidden"));
   assert.equal(await page.$eval("header", (e) => getComputedStyle(e).display), "flex", "no second row: the bar as before");
   await put(bar(""));
