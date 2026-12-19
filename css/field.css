@@ -1,0 +1,104 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Fields: <input class="aui-field">, <select class="aui-field">, <textarea class="aui-field">.
+ *   type=search gets a full width by default; data-width="fill" fills any row.
+ * A label: <label class="aui-label">Name <input class="aui-field"></label> (inline), or
+ *   <label class="aui-label" data-stack> for the label above.
+ * Checkboxes and radios: <input type="checkbox" class="aui-check">.
+ * A plain slider: <input type="range" class="aui-range"> (mazika's faders and knobs come later).
+ * Native fields: a plain HTML page whose markup has bare inputs puts class="aui-native" on a
+ *   container (often <body>); its text inputs, selects, textareas, checkboxes and radios then
+ *   look like the parts above, at zero specificity, so the page's own layout rules still win.
+ */
+.aui-field,
+:where(.aui-native) :where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"], input[type="password"], input[type="time"], input[type="date"], select, textarea) {
+  min-height: var(--aui-btn-height);
+  min-width: 0;
+  padding: 0 8px;
+  border: var(--aui-line-control) solid var(--aui-border-strong);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-sunken);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-regular) var(--aui-size-body) / var(--aui-leading-body) var(--aui-font-ui);
+}
+.aui-field::placeholder,
+:where(.aui-native) :where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"], input[type="password"], input[type="time"], input[type="date"], select, textarea)::placeholder {
+  color: var(--aui-text-3);
+  opacity: 1;
+}
+.aui-field:hover,
+:where(.aui-native) :where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"], input[type="password"], input[type="time"], input[type="date"], select, textarea):hover {
+  border-color: var(--aui-text-2);
+}
+.aui-field:focus-visible,
+:where(.aui-native) :where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"], input[type="password"], input[type="time"], input[type="date"], select, textarea):focus-visible {
+  outline: var(--aui-focus-width) solid var(--aui-focus);
+  outline-offset: var(--aui-focus-offset);
+}
+.aui-field[type="search"],
+:where(.aui-native) :where(input[type="search"]),
+.aui-field[data-width="fill"] {
+  width: 100%;
+}
+.aui-field[type="number"],
+:where(.aui-native) :where(input[type="number"]) {
+  font-family: var(--aui-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+select.aui-field,
+:where(.aui-native) :where(select) {
+  padding-inline-end: 4px;
+  cursor: pointer;
+}
+textarea.aui-field,
+:where(.aui-native) :where(textarea) {
+  display: block;
+  width: 100%;
+  min-height: 72px;
+  padding: 6px 8px;
+  resize: vertical;
+}
+textarea.aui-field[data-mono] {
+  font: var(--aui-weight-regular) var(--aui-size-caption) / var(--aui-leading-caption) var(--aui-font-mono);
+}
+.aui-field:disabled,
+:where(.aui-native) :where(input:not([type]), input[type="text"], input[type="search"], input[type="number"], input[type="url"], input[type="email"], input[type="password"], input[type="time"], input[type="date"], select, textarea):disabled {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+.aui-field[aria-invalid="true"] {
+  border: var(--aui-line-outline) solid var(--aui-outline);
+}
+
+.aui-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--aui-text-2);
+  font-size: var(--aui-size-dense);
+  line-height: var(--aui-leading-dense);
+}
+.aui-label[data-stack] {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+}
+.aui-label > .aui-field {
+  color: var(--aui-text-1);
+}
+
+.aui-check,
+:where(.aui-native) :where(input[type="checkbox"], input[type="radio"]) {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--aui-accent);
+  cursor: pointer;
+  vertical-align: -3px;
+}
+
+.aui-range,
+:where(.aui-native) :where(input[type="range"]) {
+  accent-color: var(--aui-accent);
+  cursor: pointer;
+}

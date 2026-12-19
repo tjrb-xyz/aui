@@ -1,0 +1,69 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Cover: a square picture for a track, a record or a list. The app links the picture from
+ * wherever it lives; aui only frames it.
+ *   <span class="aui-cover" data-size="48"><img src="…" alt="" loading="lazy"></span>
+ *   <span class="aui-cover" data-size="48" data-empty aria-hidden="true">♪</span>
+ *   <span class="aui-cover" data-size="104" data-mosaic><img …><img …><img …><img …></span>
+ *   data-size    24 | 40 | 48 (the default) | 72 | 104 | fill (the width of its box)
+ *   data-empty   no picture: the glyph the app puts inside, on a quiet square
+ *   data-mosaic  a list's first four pictures, two by two; with fewer than four the first fills it
+ * A 1px line keeps a dark picture's edge on a dark surface. A cover is decoration: the row or
+ * the item it sits in says what it is in words.
+ */
+.aui-cover {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: 48px;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: var(--aui-line-divider) solid var(--aui-border-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text-2);
+  font-size: 18px;
+  line-height: 1;
+  vertical-align: middle;
+}
+.aui-cover[data-size="24"] {
+  width: 24px;
+  font-size: 12px;
+}
+.aui-cover[data-size="40"] {
+  width: 40px;
+  font-size: 16px;
+}
+.aui-cover[data-size="72"] {
+  width: 72px;
+  border-radius: var(--aui-radius-md);
+  font-size: 26px;
+}
+.aui-cover[data-size="104"] {
+  width: 104px;
+  border-radius: var(--aui-radius-md);
+  font-size: 36px;
+}
+.aui-cover[data-size="fill"] {
+  width: 100%;
+  border-radius: var(--aui-radius-md);
+  font-size: 2em;
+}
+.aui-cover > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.aui-cover[data-mosaic] {
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  place-items: stretch;
+}
+.aui-cover[data-mosaic] > img:first-child:nth-last-child(-n + 3) {
+  grid-area: 1 / 1 / 3 / 3;
+}
+.aui-cover[data-mosaic] > img:first-child:nth-last-child(-n + 3) ~ img {
+  display: none;
+}

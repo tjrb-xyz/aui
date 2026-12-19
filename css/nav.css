@@ -1,0 +1,121 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Side list: the lists, playlists or libraries beside a view, with the open one marked.
+ *   <nav class="aui-nav" aria-label="Playlists">
+ *     <button class="aui-nav__item" type="button" aria-current="true">
+ *       <span class="aui-cover" data-size="40">…</span>
+ *       <span class="aui-nav__name">Late night</span>
+ *       <span class="aui-nav__meta">2 tracks</span>
+ *       <span class="aui-nav__n">12</span>
+ *     </button> …
+ *   </nav>
+ *   An item is a <button> or an <a>. The cover, the second line (__meta) and the count at the
+ *   end (__n) are each optional.
+ *   aria-current="true" (a link: "page")  the open one: the selection tint, an outline, heavier words
+ *   data-target       it can take what is being dragged: a dashed line, so targets show before a drop
+ *   data-drop         what is dragged is over it now: the latched frame and fill
+ *   data-flow="row"   the items in one row that scrolls sideways
+ *   data-flow="auto"  a column, and that row on a phone or a narrow window (760px and less),
+ *                     where the side list moves above what it opens
+ */
+.aui-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.aui-nav[data-flow="row"] {
+  flex-direction: row;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.aui-nav__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "lead name n" "lead meta n";
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: max(32px, var(--aui-target-min));
+  margin: 0;
+  padding: 4px 8px;
+  border: var(--aui-line-control) solid transparent;
+  border-radius: var(--aui-radius-md);
+  background: none;
+  color: var(--aui-text-1);
+  font: inherit;
+  font-size: var(--aui-size-dense);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.aui-nav[data-flow="row"] > .aui-nav__item {
+  flex: none;
+  width: auto;
+  max-width: 16em;
+}
+@media (max-width: 760px) {
+  .aui-nav[data-flow="auto"] {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .aui-nav[data-flow="auto"] > .aui-nav__item {
+    flex: none;
+    width: auto;
+    max-width: 16em;
+  }
+}
+.aui-nav__item:hover {
+  background: var(--aui-surface-raised);
+}
+.aui-nav__item:is([aria-current="true"], [aria-current="page"]) {
+  background: var(--aui-row-sel-bg);
+  outline: var(--aui-line-outline) solid var(--aui-outline);
+  outline-offset: calc(-1 * var(--aui-line-outline));
+}
+.aui-nav__item[data-target] {
+  border-style: dashed;
+  border-color: var(--aui-border-strong);
+}
+.aui-nav__item[data-drop] {
+  border: var(--aui-line-outline) solid var(--aui-sel-frame);
+  background: var(--aui-sel-bg);
+  color: var(--aui-sel-fg);
+}
+.aui-nav__item > .aui-cover {
+  grid-area: lead;
+  margin-inline-end: 10px;
+}
+.aui-nav__name {
+  grid-area: name;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+  text-align: match-parent;
+}
+.aui-nav__item:is([aria-current="true"], [aria-current="page"]) > .aui-nav__name {
+  font-weight: var(--aui-weight-semibold);
+}
+.aui-nav__meta {
+  grid-area: meta;
+  overflow: hidden;
+  color: var(--aui-text-2);
+  font-size: var(--aui-size-caption);
+  line-height: var(--aui-leading-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  unicode-bidi: plaintext;
+  text-align: match-parent;
+}
+.aui-nav__item[data-drop] > :is(.aui-nav__meta, .aui-nav__n) {
+  color: inherit;
+}
+.aui-nav__n {
+  grid-area: n;
+  margin-inline-start: 8px;
+  color: var(--aui-text-2);
+  font-size: var(--aui-size-caption);
+  font-variant-numeric: tabular-nums;
+}

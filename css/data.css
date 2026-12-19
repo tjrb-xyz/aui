@@ -1,0 +1,67 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Properties: <dl class="aui-props"><dt>Tempo</dt><dd class="aui-mono">120 bpm</dd> …</dl>
+ * Value bar: a level from 0 to 1 drawn the way a value arc is: the arc colour inside a dial.
+ *   <span class="aui-bar" role="meter" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0.6"
+ *         aria-label="Energy" style="--value: 0.6"></span>
+ * Well: <div class="aui-well"> holds a drawing (a waveform, a piano roll, a step grid):
+ *   the sunken surface, a 1px line. A canvas inside reads its colours from the tokens:
+ *   the waveform in --aui-text-2, what has played in --aui-arc, the playhead in --aui-playhead.
+ * Key: <span class="aui-key">8A</span>, a short code (a musical key, a Camelot number) in a box.
+ */
+.aui-props {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 12px;
+  margin: 8px 0;
+  font-size: var(--aui-size-dense);
+}
+.aui-props dt {
+  color: var(--aui-text-2);
+}
+.aui-props dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.aui-bar {
+  display: inline-block;
+  position: relative;
+  width: 48px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-dial);
+  vertical-align: middle;
+}
+.aui-bar::after {
+  content: "";
+  position: absolute;
+  inset-block: 1px;
+  inset-inline: 1px auto;
+  width: calc((100% - 2px) * var(--value, 0));
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-arc);
+}
+.aui-well {
+  position: relative;
+  overflow: auto;
+  border: var(--aui-line-divider) solid var(--aui-border-strong);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface-sunken);
+}
+.aui-well > canvas {
+  display: block;
+  width: 100%;
+}
+.aui-key {
+  display: inline-block;
+  min-width: 2.6em;
+  padding: 0 4px;
+  border: 1px solid var(--aui-border-subtle);
+  border-radius: var(--aui-radius-sm);
+  background: var(--aui-surface-raised);
+  color: var(--aui-text-1);
+  font: var(--aui-weight-semibold) var(--aui-size-caption) / 18px var(--aui-font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}

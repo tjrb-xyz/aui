@@ -1,9 +1,0 @@
-packages:
-    - packages/*
-    - apps/*
-
-onlyBuiltDependencies:
-    - "@swc/core"
-    - esbuild
-    - sharp
-    - unrs-resolver

@@ -1,0 +1,151 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * List rows: dense, one line of title and one of detail.
+ *   <div class="aui-list" role="list">
+ *     <div class="aui-row" role="listitem">
+ *       <button class="aui-btn" data-icon aria-pressed="false" aria-label="Play">▶</button>
+ *       <div class="aui-row__main"><div class="aui-row__title">Dusty kick</div><div class="aui-row__meta">one-shot · 120 bpm</div></div>
+ *       <div class="aui-row__end">…</div>
+ *     </div>
+ *   </div>
+ *   Anything may sit before the main part: a play button, a place in an order
+ *   (<span class="aui-row__num">1</span>), a picture (<span class="aui-cover" data-size="40">, see cover).
+ *   The main part takes the room that is left and the end keeps to the inline end.
+ *   <span class="aui-row__by">Khruangbin</span> inside the title: a second name (an artist) in the detail ink.
+ *   aria-selected="true" or aria-current="true": the selection tint with an outline.
+ *   data-now: the row that is playing; a 2px leading edge in the playhead ink and a word in the row.
+ *   data-interactive: the whole row is a target (hover raises it).
+ *   data-wrap: titles and details wrap instead of ending in "…", and the end drops under the
+ *     main part when the row is narrow (long names, notes, a phone).
+ *   data-drop="before": a line on the top edge, where a dragged row would land.
+ *
+ * Selection bar: how many are selected and what can be done with them, held at the top of the list.
+ *   <div class="aui-selbar" role="region" aria-label="Selection">
+ *     <span class="aui-selbar__count">3 selected</span>
+ *     <button class="aui-btn" data-variant="primary">Add to a list</button> …
+ *     <span class="aui-spacer"></span><button class="aui-btn" data-variant="quiet">Clear</button>
+ *   </div>
+ *   It sticks to the top of its scroller. Hide it (hidden) while nothing is selected.
+ */
+.aui-list {
+  border-top: var(--aui-line-divider) solid var(--aui-border-subtle);
+}
+.aui-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 8px;
+  border-bottom: var(--aui-line-divider) solid var(--aui-border-subtle);
+  color: var(--aui-text-1);
+}
+.aui-row > * {
+  flex: none;
+}
+.aui-row > .aui-row__main {
+  flex: 1 1 0;
+}
+.aui-row[data-interactive] {
+  cursor: pointer;
+}
+.aui-row[data-interactive]:hover {
+  background: var(--aui-surface-raised);
+}
+.aui-row:is([aria-selected="true"], [aria-current="true"]) {
+  background: var(--aui-row-sel-bg);
+  outline: var(--aui-line-outline) solid var(--aui-outline);
+  outline-offset: calc(-1 * var(--aui-line-outline));
+}
+.aui-row[data-now] {
+  box-shadow: inset 2px 0 0 var(--aui-playhead);
+}
+.aui-row[data-now]:dir(rtl) {
+  box-shadow: inset -2px 0 0 var(--aui-playhead);
+}
+.aui-row[data-drop="before"] {
+  box-shadow: inset 0 2px 0 var(--aui-sel-frame);
+}
+.aui-row__main {
+  min-width: 0;
+}
+.aui-row__num {
+  min-width: 2ch;
+  color: var(--aui-text-2);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+.aui-row__title,
+.aui-row__meta {
+  /* A name or a unit reads in its own direction; the row keeps the page's side. */
+  unicode-bidi: plaintext;
+  text-align: match-parent;
+}
+.aui-row__title {
+  overflow: hidden;
+  font-weight: var(--aui-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aui-row__by {
+  margin-inline-start: 0.4em;
+  color: var(--aui-text-2);
+  font-weight: var(--aui-weight-regular);
+}
+.aui-row__meta {
+  overflow: hidden;
+  color: var(--aui-text-2);
+  font-size: var(--aui-size-caption);
+  line-height: var(--aui-leading-caption);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.aui-row__end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: auto;
+  color: var(--aui-text-2);
+  font-size: var(--aui-size-caption);
+  white-space: nowrap;
+}
+.aui-row[data-wrap] {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.aui-row[data-wrap] > .aui-row__main {
+  flex-basis: 14em;
+}
+.aui-row[data-wrap] :is(.aui-row__title, .aui-row__meta) {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.aui-row[data-wrap] > .aui-row__end {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  white-space: normal;
+}
+.aui-selbar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+  padding: 6px 10px;
+  border: var(--aui-line-outline) solid var(--aui-outline);
+  border-radius: var(--aui-radius-md);
+  background: var(--aui-surface);
+  box-shadow: var(--aui-lifted-shadow);
+  color: var(--aui-text-1);
+}
+.aui-selbar[hidden] {
+  display: none;
+}
+.aui-selbar__count {
+  margin-inline-end: 4px;
+  font-weight: var(--aui-weight-semibold);
+  font-variant-numeric: tabular-nums;
+}

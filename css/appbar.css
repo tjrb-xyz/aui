@@ -1,0 +1,113 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * App bar: the top of an app's own window: its wordmark, its views as tabs, and a status line.
+ * A host that frames the app (mazika's rail) hides it: put data-embedded on <html> or the bar.
+ *   <header class="aui-appbar">
+ *     <span class="aui-appbar__mark">la7za</span>
+ *     <nav class="aui-seg" role="tablist" aria-label="Views">…</nav>
+ *     <span class="aui-appbar__status aui-caption">1,204 sounds</span>
+ *   </header>
+ *   <main class="aui-view">…</main>
+ * A second row, under the tabs: the places inside the open view (a library's own lists).
+ *   <nav class="aui-seg aui-appbar__sub" role="tablist" data-size="small" aria-label="Libraries">…</nav>
+ *   Put it last in the bar and hide it (hidden) while the open view has nothing under it. With a
+ *   second row, the bar holds the mark, the tabs, the status line and that row: anything else goes
+ *   inside the status line. Inside a host (data-embedded) the second row stays, as the whole bar.
+ */
+.aui-appbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  min-height: 44px;
+  padding: 6px 14px;
+  border-bottom: var(--aui-line-divider) solid var(--aui-border-strong);
+  background: var(--aui-surface);
+}
+.aui-appbar__mark {
+  margin: 0;
+  font: var(--aui-weight-bold) 1.0625rem / 1 var(--aui-font-display);
+  letter-spacing: 0.01em;
+}
+.aui-appbar__status {
+  margin-inline-start: auto;
+  color: var(--aui-text-2);
+  font-variant-numeric: tabular-nums;
+}
+[data-embedded] .aui-appbar,
+.aui-appbar[data-embedded] {
+  display: none;
+}
+.aui-view {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 14px;
+}
+[data-embedded] .aui-view {
+  max-width: none;
+  padding: 8px;
+}
+.aui-appbar:has(> .aui-appbar__sub:not([hidden])) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+}
+.aui-appbar:has(> .aui-appbar__sub:not([hidden])) > .aui-appbar__mark {
+  grid-area: 1 / 1;
+}
+.aui-appbar:has(> .aui-appbar__sub:not([hidden])) > .aui-seg:not(.aui-appbar__sub) {
+  grid-area: 1 / 2;
+  justify-self: start;
+}
+.aui-appbar:has(> .aui-appbar__sub:not([hidden])) > .aui-appbar__status {
+  grid-area: 1 / 3;
+}
+.aui-appbar__sub {
+  grid-area: 2 / 2 / 3 / -1;
+  justify-self: start;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.aui-appbar__sub[hidden] {
+  display: none;
+}
+[data-embedded] .aui-appbar:has(> .aui-appbar__sub:not([hidden])),
+.aui-appbar[data-embedded]:has(> .aui-appbar__sub:not([hidden])) {
+  display: grid;
+  position: static;
+  min-height: 0;
+  padding: 6px 8px;
+}
+[data-embedded] .aui-appbar > :not(.aui-appbar__sub),
+.aui-appbar[data-embedded] > :not(.aui-appbar__sub) {
+  display: none;
+}
+[data-embedded] .aui-appbar > .aui-appbar__sub,
+.aui-appbar[data-embedded] > .aui-appbar__sub {
+  grid-area: 1 / 1 / 2 / -1;
+}
+@media (max-width: 640px) {
+  .aui-appbar__status {
+    width: 100%;
+    margin-inline-start: 0;
+  }
+  /* One column, as the bar wraps without a second row: the mark, the tabs, the status line. */
+  .aui-appbar:has(> .aui-appbar__sub:not([hidden])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .aui-appbar:has(> .aui-appbar__sub:not([hidden])) > .aui-appbar__mark {
+    grid-area: 1 / 1;
+  }
+  .aui-appbar:has(> .aui-appbar__sub:not([hidden])) > .aui-seg:not(.aui-appbar__sub) {
+    grid-area: 2 / 1;
+  }
+  .aui-appbar:has(> .aui-appbar__sub:not([hidden])) > .aui-appbar__status {
+    grid-area: 3 / 1;
+  }
+  .aui-appbar__sub {
+    grid-area: 4 / 1;
+  }
+}
