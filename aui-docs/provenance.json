@@ -80,6 +80,11 @@
       "licence": "MIT"
     },
     {
+      "path": "css/cover.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "css/data.css",
       "origin": "new",
       "licence": "MIT"
@@ -105,6 +110,11 @@
       "origin": "new",
       "licence": "MIT",
       "note": "Written for aui from mazika's ux-spec §9.5 (popover) and its Look menu's behaviour."
+    },
+    {
+      "path": "css/nav.css",
+      "origin": "new",
+      "licence": "MIT"
     },
     {
       "path": "css/overlay.css",
@@ -491,6 +501,11 @@
       "origin": "new",
       "licence": "MIT",
       "note": "Written for aui."
+    },
+    {
+      "path": "test/layout.test.mjs",
+      "origin": "new",
+      "licence": "MIT"
     },
     {
       "path": "test/repo.test.mjs",

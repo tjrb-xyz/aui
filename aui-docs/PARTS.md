@@ -103,9 +103,63 @@ List rows: dense, one line of title and one of detail.
       <div class="aui-row__end">…</div>
     </div>
   </div>
+  Anything may sit before the main part: a play button, a place in an order
+  (<span class="aui-row__num">1</span>), a picture (<span class="aui-cover" data-size="40">, see cover).
+  The main part takes the room that is left and the end keeps to the inline end.
+  <span class="aui-row__by">Khruangbin</span> inside the title: a second name (an artist) in the detail ink.
   aria-selected="true" or aria-current="true": the selection tint with an outline.
   data-now: the row that is playing; a 2px leading edge in the playhead ink and a word in the row.
   data-interactive: the whole row is a target (hover raises it).
+  data-wrap: titles and details wrap instead of ending in "…", and the end drops under the
+    main part when the row is narrow (long names, notes, a phone).
+  data-drop="before": a line on the top edge, where a dragged row would land.
+
+Selection bar: how many are selected and what can be done with them, held at the top of the list.
+  <div class="aui-selbar" role="region" aria-label="Selection">
+    <span class="aui-selbar__count">3 selected</span>
+    <button class="aui-btn" data-variant="primary">Add to a list</button> …
+    <span class="aui-spacer"></span><button class="aui-btn" data-variant="quiet">Clear</button>
+  </div>
+  It sticks to the top of its scroller. Hide it (hidden) while nothing is selected.
+```
+
+## cover
+
+Source: `css/cover.css`.
+
+```text
+Cover: a square picture for a track, a record or a list. The app links the picture from
+wherever it lives; aui only frames it.
+  <span class="aui-cover" data-size="48"><img src="…" alt="" loading="lazy"></span>
+  <span class="aui-cover" data-size="48" data-empty aria-hidden="true">♪</span>
+  <span class="aui-cover" data-size="104" data-mosaic><img …><img …><img …><img …></span>
+  data-size    24 | 40 | 48 (the default) | 72 | 104 | fill (the width of its box)
+  data-empty   no picture: the glyph the app puts inside, on a quiet square
+  data-mosaic  a list's first four pictures, two by two; with fewer than four the first fills it
+A 1px line keeps a dark picture's edge on a dark surface. A cover is decoration: the row or
+the item it sits in says what it is in words.
+```
+
+## nav
+
+Source: `css/nav.css`.
+
+```text
+Side list: the lists, playlists or libraries beside a view, with the open one marked.
+  <nav class="aui-nav" aria-label="Playlists">
+    <button class="aui-nav__item" type="button" aria-current="true">
+      <span class="aui-cover" data-size="40">…</span>
+      <span class="aui-nav__name">Late night</span>
+      <span class="aui-nav__meta">2 tracks</span>
+      <span class="aui-nav__n">12</span>
+    </button> …
+  </nav>
+  An item is a <button> or an <a>. The cover, the second line (__meta) and the count at the
+  end (__n) are each optional.
+  aria-current="true" (a link: "page")  the open one: the selection tint, an outline, heavier words
+  data-target       it can take what is being dragged: a dashed line, so targets show before a drop
+  data-drop         what is dragged is over it now: the latched frame and fill
+  data-flow="row"   the items in one row that scrolls sideways (a narrow window)
 ```
 
 ## overlay
@@ -249,6 +303,11 @@ A host that frames the app (mazika's rail) hides it: put data-embedded on <html>
     <span class="aui-appbar__status aui-caption">1,204 sounds</span>
   </header>
   <main class="aui-view">…</main>
+A second row, under the tabs: the places inside the open view (a library's own lists).
+  <nav class="aui-seg aui-appbar__sub" role="tablist" data-size="small" aria-label="Libraries">…</nav>
+  Put it last in the bar and hide it (hidden) while the open view has nothing under it. With a
+  second row, the bar holds the mark, the tabs, the status line and that row: anything else goes
+  inside the status line. Inside a host (data-embedded) the second row stays, as the whole bar.
 ```
 
 ## data
