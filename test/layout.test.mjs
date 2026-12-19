@@ -123,3 +123,15 @@ btest("the app bar's second row starts under the tabs, and is the whole bar insi
   await page.evaluate(() => document.documentElement.removeAttribute("data-embedded"));
   assert.deepEqual(shown, ["sub"]);
 });
+
+btest("a side list with data-flow=auto is a column, and a sideways row in a narrow window", async () => {
+  const html = `<nav class="aui-nav" data-flow="auto" id="nav" style="width:100%"><button class="aui-nav__item" id="a"><span class="aui-nav__name">One</span></button><button class="aui-nav__item" id="b"><span class="aui-nav__name">Two</span></button></nav>`;
+  await put(html);
+  let [a, b] = [await box("#a"), await box("#b")];
+  assert.ok(b.y >= a.bottom - 1 && Math.abs(a.x - b.x) < 1, "a column at 800px");
+  await page.setViewportSize({ width: 600, height: 600 });
+  await put(html);
+  [a, b] = [await box("#a"), await box("#b")];
+  await page.setViewportSize({ width: 800, height: 600 });
+  assert.ok(Math.abs(a.y - b.y) < 1 && b.x > a.right - 1, "a row at 600px");
+});

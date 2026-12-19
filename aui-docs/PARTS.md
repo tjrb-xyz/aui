@@ -159,7 +159,9 @@ Side list: the lists, playlists or libraries beside a view, with the open one ma
   aria-current="true" (a link: "page")  the open one: the selection tint, an outline, heavier words
   data-target       it can take what is being dragged: a dashed line, so targets show before a drop
   data-drop         what is dragged is over it now: the latched frame and fill
-  data-flow="row"   the items in one row that scrolls sideways (a narrow window)
+  data-flow="row"   the items in one row that scrolls sideways
+  data-flow="auto"  a column, and that row on a phone or a narrow window (760px and less),
+                    where the side list moves above what it opens
 ```
 
 ## overlay

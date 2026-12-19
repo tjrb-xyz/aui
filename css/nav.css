@@ -14,7 +14,9 @@
  *   aria-current="true" (a link: "page")  the open one: the selection tint, an outline, heavier words
  *   data-target       it can take what is being dragged: a dashed line, so targets show before a drop
  *   data-drop         what is dragged is over it now: the latched frame and fill
- *   data-flow="row"   the items in one row that scrolls sideways (a narrow window)
+ *   data-flow="row"   the items in one row that scrolls sideways
+ *   data-flow="auto"  a column, and that row on a phone or a narrow window (760px and less),
+ *                     where the side list moves above what it opens
  */
 .aui-nav {
   display: flex;
@@ -51,6 +53,18 @@
   flex: none;
   width: auto;
   max-width: 16em;
+}
+@media (max-width: 760px) {
+  .aui-nav[data-flow="auto"] {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .aui-nav[data-flow="auto"] > .aui-nav__item {
+    flex: none;
+    width: auto;
+    max-width: 16em;
+  }
 }
 .aui-nav__item:hover {
   background: var(--aui-surface-raised);
