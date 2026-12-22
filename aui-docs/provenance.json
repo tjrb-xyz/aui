@@ -153,6 +153,12 @@
       "licence": "MIT"
     },
     {
+      "path": "css/swatch.css",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: a track colour as a button, and the eight to pick from."
+    },
+    {
       "path": "css/wave.css",
       "origin": "new",
       "licence": "MIT",

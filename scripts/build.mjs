@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 
 /** The parts, in cascade order. */
-export const PARTS = ["base", "button", "field", "segmented", "tag", "panel", "list", "cover", "nav", "overlay", "menu", "toggle", "pads", "knob", "steps", "wave", "appbar", "data"];
+export const PARTS = ["base", "button", "field", "segmented", "tag", "panel", "list", "cover", "nav", "overlay", "menu", "toggle", "pads", "knob", "steps", "wave", "swatch", "appbar", "data"];
 
 /** The bundled faces: family name, folder, and the subsets shipped. */
 export const FACES = [

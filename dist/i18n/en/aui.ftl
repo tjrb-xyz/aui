@@ -42,3 +42,15 @@ language-system = Auto
 
 # The value line of a knob that cannot move, with the reason.
 knob-value-reason = { $value }, { $reason }
+
+## Track colours (controls.js pickTrack): the eight colours a part, a track or a cue can take
+
+track-colour = Colour
+track-colour-1 = Orange
+track-colour-2 = Blue
+track-colour-3 = Yellow
+track-colour-4 = Purple
+track-colour-5 = Green
+track-colour-6 = Pink
+track-colour-7 = Lime
+track-colour-8 = Brown
