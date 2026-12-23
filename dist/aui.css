@@ -1375,12 +1375,10 @@
     font-variant-numeric: tabular-nums;
   }
   .aui-shortcut__label {
-    overflow: hidden;
     font-weight: var(--aui-weight-semibold);
-    text-overflow: ellipsis;
     unicode-bidi: plaintext;
     text-align: match-parent;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
   .aui-shortcut__note {
     grid-column: 1 / -1;
