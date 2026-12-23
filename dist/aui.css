@@ -193,6 +193,13 @@
     box-shadow: none;
     cursor: not-allowed;
   }
+  /* On the accent a dashed line is lost, so a disabled primary button gives up its fill. */
+  .aui-btn[data-variant="primary"][aria-disabled="true"],
+  .aui-btn[data-variant="primary"]:disabled {
+    border-color: var(--aui-border-strong);
+    background: transparent;
+    color: var(--aui-text-1);
+  }
   .aui-btn[aria-disabled="true"] svg,
   .aui-btn:disabled svg {
     color: var(--aui-icon-disabled);
