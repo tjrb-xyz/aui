@@ -148,6 +148,11 @@
       "licence": "MIT"
     },
     {
+      "path": "css/tile.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "css/toggle.css",
       "origin": "new",
       "licence": "MIT"
