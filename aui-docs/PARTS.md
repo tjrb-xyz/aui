@@ -230,6 +230,34 @@ Pads: a grid of playable pads (a drum kit, a chord kit, a controller's layout).
   aria-pressed true marks the pad that is selected for editing
 ```
 
+## shortcuts
+
+Source: `css/shortcuts.css`.
+
+```text
+Shortcuts: what can be done next with the thing on screen, held at the bottom of its view.
+The app lists them, numbered in the order it shows them. One that needs more opens a tray
+above the row.
+  <div class="aui-shortcuts" role="region" aria-label="What next">
+    <div class="aui-shortcuts__tray" id="tray" role="group" aria-label="Chop"> any controls </div>
+    <div class="aui-shortcuts__row">
+      <button class="aui-shortcut" aria-expanded="true" aria-controls="tray" aria-keyshortcuts="1">
+        <span class="aui-shortcut__key" aria-hidden="true">1</span>
+        <span class="aui-shortcut__label">Chop</span>
+        <span class="aui-shortcut__note">8 chops kept</span>
+      </button> …
+    </div>
+  </div>
+  aria-expanded="true"  its tray is open: the selection look, joined to the tray above
+  aria-disabled="true"  it can't be used now, and the note says why. It is not `disabled`, so
+                        it keeps its place in the tab order and the reason can be read
+  data-done             it has been done: a tick before the note
+  data-variant="quiet"  not one of the numbered ones (a way to add more): a dashed outline
+  The bar sticks to the bottom of its scroller; make the view at least as tall as the window
+  so it also sits there while there is little above it. The keys are the app's to handle. Hide
+  the tray (hidden) while nothing is open; it scrolls inside when it is tall.
+```
+
 ## knob
 
 Source: `css/knob.css`.

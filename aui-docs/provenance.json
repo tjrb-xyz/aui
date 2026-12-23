@@ -137,6 +137,11 @@
       "licence": "MIT"
     },
     {
+      "path": "css/shortcuts.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "css/steps.css",
       "origin": "new",
       "licence": "MIT",

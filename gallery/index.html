@@ -188,6 +188,20 @@ auiI18n.applyLocale(auiI18n.createL10n({ locale: auiI18n.negotiate([new URLSearc
     <div class="aui-steps"><table class="aui-steps__grid" id="steps" aria-label="Drum part"></table></div>
   </section>
 
+  <section class="aui-panel">
+    <header class="aui-panel__head"><h2 class="aui-title-panel">Shortcuts</h2><span class="aui-caption">Chop is open, Add to looper can't be used yet, Change key is done</span></header>
+    <div class="aui-shortcuts" role="region" aria-label="What next" style="position:static">
+      <div class="aui-shortcuts__tray" id="tray" role="group" aria-label="Chop"><div class="aui-toolbar"><div class="aui-seg" role="radiogroup" aria-label="Cut by"><button class="aui-seg__option" role="radio" aria-checked="true">Hits</button><button class="aui-seg__option" role="radio" aria-checked="false">Equal parts</button></div><button class="aui-btn" data-variant="primary">Keep 8 chops</button></div></div>
+      <div class="aui-shortcuts__row">
+        <button class="aui-shortcut" aria-expanded="true" aria-controls="tray" aria-keyshortcuts="1"><span class="aui-shortcut__key" aria-hidden="true">1</span><span class="aui-shortcut__label">Chop</span><span class="aui-shortcut__note">Cut it into parts</span></button>
+        <button class="aui-shortcut" aria-disabled="true" aria-keyshortcuts="2"><span class="aui-shortcut__key" aria-hidden="true">2</span><span class="aui-shortcut__label">Add to looper</span><span class="aui-shortcut__note">Open the host app first</span></button>
+        <button class="aui-shortcut" aria-expanded="false" aria-keyshortcuts="3"><span class="aui-shortcut__key" aria-hidden="true">3</span><span class="aui-shortcut__label">Add to library</span><span class="aui-shortcut__note">Name it and tag it</span></button>
+        <button class="aui-shortcut" aria-expanded="false" aria-keyshortcuts="4" data-done><span class="aui-shortcut__key" aria-hidden="true">4</span><span class="aui-shortcut__label">Change key</span><span class="aui-shortcut__note">C minor kept</span></button>
+        <button class="aui-shortcut" data-variant="quiet"><span class="aui-shortcut__key" aria-hidden="true">+</span><span class="aui-shortcut__label">Add more…</span></button>
+      </div>
+    </div>
+  </section>
+
   <div class="g-grid">
     <section class="aui-panel">
       <header class="aui-panel__head"><h2 class="aui-title-panel">Pads</h2><span class="aui-caption">Pad 2 is sounding, pad 5 is selected</span></header>
