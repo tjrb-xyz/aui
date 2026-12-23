@@ -193,6 +193,13 @@
     box-shadow: none;
     cursor: not-allowed;
   }
+  /* A primary button that can't be pressed loses its fill, so it doesn't read as the next step. */
+  .aui-btn[data-variant][aria-disabled="true"],
+  .aui-btn[data-variant]:disabled {
+    border-color: var(--aui-border-strong);
+    background: transparent;
+    color: var(--aui-text-1);
+  }
   .aui-btn[aria-disabled="true"] svg,
   .aui-btn:disabled svg {
     color: var(--aui-icon-disabled);
