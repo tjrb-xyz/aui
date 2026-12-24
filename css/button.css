@@ -82,6 +82,13 @@
   box-shadow: none;
   cursor: not-allowed;
 }
+/* A dashed line doesn't show on the accent fill, so a main button that is off gives the fill up. */
+.aui-btn[data-variant="primary"][aria-disabled="true"],
+.aui-btn[data-variant="primary"]:disabled {
+  border-color: var(--aui-border-strong);
+  background: var(--aui-surface);
+  color: var(--aui-text-1);
+}
 .aui-btn[aria-disabled="true"] svg,
 .aui-btn:disabled svg {
   color: var(--aui-icon-disabled);
