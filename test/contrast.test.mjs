@@ -66,6 +66,19 @@ for (const [name, theme, face] of [["Graphite", graphite, "flat"], ["Sticker Dec
   }
 }
 
+test("words on a track colour (a swatch, a named part of a waveform) read in every palette", () => {
+  const low = [];
+  for (const [name, theme] of [["Graphite", graphite], ["Sticker Deck", sticker], ["Pip", pip]]) {
+    for (const [id, palette] of Object.entries(theme.palettes)) {
+      palette.tracks.forEach((t, i) => {
+        if (ratio(t.line, t.tint) < 4.5) low.push(`${name} ${id} track ${i + 1}: line on tint ${ratio(t.line, t.tint).toFixed(2)}`);
+        if (theme === graphite && ratio(palette.colours["on-track"], t.solid) < 4.5) low.push(`${name} ${id} track ${i + 1}: on-track ${ratio(palette.colours["on-track"], t.solid).toFixed(2)}`);
+      });
+    }
+  }
+  assert.deepEqual(low, []);
+});
+
 test("Pip is Sticker Deck with only its accent family changed", () => {
   for (const mode of ["light", "dark"]) {
     const changed = Object.keys(pip.palettes[mode].colours).filter((r) => pip.palettes[mode].colours[r] !== sticker.palettes[mode].colours[r]);

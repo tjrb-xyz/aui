@@ -203,10 +203,20 @@ function roundRect(g, x, y, w, h, r) {
  *   progress   0-1: how much has played, when there is no region
  *   playhead   0-1, or null: a line where it is playing now
  *   marks      [0-1, …]: ticks along the top
+ *   regions    [{ from, to, track, label, cue, open }, …] (0-1): the parts a sample is cut into, each
+ *              in its track's colour (1-8) with its label (a number, a name) at its start, so a
+ *              part is never known by colour alone. cue flies a flag at the start; open is a part
+ *              still growing (a recording, a sample being cut while it plays): a strip along the
+ *              top in the colour, over an unfilled waveform. With regions, region (the chosen
+ *              part) is drawn as two lines and a bar, so it hides no colour.
+ *   grips      true: a grip at each end of every part (not an open one), to say it can be dragged.
+ *              Parts that touch share one. Where parts are too narrow for it, a grip is left out,
+ *              and so it is for an end out of sight (below 0 or above 1: a waveform zoomed in)
+ *   held       0-1, or null: the end being dragged now, a line from top to bottom with its grip
  *   normalise  true (default): scale the peaks so a quiet sample still reads
  * Colours come from the tokens on the canvas, so a data-track ancestor gives its track's colours.
  */
-export function drawWave(canvas, { min = [], max = [], region = null, progress = 0, playhead = null, marks = [], normalise = true } = {}) {
+export function drawWave(canvas, { min = [], max = [], region = null, progress = 0, playhead = null, marks = [], regions = [], grips = false, held = null, normalise = true } = {}) {
   if (!canvas?.getContext || typeof getComputedStyle !== "function") return;
   const dpr = globalThis.devicePixelRatio || 1;
   const w = canvas.clientWidth;
@@ -252,10 +262,23 @@ export function drawWave(canvas, { min = [], max = [], region = null, progress =
 
   const [ra, rb] = Array.isArray(region) ? [X(Math.min(region[0], region[1])), X(Math.max(region[0], region[1]))] : [0, 0];
   const hasRegion = Array.isArray(region) && rb > ra;
+  const cut = Array.isArray(regions) && regions.length > 0;
 
   if (!n) {
     g.fillStyle = t("text-3");
     g.fillRect(0, Math.floor(h / 2), w, 1);
+  }
+  if (cut) {
+    wave(0, w, t("text-2"));
+    drawRegions(g, { regions, w, h, X, wave, token: t, sticker });
+    if (hasRegion) {
+      g.fillStyle = t("outline");
+      g.fillRect(ra, 0, 2, h);
+      g.fillRect(Math.max(ra, rb - 2), 0, 2, h);
+      g.fillRect(ra, h - 3, rb - ra, 3);
+    }
+  } else if (!n) {
+    // Nothing to choose from yet.
   } else if (sticker) {
     if (hasRegion) {
       // Not chosen: hatched, the waveform quiet. Chosen: a rounded tint with an ink outline.
@@ -305,6 +328,8 @@ export function drawWave(canvas, { min = [], max = [], region = null, progress =
     }
   }
 
+  const holds = held !== null && held !== undefined && Number.isFinite(held);
+  if (cut && (grips || holds)) drawGrips(g, { regions: grips ? regions : [], held: holds ? X(held) : null, w, h, X, token: t });
   if (marks?.length) {
     g.fillStyle = t("text-2");
     for (const m of marks) if (Number.isFinite(m)) g.fillRect(Math.min(w - 2, X(m)), 0, 2, 6);
@@ -316,6 +341,207 @@ export function drawWave(canvas, { min = [], max = [], region = null, progress =
     g.fillStyle = t("playhead");
     g.fillRect(x, 0, 2, h);
   }
+}
+
+/** The coloured parts of drawWave, longest first, so a part inside another stays in sight. */
+function drawRegions(g, { regions, w, h, X, wave, token, sticker }) {
+  const parts = regions
+    .filter((r) => Number.isFinite(r?.from) && Number.isFinite(r?.to))
+    .map((r) => ({ ...r, a: X(Math.min(r.from, r.to)), b: X(Math.max(r.from, r.to)) }))
+    .sort((x, y) => y.b - y.a - (x.b - x.a));
+  const band = Math.min(16, Math.max(10, Math.round(h * 0.4)));
+  const line = parseFloat(token("line-control")) || 1.5;
+  for (const r of parts) {
+    const track = Math.round(clamp(Number(r.track) || 1, 1, 8));
+    const solid = token(`trk-${track}`);
+    const width = Math.max(2, r.b - r.a);
+    const fill = sticker ? token(`trk-${track}-tint`) : solid;
+    const ink = sticker ? token(`trk-${track}-line`) : token("on-track");
+    if (r.open) {
+      // Still growing: a strip along the top in its colour over an unfilled waveform.
+      wave(r.a, r.b, token("text-1"));
+      g.fillStyle = fill;
+      g.fillRect(r.a, 0, width, band);
+    } else if (sticker) {
+      roundRect(g, r.a + line / 2, line / 2, Math.max(1, width - line), h - line, Math.min(8, h / 4, width / 2));
+      g.fillStyle = fill;
+      g.fill();
+      wave(r.a + 1, r.b - 1, ink);
+      g.lineWidth = line;
+      g.strokeStyle = token("outline");
+      g.stroke();
+    } else {
+      // A pixel of the well stays between two parts that touch.
+      g.fillStyle = fill;
+      g.fillRect(r.a, 0, Math.max(1, width - 1), h);
+      wave(r.a, r.b - 1, ink);
+    }
+    drawLabel(g, r, { width, band, fill, ink, h, sticker, font: token("font-ui") });
+  }
+}
+
+/** The grips at the ends of the parts, and the line of the one being dragged. */
+function drawGrips(g, { regions, held, w, h, X, token }) {
+  const wide = 10;
+  const tall = Math.min(22, Math.round(h * 0.3));
+  const at = [...new Set(regions.filter((r) => !r?.open && Number.isFinite(r?.from) && Number.isFinite(r?.to)).flatMap((r) => [r.from, r.to]).filter((f) => f >= 0 && f <= 1).map(X))]
+    .sort((a, b) => a - b)
+    .filter((x) => held === null || Math.abs(x - held) > wide + 3);
+  const grip = (x) => {
+    const left = clamp(x - wide / 2, 1, w - wide - 1);
+    roundRect(g, left, h - tall - 2, wide, tall, 3);
+    g.fillStyle = token("surface-raised");
+    g.fill();
+    g.lineWidth = 1.5;
+    g.strokeStyle = token("outline");
+    g.stroke();
+    g.fillStyle = token("outline");
+    g.fillRect(left + wide / 2 - 1, h - tall + 3, 2, tall - 10);
+  };
+  let last = -Infinity;
+  for (const x of at) {
+    if (x - last < wide + 3) continue;
+    grip(x);
+    last = x;
+  }
+  if (held === null) return;
+  g.fillStyle = token("outline");
+  g.fillRect(clamp(held - 1, 0, w - 2), 0, 2, h);
+  grip(held);
+}
+
+/** A part's flag and words at its start, on its own colour so the waveform never runs through them. */
+function drawLabel(g, { a, label, cue, open }, { width, band, fill, ink, h, sticker, font }) {
+  const pad = sticker ? 5 : 4;
+  const top = open ? 0 : sticker ? 3 : 1;
+  const flag = cue && width >= 10 ? 8 : 0;
+  if (flag) {
+    g.fillStyle = ink;
+    g.fillRect(a, 0, 2, open ? band : h);
+  }
+  let text = label === null || label === undefined ? "" : String(label);
+  g.font = `600 ${band >= 14 ? 11 : 9}px ${font || "sans-serif"}`;
+  g.textBaseline = "middle";
+  g.textAlign = "left";
+  g.direction = "ltr";
+  const room = width - pad * 2 - (flag ? flag + 3 : 0);
+  if (text && g.measureText(text).width > room) {
+    // The number alone still says which part it is.
+    const letters = [...text];
+    while (letters.length && g.measureText(`${letters.join("")}…`).width > room) letters.pop();
+    const number = text.split(/\s/)[0];
+    text = letters.length > number.length ? `${letters.join("").trimEnd()}…` : g.measureText(number).width <= room ? number : "";
+  }
+  const chip = pad + (flag ? flag + 3 : 0) + (text ? g.measureText(text).width : 0) + 3;
+  if (text || flag) {
+    g.fillStyle = fill;
+    g.fillRect(a + 2, top, Math.min(chip, width - 3), band);
+  }
+  g.fillStyle = ink;
+  if (flag) {
+    g.beginPath();
+    g.moveTo(a + 2, top + 2);
+    g.lineTo(a + 2 + flag, top + band / 2);
+    g.lineTo(a + 2, top + band - 2);
+    g.closePath();
+    g.fill();
+  }
+  if (text) g.fillText(text, a + pad + (flag ? flag + 1 : 0), top + band / 2 + 0.5);
+}
+
+// ------------------------------------------------------------------------------------ popups
+
+/** Puts an open menu under its button, lined up with its end edge (the right in a left-to-right page). */
+function placeUnder(menu, button) {
+  const r = button.getBoundingClientRect();
+  const view = button.ownerDocument.defaultView;
+  const mw = menu.offsetWidth;
+  const mh = menu.offsetHeight;
+  const left = clamp(isRtl(button) ? r.left : r.right - mw, 8, Math.max(8, view.innerWidth - mw - 8));
+  const below = r.bottom + 4;
+  const top = below + mh > view.innerHeight - 8 && r.top - mh - 4 > 8 ? r.top - mh - 4 : below;
+  menu.style.left = `${Math.round(left)}px`;
+  menu.style.top = `${Math.round(top)}px`;
+}
+
+// ---------------------------------------------------------------------------------- track colour
+
+/** How many track colours every skin has. */
+export const TRACKS = 8;
+
+/**
+ * Opens a small menu of the eight track colours under a button, each a swatch with its number and
+ * its name (css/swatch.css). The arrow keys move, Enter or Space picks, Escape gives focus back.
+ *   track          the colour now (1-8)
+ *   l10n           the app's localizer. Words: track-colour, track-colour-1 … track-colour-8
+ *   onPick(track)  a colour was picked
+ * Returns { close() }.
+ */
+export function pickTrack(button, { track = 1, l10n, onPick, onError } = {}) {
+  const doc = button?.ownerDocument;
+  if (!doc) return { close() {} };
+  const words = l10n ?? l10nFor(button, onError);
+  const menu = doc.createElement("div");
+  menu.className = "aui-menu";
+  menu.dataset.open = "";
+  menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", words.t("track-colour"));
+  const box = doc.createElement("div");
+  box.className = "aui-swatches";
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", words.t("track-colour"));
+  for (let i = 1; i <= TRACKS; i++) {
+    const s = doc.createElement("button");
+    s.type = "button";
+    s.className = "aui-swatch";
+    s.dataset.track = String(i);
+    s.setAttribute("role", "menuitemradio");
+    s.setAttribute("aria-checked", String(i === Number(track)));
+    s.setAttribute("aria-label", words.t(`track-colour-${i}`));
+    s.title = words.t(`track-colour-${i}`);
+    s.tabIndex = -1;
+    s.textContent = String(i);
+    box.append(s);
+  }
+  menu.append(box);
+  const items = [...box.children];
+  const outside = (e) => {
+    if (!menu.contains(e.target)) close(false);
+  };
+  function close(refocus) {
+    if (!menu.isConnected) return;
+    doc.removeEventListener("pointerdown", outside, true);
+    menu.remove();
+    button.setAttribute("aria-expanded", "false");
+    if (refocus && button.isConnected) button.focus();
+  }
+  menu.addEventListener("click", (e) => {
+    const s = e.target.closest?.(".aui-swatch");
+    if (!s) return;
+    close(true);
+    onPick?.(Number(s.dataset.track));
+  });
+  menu.addEventListener("keydown", (e) => {
+    const at = items.indexOf(doc.activeElement);
+    const cols = TRACKS / 2; // two rows of four (css/swatch.css)
+    const along = isRtl(box) ? -1 : 1;
+    const go = { ArrowRight: along, ArrowLeft: -along, ArrowDown: cols, ArrowUp: -cols }[e.key];
+    if (go) items[(at + go + items.length) % items.length].focus();
+    else if (e.key === "Home") items[0].focus();
+    else if (e.key === "End") items[items.length - 1].focus();
+    else if (e.key === "Escape") close(true);
+    else if (e.key === "Tab") close(false);
+    // Enter and Space press the swatch; they are the menu's, not the page's hotkeys.
+    if (e.key !== "Tab") e.stopPropagation();
+    if (go || ["Home", "End", "Escape"].includes(e.key)) e.preventDefault();
+  });
+  button.setAttribute("aria-haspopup", "menu");
+  button.setAttribute("aria-expanded", "true");
+  doc.body.append(menu);
+  placeUnder(menu, button);
+  (items[Number(track) - 1] ?? items[0]).focus();
+  doc.addEventListener("pointerdown", outside, true);
+  return { close: () => close(false) };
 }
 
 // ------------------------------------------------------------------------------------ look menu
@@ -407,18 +633,6 @@ export function mountLook(button, { key, themes = THEMES, l10n, onChange, onErro
   }
   const items = () => [...menu.querySelectorAll(".aui-menu__item")];
 
-  function place() {
-    const r = button.getBoundingClientRect();
-    const view = doc.defaultView;
-    const mw = menu.offsetWidth;
-    const mh = menu.offsetHeight;
-    // Under the button, lined up with its end edge: the right in a left-to-right page.
-    const left = clamp(isRtl(button) ? r.left : r.right - mw, 8, Math.max(8, view.innerWidth - mw - 8));
-    const below = r.bottom + 4;
-    const top = below + mh > view.innerHeight - 8 && r.top - mh - 4 > 8 ? r.top - mh - 4 : below;
-    menu.style.left = `${Math.round(left)}px`;
-    menu.style.top = `${Math.round(top)}px`;
-  }
   const outside = (e) => {
     if (!menu.contains(e.target) && !button.contains(e.target)) close();
   };
@@ -427,7 +641,7 @@ export function mountLook(button, { key, themes = THEMES, l10n, onChange, onErro
     if (!menu.isConnected) doc.body.append(menu);
     menu.dataset.open = "";
     button.setAttribute("aria-expanded", "true");
-    place();
+    placeUnder(menu, button);
     (items().find((i) => i.getAttribute("aria-checked") === "true") ?? items()[0])?.focus();
     doc.addEventListener("pointerdown", outside, true);
   }

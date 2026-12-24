@@ -289,7 +289,29 @@ Wave: a well for a waveform, drawn on a canvas by aui's controls.js (drawWave) i
   data-track  1-8 draws the region in that track's colours
 Graphite draws the region as a solid arc-coloured block with an ink waveform and lit in and out
 lines; Sticker Deck (and Pip) as a rounded tint with an ink outline, the rest of the sample hatched.
+Parts a sample is cut into (drawWave's regions) each take a track colour, with a number or name at
+the start, a flag on a cue, and only a strip along the top while the part is still growing. With
+grips, each end of a part has one to drag; held draws the line of the one being dragged. The app
+does the dragging: give a finger at least 44px around an end, a mouse 12px, and another way to
+set the time from the keyboard.
+Waveforms run left to right in every language, as a score does.
 A canvas does not follow CSS: redraw it from auiAppearance.watch() when the look changes.
+```
+
+## swatch
+
+Source: `css/swatch.css`.
+
+```text
+Swatch: a track colour as a button, for a part, a track or a cue that has one.
+  <button class="aui-swatch" data-track="3" aria-label="Colour: Yellow">3</button>
+  <div class="aui-swatches" role="group" aria-label="Colour">
+    <button class="aui-swatch" data-track="1" role="menuitemradio" aria-checked="true" aria-label="Orange">1</button> …
+  </div>
+  data-track    1-8, the skin's track colours
+  aria-checked  true rings the colour in use, so the choice is a shape too
+A swatch always holds a number or a letter: colour alone never says which one it is.
+aui's controls.js opens the eight under a button (pickTrack).
 ```
 
 ## appbar

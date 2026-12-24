@@ -33,3 +33,15 @@ language-system = تلقائي
 ## Knob
 
 knob-value-reason = { $value }، { $reason }
+
+## Track colours (controls.js pickTrack): the eight colours a part, a track or a cue can take
+
+track-colour = اللون
+track-colour-1 = برتقالي
+track-colour-2 = أزرق
+track-colour-3 = أصفر
+track-colour-4 = بنفسجي
+track-colour-5 = أخضر
+track-colour-6 = وردي
+track-colour-7 = ليموني
+track-colour-8 = بني
