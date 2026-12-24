@@ -29,7 +29,7 @@ before(async () => {
     return;
   }
   page = await browser.newPage({ viewport: { width: 800, height: 600 }, deviceScaleFactor: 1 });
-  await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${built["tokens.css"] + built["aui.css"]}</style></head><body class="aui-app"><div id="box" style="width:600px"></div></body></html>`);
+  await page.setContent(`<!doctype html><html><head><meta charset="utf-8"><style>${built["tokens.css"] + built["aui.css"] + built["icons.css"]}</style></head><body class="aui-app"><div id="box" style="width:600px"></div></body></html>`);
 });
 
 after(async () => {
@@ -139,4 +139,25 @@ btest("a side list with data-flow=auto is a column, and a sideways row in a narr
   [a, b] = [await box("#a"), await box("#b")];
   await page.setViewportSize({ width: 800, height: 600 });
   assert.ok(Math.abs(a.y - b.y) < 1 && b.x > a.right - 1, "a row at 600px");
+});
+
+btest("a shortcut shows its own icon, solid while its tray is open; an unknown icon draws nothing", async () => {
+  const one = (icon, open) => `<button class="aui-shortcut" aria-expanded="${open}"><span class="aui-icon" data-icon="${icon}" data-size="large" id="${icon}" aria-hidden="true"></span><span class="aui-shortcut__key" id="k-${icon}" aria-hidden="true">1</span><span class="aui-shortcut__label" id="l-${icon}">Suggest names</span></button>`;
+  await put(`<div class="aui-shortcuts"><div class="aui-shortcuts__row" style="width:300px">${one("scissors", true)}${one("ear", false)}${one("nothing-like-it", false)}</div></div>`);
+  const mask = (id) => page.$eval(`#${id}`, (e) => getComputedStyle(e).maskImage);
+  const drawing = (id, on) => page.$eval(`#${id}`, (e, v) => getComputedStyle(e).getPropertyValue(v), on ? "--aui-icon-on" : "--aui-icon");
+  const same = async (id, on) => assert.equal(decodeURIComponent(await mask(id)), decodeURIComponent(await drawing(id, on)));
+  await same("scissors", true);
+  await same("ear", false);
+  assert.match(await mask("nothing-like-it"), /^linear-gradient/);
+  const [icon, key, label] = [await box("#ear"), await box("#k-ear"), await box("#l-ear")];
+  assert.deepEqual([icon.w, icon.h], [24, 24]);
+  assert.ok(key.x >= icon.right && label.y >= icon.bottom - 1 && label.h < 24, JSON.stringify({ icon, key, label }));
+});
+
+btest("words in the other direction keep to their part's side", async () => {
+  await put(`<div class="aui-shortcuts"><div class="aui-shortcuts__row" style="width:300px"><button class="aui-shortcut" id="s"><span class="aui-icon" data-icon="ear" data-size="large" aria-hidden="true"></span><span class="aui-shortcut__label">Crush</span></button></div></div>
+    <div class="aui-row"><div class="aui-row__main"><div class="aui-row__title">Night drive</div></div></div>`, "rtl");
+  const gaps = await page.$$eval(".aui-shortcut__label, .aui-row__title", (els) => els.map((e) => { const r = document.createRange(); r.selectNodeContents(e); return Math.round(e.getBoundingClientRect().right - r.getBoundingClientRect().right); }));
+  assert.deepEqual(gaps, [0, 0]);
 });

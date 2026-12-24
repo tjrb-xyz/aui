@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="../dist/fonts.css">
 <link rel="stylesheet" href="../dist/tokens.css">
 <link rel="stylesheet" href="../dist/aui.css">
+<link rel="stylesheet" href="../dist/icons.css">
 <script src="../dist/fluent-bundle.js"></script>
 <script src="../dist/appearance.js"></script>
 <script src="../dist/i18n.js"></script>
@@ -22,6 +23,8 @@ auiI18n.applyLocale(auiI18n.createL10n({ locale: auiI18n.negotiate([new URLSearc
   .g-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px; }
   .g-swatch { display: flex; align-items: center; gap: 6px; }
   .g-toast .aui-toast { position: static; transform: none; display: inline-flex; }
+  .g-icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .g-icons > span { display: flex; align-items: center; gap: 6px; }
   .g-swatch i { width: 20px; height: 20px; border-radius: var(--aui-radius-sm); border: 1px solid var(--aui-border-subtle); }
 </style>
 </head>
@@ -189,15 +192,20 @@ auiI18n.applyLocale(auiI18n.createL10n({ locale: auiI18n.negotiate([new URLSearc
   </section>
 
   <section class="aui-panel">
+    <header class="aui-panel__head"><h2 class="aui-title-panel">Icons</h2><span class="aui-caption">Outlined when off, solid when on</span></header>
+    <div class="g-icons" id="icons"></div>
+  </section>
+
+  <section class="aui-panel">
     <header class="aui-panel__head"><h2 class="aui-title-panel">Shortcuts</h2><span class="aui-caption">Chop is open, Add to looper can't be used yet, Change key is done</span></header>
     <div class="aui-shortcuts" role="region" aria-label="What next" style="position:static">
       <div class="aui-shortcuts__tray" id="tray" role="group" aria-label="Chop"><div class="aui-toolbar"><div class="aui-seg" role="radiogroup" aria-label="Cut by"><button class="aui-seg__option" role="radio" aria-checked="true">Hits</button><button class="aui-seg__option" role="radio" aria-checked="false">Equal parts</button></div><button class="aui-btn" data-variant="primary">Keep 8 chops</button></div></div>
       <div class="aui-shortcuts__row">
-        <button class="aui-shortcut" aria-expanded="true" aria-controls="tray" aria-keyshortcuts="1"><span class="aui-shortcut__key" aria-hidden="true">1</span><span class="aui-shortcut__label">Chop</span><span class="aui-shortcut__note">Cut it into parts</span></button>
-        <button class="aui-shortcut" aria-disabled="true" aria-keyshortcuts="2"><span class="aui-shortcut__key" aria-hidden="true">2</span><span class="aui-shortcut__label">Add to looper</span><span class="aui-shortcut__note">Open the host app first</span></button>
-        <button class="aui-shortcut" aria-expanded="false" aria-keyshortcuts="3"><span class="aui-shortcut__key" aria-hidden="true">3</span><span class="aui-shortcut__label">Add to library</span><span class="aui-shortcut__note">Name it and tag it</span></button>
-        <button class="aui-shortcut" aria-expanded="false" aria-keyshortcuts="4" data-done><span class="aui-shortcut__key" aria-hidden="true">4</span><span class="aui-shortcut__label">Change key</span><span class="aui-shortcut__note">C minor kept</span></button>
-        <button class="aui-shortcut" data-variant="quiet"><span class="aui-shortcut__key" aria-hidden="true">+</span><span class="aui-shortcut__label">Add more…</span></button>
+        <button class="aui-shortcut" aria-expanded="true" aria-controls="tray" aria-keyshortcuts="1"><span class="aui-icon" data-icon="scissors" data-size="large" aria-hidden="true"></span><span class="aui-shortcut__key" aria-hidden="true">1</span><span class="aui-shortcut__label">Chop</span><span class="aui-shortcut__note">Cut it into parts</span></button>
+        <button class="aui-shortcut" aria-disabled="true" aria-keyshortcuts="2"><span class="aui-icon" data-icon="repeat" data-size="large" aria-hidden="true"></span><span class="aui-shortcut__key" aria-hidden="true">2</span><span class="aui-shortcut__label">Add to looper</span><span class="aui-shortcut__note">Open the host app first</span></button>
+        <button class="aui-shortcut" aria-expanded="false" aria-keyshortcuts="3"><span class="aui-icon" data-icon="books" data-size="large" aria-hidden="true"></span><span class="aui-shortcut__key" aria-hidden="true">3</span><span class="aui-shortcut__label">Add to library</span><span class="aui-shortcut__note">Name it and tag it</span></button>
+        <button class="aui-shortcut" aria-expanded="false" aria-keyshortcuts="4" data-done><span class="aui-icon" data-icon="piano-keys" data-size="large" aria-hidden="true"></span><span class="aui-shortcut__key" aria-hidden="true">4</span><span class="aui-shortcut__label">Change key</span><span class="aui-shortcut__note">C minor kept</span></button>
+        <button class="aui-shortcut" data-variant="quiet"><span class="aui-icon" data-icon="plus" data-size="large" aria-hidden="true"></span><span class="aui-shortcut__label">Add more…</span></button>
       </div>
     </div>
   </section>
@@ -356,6 +364,9 @@ auiControls.mountLook(document.getElementById("look"), { key: "aui.gallery.look"
   box.append(l, seg);
 }
 
+fetch("../dist/icons.json").then(r => r.json()).then(names => {
+  document.getElementById("icons").innerHTML = names.map(n => `<span class="aui-caption"><span class="aui-icon" data-icon="${n}" data-size="large" aria-hidden="true"></span><span class="aui-icon" data-icon="${n}" data-size="large" data-on aria-hidden="true"></span>${n}</span>`).join("");
+}).catch(() => {});
 fetch("../dist/tokens.json").then(r => r.json()).then(t => { window.roles = t.roles; paint(); }).catch(() => {});
 function paint() {
   const cs = getComputedStyle(root);

@@ -93,6 +93,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   unicode-bidi: plaintext;
+  text-align: -webkit-match-parent;
   text-align: match-parent;
 }
 .aui-nav__item:is([aria-current="true"], [aria-current="page"]) > .aui-nav__name {
@@ -107,6 +108,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   unicode-bidi: plaintext;
+  text-align: -webkit-match-parent;
   text-align: match-parent;
 }
 .aui-nav__item[data-drop] > :is(.aui-nav__meta, .aui-nav__n) {

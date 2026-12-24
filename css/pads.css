@@ -76,6 +76,7 @@
 .aui-pad__name,
 .aui-pad__meta {
   unicode-bidi: plaintext;
+  text-align: -webkit-match-parent;
   text-align: match-parent;
 }
 .aui-pad__name {

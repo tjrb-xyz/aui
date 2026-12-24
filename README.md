@@ -12,6 +12,7 @@ node scripts/shot.mjs    # gallery screenshots in .shots/
 
 - `dist/tokens.css`: every theme as CSS custom properties (`--aui-*`), switched by attributes on `<html>`.
 - `dist/aui.css`: the parts, inside `@layer aui`. Their DOM contracts are in `aui-docs/PARTS.md`.
+- `dist/icons.css`: the drawings of the icon part (Phosphor Icons, MIT), and `dist/icons.json`: their names.
 - `dist/fonts.css` and `dist/fonts/`: the bundled faces (OFL-1.1), with Noto Sans Arabic for the Arabic range in every family.
 - `dist/appearance.js` (plain script) and `appearance.mjs` (module): settings on `<html>`, kept per device, and a host's theme (`ui.tokens`) applied safely.
 - `dist/i18n/<locale>/*.ftl`: the words, as Fluent catalogs: aui's own (`aui.ftl`) and the sound vocabulary the apps share (`sound.ftl`). Servers and command lines read the same files. Guide: `aui-docs/I18N.md`.

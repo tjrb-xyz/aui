@@ -78,6 +78,7 @@
 .aui-row__meta {
   /* A name or a unit reads in its own direction; the row keeps the page's side. */
   unicode-bidi: plaintext;
+  text-align: -webkit-match-parent;
   text-align: match-parent;
 }
 .aui-row__title {
