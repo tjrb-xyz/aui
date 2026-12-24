@@ -10,13 +10,14 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 export const NAMES = [
-  "bell", "books", "broom", "cassette-tape", "church", "cloud", "drop", "ear", "equalizer",
-  "eraser", "faders", "flame", "funnel", "gauge", "ghost", "grid-four", "guitar", "headphones",
-  "hourglass", "lightning", "magic-wand", "magnet", "metronome", "microphone", "microphone-stage",
-  "music-notes", "piano-keys", "plus", "puzzle-piece", "radio", "repeat", "rewind", "robot",
-  "scissors", "shuffle", "sliders", "snowflake", "speaker-high", "spiral", "stack", "tag",
-  "user-sound", "vinyl-record", "wave-sawtooth", "wave-sine", "wave-square", "wave-triangle",
-  "waveform", "wind",
+  "bell", "books", "broom", "cassette-tape", "church", "cloud", "dots-six-vertical",
+  "download-simple", "drop", "ear", "equalizer", "eraser", "export", "faders", "flame", "folder",
+  "funnel", "gauge", "ghost", "grid-four", "guitar", "headphones", "hourglass", "lightning",
+  "magic-wand", "magnet", "metronome", "microphone", "microphone-stage", "music-notes",
+  "paper-plane-tilt", "piano-keys", "playlist", "plus", "puzzle-piece", "radio", "repeat",
+  "rewind", "robot", "scissors", "shuffle", "sliders", "snowflake", "speaker-high", "spiral",
+  "stack", "tag", "user-sound", "vinyl-record", "wave-sawtooth", "wave-sine", "wave-square",
+  "wave-triangle", "waveform", "wind",
 ];
 
 /** The path of one drawing: plain paths on a 256-unit square, joined when there are several. */
