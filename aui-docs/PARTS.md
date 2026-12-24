@@ -273,7 +273,9 @@ above the row.
   data-variant="quiet"  not one of the numbered ones (a way to add more): a dashed outline
   The bar sticks to the bottom of its scroller; make the view at least as tall as the window
   so it also sits there while there is little above it. The keys are the app's to handle. Hide
-  the tray (hidden) while nothing is open; it scrolls inside when it is tall.
+  the tray (hidden) while nothing is open; it scrolls inside when it is tall. In a small window
+  an open tray leaves the shortcuts one row, which slides sideways, so both stay on the screen:
+  scroll the open one into view when you draw the row.
 ```
 
 ## knob
