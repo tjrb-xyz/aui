@@ -95,6 +95,11 @@
       "licence": "MIT"
     },
     {
+      "path": "css/icon.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "css/knob.css",
       "origin": "new",
       "licence": "MIT",
@@ -133,6 +138,11 @@
     },
     {
       "path": "css/segmented.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "css/shortcuts.css",
       "origin": "new",
       "licence": "MIT"
     },
@@ -309,6 +319,18 @@
       "note": "Copied by scripts/build.mjs from i18n/value-cases.json."
     },
     {
+      "path": "dist/icons.css",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs from icons/phosphor.json (Phosphor Icons, MIT)."
+    },
+    {
+      "path": "dist/icons.json",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs."
+    },
+    {
       "path": "dist/tokens.css",
       "origin": "generated",
       "licence": "MIT",
@@ -450,6 +472,18 @@
       "licence": "MIT"
     },
     {
+      "path": "icons/phosphor-LICENSE.txt",
+      "origin": "third-party",
+      "licence": "MIT",
+      "note": "The licence text of @phosphor-icons/core 2.1.1."
+    },
+    {
+      "path": "icons/phosphor.json",
+      "origin": "third-party",
+      "licence": "MIT",
+      "note": "@phosphor-icons/core 2.1.1 (Phosphor Icons), as published on npm: the bold and fill path data of the icons named in scripts/take-icons.mjs, unchanged."
+    },
+    {
       "path": "js/appearance.mjs",
       "origin": "new",
       "licence": "MIT"
@@ -478,6 +512,11 @@
     },
     {
       "path": "scripts/shot.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "scripts/take-icons.mjs",
       "origin": "new",
       "licence": "MIT"
     },

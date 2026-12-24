@@ -14,6 +14,21 @@ Every colour is a token (dist/tokens.css). No part names a theme: the
 variant tokens (--aui-sel-*, --aui-btn-*, --aui-stamp) carry the difference.
 ```
 
+## icon
+
+Source: `css/icon.css`.
+
+```text
+Icon: <span class="aui-icon" data-icon="scissors" aria-hidden="true"></span>
+A drawing in the text's colour, from dist/icons.css, which an app that uses icons links after
+aui.css. The names are in dist/icons.json. An icon is decoration beside words; one that stands
+alone is in a button with an aria-label.
+  data-size  small (16px) | large (24px); without it 20px
+  data-on    the solid drawing, for something that is on or open. An icon straight inside a
+             pressed, selected or open button takes it by itself, so on and off differ in shape
+  A name that dist/icons.css doesn't have draws nothing and keeps its place.
+```
+
 ## button
 
 Source: `css/button.css`.
@@ -228,6 +243,39 @@ Pads: a grid of playable pads (a drum kit, a chord kit, a controller's layout).
   data-hit    lit while the pad sounds (from a click, a key or MIDI); :active lights it too
   data-empty  nothing loaded: a dashed outline and the words the app gives
   aria-pressed true marks the pad that is selected for editing
+```
+
+## shortcuts
+
+Source: `css/shortcuts.css`.
+
+```text
+Shortcuts: what can be done next with the thing on screen, held at the bottom of its view.
+The app lists them, numbered in the order it shows them. One that needs more opens a tray
+above the row.
+  <div class="aui-shortcuts" role="region" aria-label="What next">
+    <div class="aui-shortcuts__tray" id="tray" role="group" aria-label="Chop"> any controls </div>
+    <div class="aui-shortcuts__row">
+      <button class="aui-shortcut" aria-expanded="true" aria-controls="tray" aria-keyshortcuts="1">
+        <span class="aui-icon" data-icon="scissors" data-size="large" aria-hidden="true"></span>
+        <span class="aui-shortcut__key" aria-hidden="true">1</span>
+        <span class="aui-shortcut__label">Chop</span>
+        <span class="aui-shortcut__note">8 chops kept</span>
+      </button> …
+    </div>
+  </div>
+  aria-expanded="true"  its tray is open: the selection look, joined to the tray above
+  aria-disabled="true"  it can't be used now, and the note says why. It is not `disabled`, so
+                        it keeps its place in the tab order and the reason can be read
+  data-done             it has been done: a tick before the note
+  Each has its own icon (the icon part), solid while its tray is open. The key stands in the
+  corner, and is left out on a touch screen, where there is no key to press.
+  data-variant="quiet"  not one of the numbered ones (a way to add more): a dashed outline
+  The bar sticks to the bottom of its scroller; make the view at least as tall as the window
+  so it also sits there while there is little above it. The keys are the app's to handle. Hide
+  the tray (hidden) while nothing is open; it scrolls inside when it is tall. In a small window
+  an open tray leaves the shortcuts one row, which slides sideways, so both stay on the screen:
+  scroll the open one into view when you draw the row.
 ```
 
 ## knob

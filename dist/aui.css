@@ -111,6 +111,45 @@
   }
 
   /*
+   * Icon: <span class="aui-icon" data-icon="scissors" aria-hidden="true"></span>
+   * A drawing in the text's colour, from dist/icons.css, which an app that uses icons links after
+   * aui.css. The names are in dist/icons.json. An icon is decoration beside words; one that stands
+   * alone is in a button with an aria-label.
+   *   data-size  small (16px) | large (24px); without it 20px
+   *   data-on    the solid drawing, for something that is on or open. An icon straight inside a
+   *              pressed, selected or open button takes it by itself, so on and off differ in shape
+   *   A name that dist/icons.css doesn't have draws nothing and keeps its place.
+   */
+  .aui-icon {
+    display: inline-block;
+    flex: none;
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    mask: var(--aui-icon, linear-gradient(transparent, transparent)) center / contain no-repeat;
+  }
+  .aui-icon[data-size="small"] {
+    width: 16px;
+    height: 16px;
+  }
+  .aui-icon[data-size="large"] {
+    width: 24px;
+    height: 24px;
+  }
+  .aui-icon[data-on],
+  [aria-pressed="true"] > .aui-icon,
+  [aria-selected="true"] > .aui-icon,
+  [aria-expanded="true"] > .aui-icon {
+    mask-image: var(--aui-icon-on, linear-gradient(transparent, transparent));
+  }
+  @media (forced-colors: active) {
+    .aui-icon {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+
+  /*
    * Button: <button class="aui-btn"> or <a class="aui-btn">.
    *   data-variant  primary | quiet | destructive (default: secondary)
    *   aria-pressed  true lights a latched button (a play toggle, a filter): the
@@ -193,9 +232,10 @@
     box-shadow: none;
     cursor: not-allowed;
   }
-  /* A dashed line doesn't show on the accent fill, so a main button that is off gives the fill up. */
-  .aui-btn[data-variant="primary"][aria-disabled="true"],
-  .aui-btn[data-variant="primary"]:disabled {
+  /* A dashed line doesn't show on the accent fill, nor on a quiet button's clear edge, so a button
+     that is off looks the same whatever its variant: the plain face with a dashed edge. */
+  .aui-btn[data-variant][aria-disabled="true"],
+  .aui-btn[data-variant]:disabled {
     border-color: var(--aui-border-strong);
     background: var(--aui-surface);
     color: var(--aui-text-1);
@@ -625,6 +665,7 @@
   .aui-row__meta {
     /* A name or a unit reads in its own direction; the row keeps the page's side. */
     unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
     text-align: match-parent;
   }
   .aui-row__title {
@@ -860,6 +901,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
     text-align: match-parent;
   }
   .aui-nav__item:is([aria-current="true"], [aria-current="page"]) > .aui-nav__name {
@@ -874,6 +916,7 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
     text-align: match-parent;
   }
   .aui-nav__item[data-drop] > :is(.aui-nav__meta, .aui-nav__n) {
@@ -1249,6 +1292,7 @@
   .aui-pad__name,
   .aui-pad__meta {
     unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
     text-align: match-parent;
   }
   .aui-pad__name {
@@ -1266,6 +1310,169 @@
   .aui-pad:is([data-hit], :active:not([data-empty])) .aui-pad__meta,
   .aui-pad[data-empty] :is(.aui-pad__name, .aui-pad__meta) {
     color: inherit;
+  }
+
+  /*
+   * Shortcuts: what can be done next with the thing on screen, held at the bottom of its view.
+   * The app lists them, numbered in the order it shows them. One that needs more opens a tray
+   * above the row.
+   *   <div class="aui-shortcuts" role="region" aria-label="What next">
+   *     <div class="aui-shortcuts__tray" id="tray" role="group" aria-label="Chop"> any controls </div>
+   *     <div class="aui-shortcuts__row">
+   *       <button class="aui-shortcut" aria-expanded="true" aria-controls="tray" aria-keyshortcuts="1">
+   *         <span class="aui-icon" data-icon="scissors" data-size="large" aria-hidden="true"></span>
+   *         <span class="aui-shortcut__key" aria-hidden="true">1</span>
+   *         <span class="aui-shortcut__label">Chop</span>
+   *         <span class="aui-shortcut__note">8 chops kept</span>
+   *       </button> …
+   *     </div>
+   *   </div>
+   *   aria-expanded="true"  its tray is open: the selection look, joined to the tray above
+   *   aria-disabled="true"  it can't be used now, and the note says why. It is not `disabled`, so
+   *                         it keeps its place in the tab order and the reason can be read
+   *   data-done             it has been done: a tick before the note
+   *   Each has its own icon (the icon part), solid while its tray is open. The key stands in the
+   *   corner, and is left out on a touch screen, where there is no key to press.
+   *   data-variant="quiet"  not one of the numbered ones (a way to add more): a dashed outline
+   *   The bar sticks to the bottom of its scroller; make the view at least as tall as the window
+   *   so it also sits there while there is little above it. The keys are the app's to handle. Hide
+   *   the tray (hidden) while nothing is open; it scrolls inside when it is tall. In a small window
+   *   an open tray leaves the shortcuts one row, which slides sideways, so both stay on the screen:
+   *   scroll the open one into view when you draw the row.
+   */
+  .aui-shortcuts {
+    position: sticky;
+    bottom: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border: var(--aui-line-divider) solid var(--aui-border-strong);
+    border-radius: var(--aui-radius-lg) var(--aui-radius-lg) 0 0;
+    background: var(--aui-surface);
+    box-shadow: var(--aui-lifted-shadow);
+    color: var(--aui-text-1);
+  }
+  .aui-shortcuts[hidden],
+  .aui-shortcuts__tray[hidden] {
+    display: none;
+  }
+  .aui-shortcuts__tray {
+    max-height: min(56vh, 460px);
+    padding: 2px 4px 10px;
+    overflow: auto;
+    border-bottom: var(--aui-line-divider) solid var(--aui-border-subtle);
+  }
+  .aui-shortcuts__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+    gap: 8px;
+  }
+  .aui-shortcut {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    gap: 2px 8px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 8px 10px;
+    border: var(--aui-line-control) solid var(--aui-border-strong);
+    border-radius: var(--aui-radius-md);
+    background: var(--aui-surface-raised);
+    color: var(--aui-text-1);
+    font: var(--aui-weight-regular) var(--aui-size-body) / var(--aui-leading-body) var(--aui-font-ui);
+    text-align: start;
+    box-shadow: var(--aui-stamp);
+    cursor: pointer;
+  }
+  .aui-shortcut:hover {
+    background: var(--aui-surface);
+  }
+  .aui-shortcut:active:not([aria-disabled="true"]) {
+    box-shadow: none;
+    transform: translateY(var(--aui-press-shift));
+  }
+  .aui-shortcut[aria-expanded="true"] {
+    border: 2px solid var(--aui-sel-frame);
+    padding: 7px 9px;
+    background: var(--aui-sel-bg);
+    color: var(--aui-sel-fg);
+    box-shadow: var(--aui-sel-shadow);
+  }
+  .aui-shortcut[data-variant="quiet"] {
+    border-style: dashed;
+    background: transparent;
+    box-shadow: none;
+  }
+  .aui-shortcut[aria-disabled="true"] {
+    border-style: dashed;
+    background: transparent;
+    color: var(--aui-text-2);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .aui-shortcut__key {
+    display: inline-grid;
+    place-items: center;
+    align-self: start;
+    justify-self: end;
+    min-width: 20px;
+    height: 20px;
+    border: var(--aui-line-divider) solid currentColor;
+    border-radius: var(--aui-radius-sm);
+    font: var(--aui-weight-bold) var(--aui-size-caption) / 1 var(--aui-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  .aui-shortcut__label {
+    grid-column: 1 / -1;
+    font-weight: var(--aui-weight-semibold);
+    unicode-bidi: plaintext;
+    text-align: -webkit-match-parent;
+    text-align: match-parent;
+    overflow-wrap: anywhere;
+  }
+  .aui-shortcut__note {
+    grid-column: 1 / -1;
+    color: var(--aui-text-2);
+    font-size: var(--aui-size-caption);
+    line-height: var(--aui-leading-caption);
+    overflow-wrap: anywhere;
+  }
+  .aui-shortcut[aria-expanded="true"] .aui-shortcut__note {
+    color: inherit;
+  }
+  .aui-shortcut__note:empty {
+    display: none;
+  }
+  .aui-shortcut[data-done] .aui-shortcut__note::before {
+    content: "✓ ";
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .aui-shortcut {
+      align-content: center;
+    }
+    .aui-shortcut__key {
+      display: none;
+    }
+    .aui-shortcut__label {
+      grid-column: 2;
+    }
+  }
+  @media (max-width: 760px), (max-height: 500px) {
+    .aui-shortcuts__tray:not([hidden]) + .aui-shortcuts__row {
+      display: flex;
+      margin: -5px;
+      padding: 5px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+    }
+    .aui-shortcuts__tray:not([hidden]) + .aui-shortcuts__row > .aui-shortcut {
+      flex: 0 0 auto;
+      max-width: 60%;
+    }
   }
 
   /*

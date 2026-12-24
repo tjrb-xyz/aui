@@ -97,10 +97,25 @@ test("every colour in a part is a token", () => {
 test("every variable a part reads is defined by the tokens (or is the part's own input)", () => {
   // Defined by the tokens, or by a part for its own use (a direction-dependent offset).
   const defined = new Set([...(built["tokens.css"] + built["aui.css"]).matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]));
-  const ownInputs = new Set(["--cols", "--pad-aspect", "--value", "--knob", "--trk", "--trk-tint", "--trk-line"]);
+  const ownInputs = new Set(["--cols", "--pad-aspect", "--value", "--knob", "--trk", "--trk-tint", "--trk-line", "--aui-icon", "--aui-icon-on"]);
   const missing = new Set();
   for (const m of built["aui.css"].matchAll(/var\((--[a-z0-9-]+)/g)) if (!defined.has(m[1]) && !ownInputs.has(m[1])) missing.add(m[1]);
   assert.deepEqual([...missing], []);
+});
+
+test("icons.css has both drawings of every icon, inside @layer aui, and fetches nothing", () => {
+  const names = JSON.parse(built["icons.json"]);
+  assert.ok(names.length >= 40);
+  const [[layer, body], ...rest] = blocks(built["icons.css"]);
+  assert.deepEqual([layer, rest], ["@layer aui", []]);
+  const rules = blocks(body);
+  assert.deepEqual(rules.map(([p]) => p), names.map((n) => `.aui-icon[data-icon="${n}"]`));
+  for (const [p, decl] of rules) {
+    const urls = [...decl.matchAll(/--aui-icon(?:-on)?: url\("([^"]+)"\)/g)].map((m) => decodeURIComponent(m[1]));
+    assert.equal(urls.length, 2, p);
+    assert.ok(urls.every((u) => /^data:image\/svg\+xml,<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg' viewBox='0 0 256 256'><path d='M[^'<>]+'\/><\/svg>$/.test(u)), p);
+    assert.notEqual(urls[0], urls[1], `${p}: on and off differ in shape`);
+  }
 });
 
 test("dist/ is in step with its sources", () => {
