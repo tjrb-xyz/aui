@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: MIT
+name: ci
+
+# aui's checks: dist/ is up to date, and the tests pass. The browser tests need
+# Playwright, which is installed beside the checkout, never in it.
+#
+# GitHub runs nothing by itself: the only trigger is workflow_dispatch. The
+# owner's Mac builds each push in a Linux container (aui-docs/CI.md). The steps
+# are plain GitHub Actions, so the same file also runs on a GitHub runner,
+# started by hand.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: dist/ and PARTS.md are up to date
+        run: node scripts/build.mjs --check
+      # Pinned: aui-docs/THIRD-PARTY.md. The tests find it through NODE_PATH.
+      - name: Playwright and its Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/playwright" --no-save --no-audit --no-fund playwright@1.63.0
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          echo "NODE_PATH=$RUNNER_TEMP/playwright/node_modules" >> "$GITHUB_ENV"
+      # The browser tests skip themselves where Chromium does not start. Here
+      # that is a failure, or a green build could hide them.
+      - name: Tests, none skipped
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap | tee "$RUNNER_TEMP/tests.tap"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/tests.tap" || { echo "::error::some tests were skipped"; exit 1; }

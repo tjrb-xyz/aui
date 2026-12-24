@@ -34,3 +34,4 @@ node --test                   # contrast, generated CSS, cascade layer, names, p
 node scripts/shot.mjs         # gallery screenshots (Playwright, preinstalled Chromium)
 ```
 Open `gallery/index.html` after a build to see every part in every theme.
+Builds of each push run on the owner's Mac, never on GitHub's machines: `aui-docs/CI.md`.
