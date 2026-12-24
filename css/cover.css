@@ -5,9 +5,12 @@
  *   <span class="aui-cover" data-size="48"><img src="…" alt="" loading="lazy"></span>
  *   <span class="aui-cover" data-size="48" data-empty aria-hidden="true">♪</span>
  *   <span class="aui-cover" data-size="104" data-mosaic><img …><img …><img …><img …></span>
+ *   <span class="aui-cover" data-size="104"><video src="…" muted loop playsinline></video></span>
  *   data-size    24 | 40 | 48 (the default) | 72 | 104 | fill (the width of its box)
  *   data-empty   no picture: the glyph the app puts inside, on a quiet square
  *   data-mosaic  a list's first four pictures, two by two; with fewer than four the first fills it
+ * A <video> is a cover that moves. The app starts it, and only when someone looks at that one
+ * cover and data-motion (or the device) doesn't ask for less movement; in a list a still stands in.
  * A 1px line keeps a dark picture's edge on a dark surface. A cover is decoration: the row or
  * the item it sits in says what it is in words.
  */
@@ -50,7 +53,7 @@
   border-radius: var(--aui-radius-md);
   font-size: 2em;
 }
-.aui-cover > img {
+.aui-cover > :is(img, video) {
   display: block;
   width: 100%;
   height: 100%;

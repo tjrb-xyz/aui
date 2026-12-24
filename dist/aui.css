@@ -703,9 +703,12 @@
    *   <span class="aui-cover" data-size="48"><img src="…" alt="" loading="lazy"></span>
    *   <span class="aui-cover" data-size="48" data-empty aria-hidden="true">♪</span>
    *   <span class="aui-cover" data-size="104" data-mosaic><img …><img …><img …><img …></span>
+   *   <span class="aui-cover" data-size="104"><video src="…" muted loop playsinline></video></span>
    *   data-size    24 | 40 | 48 (the default) | 72 | 104 | fill (the width of its box)
    *   data-empty   no picture: the glyph the app puts inside, on a quiet square
    *   data-mosaic  a list's first four pictures, two by two; with fewer than four the first fills it
+   * A <video> is a cover that moves. The app starts it, and only when someone looks at that one
+   * cover and data-motion (or the device) doesn't ask for less movement; in a list a still stands in.
    * A 1px line keeps a dark picture's edge on a dark surface. A cover is decoration: the row or
    * the item it sits in says what it is in words.
    */
@@ -748,7 +751,7 @@
     border-radius: var(--aui-radius-md);
     font-size: 2em;
   }
-  .aui-cover > img {
+  .aui-cover > :is(img, video) {
     display: block;
     width: 100%;
     height: 100%;
@@ -764,6 +767,122 @@
   }
   .aui-cover[data-mosaic] > img:first-child:nth-last-child(-n + 3) ~ img {
     display: none;
+  }
+
+  /*
+   * Tiles: a grid of pictures with their names, for things known by their cover (packs, records,
+   * lists), and for picking one picture of several.
+   *   <div class="aui-tiles" role="list">
+   *     <div class="aui-tile" role="listitem">
+   *       <button class="aui-tile__open" type="button">
+   *         <span class="aui-cover" data-size="fill"><img src="…" alt="" loading="lazy"></span>
+   *         <span class="aui-tile__name">Golden Era Drums</span>
+   *         <span class="aui-tile__meta">128 samples</span>
+   *       </button>
+   *       <div class="aui-tile__acts"><button class="aui-btn" data-size="small">Change cover</button></div>
+   *     </div> …
+   *   </div>
+   *   Picking one of several, where a name may be left to aria-label:
+   *   <div class="aui-tiles" data-size="small" role="radiogroup" aria-label="Drawings">
+   *     <button class="aui-tile__open" type="button" role="radio" aria-checked="true" aria-label="Drawing 1">
+   *       <span class="aui-cover" data-size="fill">…</span></button> …
+   *   </div>
+   *   data-size      small (72px and up) | medium (the default, 148px and up)
+   *   aria-checked, aria-current   the one in use: a heavier outline, a check mark on its corner
+   *                  and heavier words, so it never rests on colour alone
+   * The buttons in __acts are always there, below the name: nothing waits for a hover.
+   */
+  .aui-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(148px, 40%), 1fr));
+    gap: 16px 12px;
+    align-items: start;
+  }
+  .aui-tiles[data-size="small"] {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 8px;
+  }
+  .aui-tile {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .aui-tile__open {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: 4px;
+    border: var(--aui-line-control) solid transparent;
+    border-radius: calc(var(--aui-radius-md) + 4px);
+    background: none;
+    color: var(--aui-text-1);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .aui-tile__open:hover {
+    background: var(--aui-surface-raised);
+  }
+  .aui-tile__open:focus-visible {
+    outline: var(--aui-focus-width) solid var(--aui-focus);
+    outline-offset: var(--aui-focus-offset);
+  }
+  .aui-tile__open:disabled {
+    cursor: progress;
+  }
+  .aui-tile__name {
+    margin-top: 4px;
+    overflow: hidden;
+    font-size: var(--aui-size-dense);
+    font-weight: var(--aui-weight-semibold);
+    line-height: var(--aui-leading-dense);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .aui-tile__meta {
+    overflow: hidden;
+    color: var(--aui-text-2);
+    font-size: var(--aui-size-caption);
+    line-height: var(--aui-leading-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .aui-tile__acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 2px 4px 0;
+  }
+  .aui-tile__open:is([aria-checked="true"], [aria-current="true"]) {
+    border: 2px solid var(--aui-sel-frame);
+    padding: calc(2px + var(--aui-line-control));
+    background: var(--aui-row-sel-bg);
+  }
+  .aui-tile__open:is([aria-checked="true"], [aria-current="true"])::after {
+    content: "✓";
+    position: absolute;
+    top: 0;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: var(--aui-line-control) solid var(--aui-outline);
+    border-radius: 50%;
+    background: var(--aui-sel-bg);
+    color: var(--aui-sel-fg);
+    font-size: 12px;
+    font-weight: var(--aui-weight-bold);
+    line-height: 1;
+  }
+  .aui-tile__open:is([aria-checked="true"], [aria-current="true"]) .aui-tile__name {
+    font-weight: var(--aui-weight-bold);
   }
 
   /*

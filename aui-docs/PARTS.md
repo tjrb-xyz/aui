@@ -133,11 +133,42 @@ wherever it lives; aui only frames it.
   <span class="aui-cover" data-size="48"><img src="…" alt="" loading="lazy"></span>
   <span class="aui-cover" data-size="48" data-empty aria-hidden="true">♪</span>
   <span class="aui-cover" data-size="104" data-mosaic><img …><img …><img …><img …></span>
+  <span class="aui-cover" data-size="104"><video src="…" muted loop playsinline></video></span>
   data-size    24 | 40 | 48 (the default) | 72 | 104 | fill (the width of its box)
   data-empty   no picture: the glyph the app puts inside, on a quiet square
   data-mosaic  a list's first four pictures, two by two; with fewer than four the first fills it
+A <video> is a cover that moves. The app starts it, and only when someone looks at that one
+cover and data-motion (or the device) doesn't ask for less movement; in a list a still stands in.
 A 1px line keeps a dark picture's edge on a dark surface. A cover is decoration: the row or
 the item it sits in says what it is in words.
+```
+
+## tile
+
+Source: `css/tile.css`.
+
+```text
+Tiles: a grid of pictures with their names, for things known by their cover (packs, records,
+lists), and for picking one picture of several.
+  <div class="aui-tiles" role="list">
+    <div class="aui-tile" role="listitem">
+      <button class="aui-tile__open" type="button">
+        <span class="aui-cover" data-size="fill"><img src="…" alt="" loading="lazy"></span>
+        <span class="aui-tile__name">Golden Era Drums</span>
+        <span class="aui-tile__meta">128 samples</span>
+      </button>
+      <div class="aui-tile__acts"><button class="aui-btn" data-size="small">Change cover</button></div>
+    </div> …
+  </div>
+  Picking one of several, where a name may be left to aria-label:
+  <div class="aui-tiles" data-size="small" role="radiogroup" aria-label="Drawings">
+    <button class="aui-tile__open" type="button" role="radio" aria-checked="true" aria-label="Drawing 1">
+      <span class="aui-cover" data-size="fill">…</span></button> …
+  </div>
+  data-size      small (72px and up) | medium (the default, 148px and up)
+  aria-checked, aria-current   the one in use: a heavier outline, a check mark on its corner
+                 and heavier words, so it never rests on colour alone
+The buttons in __acts are always there, below the name: nothing waits for a hover.
 ```
 
 ## nav

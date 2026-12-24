@@ -231,6 +231,24 @@ auiI18n.applyLocale(auiI18n.createL10n({ locale: auiI18n.negotiate([new URLSearc
         <button class="aui-nav__item" type="button"><span class="aui-cover" data-size="40" data-empty aria-hidden="true">♪</span><span class="aui-nav__name">2026-12-12</span><span class="aui-nav__meta">8 tracks · read daily</span></button>
       </nav>
     </section>
+
+    <section class="aui-panel">
+      <header class="aui-panel__head"><h2 class="aui-title-panel">Tiles</h2><span class="aui-caption">Packs by their covers, and one drawing picked of six</span></header>
+      <div class="aui-tiles" role="list" aria-label="Packs (example)">
+        <div class="aui-tile" role="listitem"><button class="aui-tile__open" type="button"><span class="aui-cover" data-size="fill"><img alt="" data-g-cover="2"></span><span class="aui-tile__name">Golden Era Drums</span><span class="aui-tile__meta">128 samples</span></button><div class="aui-tile__acts"><button class="aui-btn" data-size="small">Change cover</button></div></div>
+        <div class="aui-tile" role="listitem"><button class="aui-tile__open" type="button" aria-current="true"><span class="aui-cover" data-size="fill"><img alt="" data-g-cover="5"></span><span class="aui-tile__name">Night Keys, a name too long for its tile</span><span class="aui-tile__meta">64 samples</span></button><div class="aui-tile__acts"><button class="aui-btn" data-size="small">Change cover</button></div></div>
+        <div class="aui-tile" role="listitem"><button class="aui-tile__open" type="button"><span class="aui-cover" data-size="fill" data-empty aria-hidden="true">♪</span><span class="aui-tile__name">Field recordings</span><span class="aui-tile__meta">12 samples</span></button><div class="aui-tile__acts"><button class="aui-btn" data-size="small">Add cover</button></div></div>
+      </div>
+      <h3 class="aui-title-section" style="margin:14px 0 6px">Picking one</h3>
+      <div class="aui-tiles" data-size="small" role="radiogroup" aria-label="Drawings (example)">
+        <button class="aui-tile__open" type="button" role="radio" aria-checked="false" aria-label="Drawing 1"><span class="aui-cover" data-size="fill"><img alt="" data-g-cover="1"></span></button>
+        <button class="aui-tile__open" type="button" role="radio" aria-checked="true" aria-label="Drawing 2"><span class="aui-cover" data-size="fill"><img alt="" data-g-cover="3"></span></button>
+        <button class="aui-tile__open" type="button" role="radio" aria-checked="false" aria-label="Drawing 3"><span class="aui-cover" data-size="fill"><img alt="" data-g-cover="4"></span></button>
+        <button class="aui-tile__open" type="button" role="radio" aria-checked="false" aria-label="Drawing 4"><span class="aui-cover" data-size="fill"><img alt="" data-g-cover="6"></span></button>
+        <button class="aui-tile__open" type="button" role="radio" aria-checked="false" aria-label="Drawing 5"><span class="aui-cover" data-size="fill"><img alt="" data-g-cover="7"></span></button>
+        <button class="aui-tile__open" type="button" role="radio" aria-checked="false" aria-label="Drawing 6"><span class="aui-cover" data-size="fill"><img alt="" data-g-cover="8"></span></button>
+      </div>
+    </section>
   </div>
 
   <section class="aui-panel">
