@@ -214,10 +214,13 @@ function roundRect(g, x, y, w, h, r) {
  *              still growing (a recording, a sample being cut while it plays): a strip along the
  *              top in the colour, over an unfilled waveform. With regions, region (the chosen
  *              part) is drawn as two lines and a bar, so it hides no colour.
+ *   grips      true: a grip at each end of every part (not an open one), to say it can be dragged.
+ *              Parts that touch share one. Where parts are too narrow for it, a grip is left out
+ *   held       0-1, or null: the end being dragged now, a line from top to bottom with its grip
  *   normalise  true (default): scale the peaks so a quiet sample still reads
  * Colours come from the tokens on the canvas, so a data-track ancestor gives its track's colours.
  */
-function drawWave(canvas, { min = [], max = [], region = null, progress = 0, playhead = null, marks = [], regions = [], normalise = true } = {}) {
+function drawWave(canvas, { min = [], max = [], region = null, progress = 0, playhead = null, marks = [], regions = [], grips = false, held = null, normalise = true } = {}) {
   if (!canvas?.getContext || typeof getComputedStyle !== "function") return;
   const dpr = globalThis.devicePixelRatio || 1;
   const w = canvas.clientWidth;
@@ -329,6 +332,8 @@ function drawWave(canvas, { min = [], max = [], region = null, progress = 0, pla
     }
   }
 
+  const holds = held !== null && held !== undefined && Number.isFinite(held);
+  if (cut && (grips || holds)) drawGrips(g, { regions: grips ? regions : [], held: holds ? X(held) : null, w, h, X, token: t });
   if (marks?.length) {
     g.fillStyle = t("text-2");
     for (const m of marks) if (Number.isFinite(m)) g.fillRect(Math.min(w - 2, X(m)), 0, 2, 6);
@@ -377,6 +382,36 @@ function drawRegions(g, { regions, w, h, X, wave, token, sticker }) {
     }
     drawLabel(g, r, { width, band, fill, ink, h, sticker, font: token("font-ui") });
   }
+}
+
+/** The grips at the ends of the parts, and the line of the one being dragged. */
+function drawGrips(g, { regions, held, w, h, X, token }) {
+  const wide = 10;
+  const tall = Math.min(22, Math.round(h * 0.3));
+  const at = [...new Set(regions.filter((r) => !r?.open && Number.isFinite(r?.from) && Number.isFinite(r?.to)).flatMap((r) => [X(r.from), X(r.to)]))]
+    .sort((a, b) => a - b)
+    .filter((x) => held === null || Math.abs(x - held) > wide + 3);
+  const grip = (x) => {
+    const left = clamp(x - wide / 2, 1, w - wide - 1);
+    roundRect(g, left, h - tall - 2, wide, tall, 3);
+    g.fillStyle = token("surface-raised");
+    g.fill();
+    g.lineWidth = 1.5;
+    g.strokeStyle = token("outline");
+    g.stroke();
+    g.fillStyle = token("outline");
+    g.fillRect(left + wide / 2 - 1, h - tall + 3, 2, tall - 10);
+  };
+  let last = -Infinity;
+  for (const x of at) {
+    if (x - last < wide + 3) continue;
+    grip(x);
+    last = x;
+  }
+  if (held === null) return;
+  g.fillStyle = token("outline");
+  g.fillRect(clamp(held - 1, 0, w - 2), 0, 2, h);
+  grip(held);
 }
 
 /** A part's flag and words at its start, on its own colour so the waveform never runs through them. */

@@ -181,7 +181,7 @@ auiI18n.applyLocale(auiI18n.createL10n({ locale: auiI18n.negotiate([new URLSearc
     <header class="aui-panel__head"><h2 class="aui-title-panel">Waveform</h2><span class="aui-caption">A chosen region with a playhead and marks; below, a row's waveform as it plays</span></header>
     <canvas class="aui-wave" data-size="large" id="wave1" aria-label="Waveform with a region"></canvas>
     <canvas class="aui-wave" data-size="small" id="wave2" aria-label="Waveform, a third played" style="margin-top:8px"></canvas>
-    <p class="aui-caption" style="margin:12px 0 6px">Cut into parts: a colour and a name each, a flag on a cue, the last one still growing</p>
+    <p class="aui-caption" style="margin:12px 0 6px">Cut into parts: a colour and a name each, a flag on a cue, grips to drag its ends (the first cut is being dragged), the last one still growing</p>
     <canvas class="aui-wave" data-size="large" id="wave3" aria-label="Waveform cut into four named parts"></canvas>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="aui-swatch" data-track="3" id="swatch" aria-label="Colour of part 3">3</button><span class="aui-caption">A part's colour: press it for the eight</span></div>
   </section>
@@ -302,7 +302,7 @@ const drawWaves = () => {
   auiControls.drawWave(document.getElementById("wave1"), { min: peaks.map(p => -p), max: peaks, region: [0.18, 0.62], playhead: 0.4, marks: [0.18, 0.75] });
   auiControls.drawWave(document.getElementById("wave2"), { min: peaks.map(p => -p * 0.8), max: peaks, progress: 0.34 });
   const long = Array.from({ length: 900 }, (_, i) => 0.25 + 0.7 * Math.exp(-(i % 110) / 40) * (0.6 + 0.4 * Math.abs(Math.sin(i / 5))));
-  auiControls.drawWave(document.getElementById("wave3"), { min: long.map(p => -p), max: long, playhead: 0.86, regions: [
+  auiControls.drawWave(document.getElementById("wave3"), { min: long.map(p => -p), max: long, playhead: 0.86, grips: true, held: 0.24, regions: [
     { from: 0, to: 0.24, track: 1, label: "1 Intro" }, { from: 0.24, to: 0.46, track: 2, label: "2 Break", cue: true },
     { from: 0.46, to: 0.7, track: Number(document.getElementById("swatch").dataset.track), label: "3 Drop", cue: true }, { from: 0.7, to: 0.86, track: 4, label: "4", open: true },
   ] });

@@ -82,11 +82,12 @@
   box-shadow: none;
   cursor: not-allowed;
 }
-/* A primary button that can't be pressed loses its fill, so it doesn't read as the next step. */
+/* A dashed line doesn't show on the accent fill, nor on a quiet button's clear edge, so a button
+   that is off looks the same whatever its variant: the plain face with a dashed edge. */
 .aui-btn[data-variant][aria-disabled="true"],
 .aui-btn[data-variant]:disabled {
   border-color: var(--aui-border-strong);
-  background: transparent;
+  background: var(--aui-surface);
   color: var(--aui-text-1);
 }
 .aui-btn[aria-disabled="true"] svg,

@@ -297,6 +297,42 @@ btest("drawWave regions: each part in its track's colour, a flag on a cue, an op
   assert.deepEqual(s.oneWave, s.want["trk-1-line"], "Sticker Deck: the waveform in the track's line colour");
 });
 
+btest("drawWave grips: one at each end, one where parts touch, none on an open end, and a line where one is held", async () => {
+  const draw = (extra) =>
+    page.evaluate((extra) => {
+      auiAppearance.apply({ theme: "graphite", mode: "light" });
+      const box = document.getElementById("box");
+      box.replaceChildren();
+      const c = document.createElement("canvas");
+      c.className = "aui-wave";
+      c.style.width = "400px";
+      box.append(c);
+      auiControls.drawWave(c, { regions: [{ from: 0.1, to: 0.25, track: 1 }, { from: 0.25, to: 0.5, track: 2 }, { from: 0.5, to: 0.75, track: 3, open: true }], ...extra });
+      const g = c.getContext("2d");
+      const h = getComputedStyle(document.documentElement).getPropertyValue("--aui-outline").trim();
+      const ink = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join();
+      // A grip has an ink line down its middle, near the foot of the well.
+      const inked = (x, y) => [...g.getImageData(x - 1, y, 3, 1).data].some((_, i, all) => i % 4 === 0 && all.slice(i, i + 3).join() === ink);
+      const w = c.clientWidth;
+      const at = (f) => inked(Math.round(f * w), c.clientHeight - 12);
+      return { grips: [0.1, 0.25, 0.5, 0.75].map(at), line: inked(Math.round(0.25 * w), 24) };
+    }, extra);
+  assert.deepEqual(await draw({}), { grips: [false, false, false, false], line: false }, "none unless asked for");
+  assert.deepEqual(await draw({ grips: true }), { grips: [true, true, true, false], line: false });
+  assert.deepEqual(await draw({ grips: true, held: 0.25 }), { grips: [true, true, true, false], line: true });
+});
+
+btest("a main button that is off gives up its fill, so its dashed line shows", async () => {
+  const r = await page.evaluate(() => {
+    const box = document.getElementById("box");
+    box.innerHTML = `<button class="aui-btn">a</button><button class="aui-btn" data-variant="primary" disabled>b</button><button class="aui-btn" data-variant="primary" aria-disabled="true">c</button><button class="aui-btn" data-variant="primary">d</button>`;
+    return [...box.children].map((b) => getComputedStyle(b)).map((c) => [c.backgroundColor, c.borderTopStyle]);
+  });
+  assert.deepEqual(r[1], [r[0][0], "dashed"]);
+  assert.deepEqual(r[2], r[1]);
+  assert.notEqual(r[3][0], r[0][0]);
+});
+
 btest("pickTrack: eight named colours, arrow keys, Enter picks, Escape gives focus back, its keys stay its own", async () => {
   const r = await page.evaluate(async () => {
     const box = document.getElementById("box");
