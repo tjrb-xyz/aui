@@ -1,6 +1,6 @@
 # aui: third-party material
 
-**Status:** one runtime dependency, Fluent's bundle (for the catalogs in `i18n/`), and five fonts, all unmodified, each with its licence text. The build and tests use only Node's own modules; the browser test and the screenshot script use the Playwright that is already on the machine and ship nothing.
+**Status:** one runtime dependency, Fluent's bundle (for the catalogs in `i18n/`), and five fonts, all unmodified, each with its licence text. The build and tests use only Node's own modules; the browser test and the screenshot script use the Playwright that is already on the machine and ship nothing. The build workflow installs its own: `playwright` 1.63.0 from npm (Apache-2.0) with its Chromium, in the build's container only (`CI.md`).
 
 | Material | Version | Licence | Files | Source |
 |---|---|---|---|---|
