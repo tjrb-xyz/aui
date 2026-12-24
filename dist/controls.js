@@ -215,7 +215,8 @@ function roundRect(g, x, y, w, h, r) {
  *              top in the colour, over an unfilled waveform. With regions, region (the chosen
  *              part) is drawn as two lines and a bar, so it hides no colour.
  *   grips      true: a grip at each end of every part (not an open one), to say it can be dragged.
- *              Parts that touch share one. Where parts are too narrow for it, a grip is left out
+ *              Parts that touch share one. Where parts are too narrow for it, a grip is left out,
+ *              and so it is for an end out of sight (below 0 or above 1: a waveform zoomed in)
  *   held       0-1, or null: the end being dragged now, a line from top to bottom with its grip
  *   normalise  true (default): scale the peaks so a quiet sample still reads
  * Colours come from the tokens on the canvas, so a data-track ancestor gives its track's colours.
@@ -388,7 +389,7 @@ function drawRegions(g, { regions, w, h, X, wave, token, sticker }) {
 function drawGrips(g, { regions, held, w, h, X, token }) {
   const wide = 10;
   const tall = Math.min(22, Math.round(h * 0.3));
-  const at = [...new Set(regions.filter((r) => !r?.open && Number.isFinite(r?.from) && Number.isFinite(r?.to)).flatMap((r) => [X(r.from), X(r.to)]))]
+  const at = [...new Set(regions.filter((r) => !r?.open && Number.isFinite(r?.from) && Number.isFinite(r?.to)).flatMap((r) => [r.from, r.to]).filter((f) => f >= 0 && f <= 1).map(X))]
     .sort((a, b) => a - b)
     .filter((x) => held === null || Math.abs(x - held) > wide + 3);
   const grip = (x) => {

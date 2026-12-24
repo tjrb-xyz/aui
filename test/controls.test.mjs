@@ -315,11 +315,14 @@ btest("drawWave grips: one at each end, one where parts touch, none on an open e
       const inked = (x, y) => [...g.getImageData(x - 1, y, 3, 1).data].some((_, i, all) => i % 4 === 0 && all.slice(i, i + 3).join() === ink);
       const w = c.clientWidth;
       const at = (f) => inked(Math.round(f * w), c.clientHeight - 12);
+      if (extra.regions && (at(6 / w) || at(1 - 6 / w))) return "a grip on an end out of sight";
       return { grips: [0.1, 0.25, 0.5, 0.75].map(at), line: inked(Math.round(0.25 * w), 24) };
     }, extra);
   assert.deepEqual(await draw({}), { grips: [false, false, false, false], line: false }, "none unless asked for");
   assert.deepEqual(await draw({ grips: true }), { grips: [true, true, true, false], line: false });
   assert.deepEqual(await draw({ grips: true, held: 0.25 }), { grips: [true, true, true, false], line: true });
+  const zoomed = [{ from: -0.4, to: 0.1, track: 1 }, { from: 0.5, to: 1.6, track: 2 }];
+  assert.deepEqual(await draw({ grips: true, regions: zoomed }), { grips: [true, false, true, false], line: false });
 });
 
 btest("a main button that is off gives up its fill, so its dashed line shows", async () => {
