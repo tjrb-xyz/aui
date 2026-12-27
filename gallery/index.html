@@ -30,14 +30,13 @@ auiI18n.applyLocale(auiI18n.createL10n({ locale: auiI18n.negotiate([new URLSearc
 </head>
 <body class="aui-app">
 <header class="aui-appbar">
-  <span class="aui-appbar__mark">aui</span>
+  <div class="aui-appbar__mark"><span class="aui-appbar__name">aui</span> <a class="aui-brand" href="https://tjrb.xyz" target="_blank" rel="noopener"><span class="aui-brand__mark" aria-hidden="true"></span><span class="aui-brand__name">tjrb.xyz</span></a></div>
   <nav class="aui-seg" role="tablist" aria-label="Views">
     <button class="aui-seg__option" role="tab" aria-selected="true">Parts</button>
     <button class="aui-seg__option" role="tab" aria-selected="false">Tokens</button>
     <button class="aui-seg__option" role="tab" aria-selected="false">Pads</button>
   </nav>
   <span class="aui-appbar__status aui-caption" id="status"></span>
-  <a class="aui-brand" href="https://tjrb.xyz" target="_blank" rel="noopener"><span class="aui-brand__mark" aria-hidden="true"></span><span class="aui-brand__name">tjrb.xyz</span></a>
   <button class="aui-btn" id="look" type="button"></button>
 </header>
 <main class="aui-view aui-stack">

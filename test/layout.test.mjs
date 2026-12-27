@@ -161,3 +161,12 @@ btest("words in the other direction keep to their part's side", async () => {
   const gaps = await page.$$eval(".aui-shortcut__label, .aui-row__title", (els) => els.map((e) => { const r = document.createRange(); r.selectNodeContents(e); return Math.round(e.getBoundingClientRect().right - r.getBoundingClientRect().right); }));
   assert.deepEqual(gaps, [0, 0]);
 });
+
+for (const dir of ["ltr", "rtl"]) {
+  btest(`the app bar's mark lines the app's own name up with the brand (${dir})`, async () => {
+    await put(`<header class="aui-appbar"><div class="aui-appbar__mark" id="m"><h1 class="aui-appbar__name" id="n">la7za</h1> <a class="aui-brand" id="b" href="https://tjrb.xyz"><span class="aui-brand__mark" aria-hidden="true"></span><span class="aui-brand__name">tjrb.xyz</span></a></div></header>`, dir);
+    const [n, b] = [await box("#n"), await box("#b")];
+    assert.equal(dir === "ltr" ? b.x - n.right : n.x - b.right, 12);
+    assert.ok(Math.abs(n.y + n.h / 2 - (b.y + b.h / 2)) <= 0.5, `${n.y + n.h / 2} and ${b.y + b.h / 2}`);
+  });
+}

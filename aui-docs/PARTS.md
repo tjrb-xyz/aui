@@ -375,6 +375,8 @@ A host that frames the app (mazika's rail) hides it: put data-embedded on <html>
     <span class="aui-appbar__status aui-caption">1,204 sounds</span>
   </header>
   <main class="aui-view">…</main>
+With the brand (css/brand.css) beside the app's own name, the mark holds both:
+  <div class="aui-appbar__mark"><h1 class="aui-appbar__name">la7za</h1> <a class="aui-brand" …>…</a></div>
 A second row, under the tabs: the places inside the open view (a library's own lists).
   <nav class="aui-seg aui-appbar__sub" role="tablist" data-size="small" aria-label="Libraries">…</nav>
   Put it last in the bar and hide it (hidden) while the open view has nothing under it. With a
