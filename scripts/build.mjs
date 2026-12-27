@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Builds dist/: tokens.css and tokens.json (the themes), aui.css (the parts, in @layer aui),
-// icons.css and icons.json (the icon part's drawings and their names),
+// icons.css and icons.json (the icon part's drawings and their names), tjrb-xyz.svg (the mark),
 // fonts.css with fonts/ (the bundled faces), appearance.mjs / appearance.js and controls.mjs / controls.js.
 // `node scripts/build.mjs --check` builds in memory and fails if dist/ is out of date.
 
@@ -13,7 +13,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "dist");
 
 /** The parts, in cascade order. */
-export const PARTS = ["base", "icon", "button", "field", "segmented", "tag", "panel", "list", "cover", "nav", "overlay", "menu", "toggle", "pads", "shortcuts", "knob", "steps", "wave", "swatch", "appbar", "data"];
+export const PARTS = ["base", "icon", "button", "field", "segmented", "tag", "panel", "list", "cover", "nav", "overlay", "menu", "toggle", "pads", "shortcuts", "knob", "steps", "wave", "swatch", "appbar", "brand", "data"];
 
 /** The bundled faces: family name, folder, and the subsets shipped. */
 export const FACES = [
@@ -113,6 +113,8 @@ export function buildAll() {
     "icons.css": icons.css,
     "icons.json": icons.names,
     "fonts.css": buildFontsCss(),
+    // The mark as a file, for a README, a plugin's window or a page that doesn't take aui.css.
+    "tjrb-xyz.svg": readFileSync(join(root, "brand", "tjrb-xyz.svg"), "utf8"),
     "appearance.mjs": module,
     "appearance.js": classic,
     "controls.mjs": controls.module,

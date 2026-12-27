@@ -144,6 +144,7 @@
   --aui-held: #007CAE;
   --aui-keys-ivory: #D6D6D6;
   --aui-keys-ebony: #262626;
+  --aui-brand: #005F23;
   --aui-trk-1: #F49752;
   --aui-trk-1-tint: #F49752;
   --aui-trk-1-line: #270F00;
@@ -214,6 +215,7 @@
   --aui-held: #0079AB;
   --aui-keys-ivory: #E1E1E1;
   --aui-keys-ebony: #161616;
+  --aui-brand: #005F23;
   --aui-trk-1: #F49752;
   --aui-trk-1-tint: #F49752;
   --aui-trk-1-line: #270F00;
@@ -285,6 +287,7 @@
     --aui-held: #0079AB;
     --aui-keys-ivory: #E1E1E1;
     --aui-keys-ebony: #161616;
+    --aui-brand: #005F23;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -356,6 +359,7 @@
   --aui-held: #007AAB;
   --aui-keys-ivory: #E3E3E3;
   --aui-keys-ebony: #161616;
+  --aui-brand: #00A73E;
   --aui-trk-1: #F49752;
   --aui-trk-1-tint: #F49752;
   --aui-trk-1-line: #270F00;
@@ -427,6 +431,7 @@
     --aui-held: #007AAB;
     --aui-keys-ivory: #E3E3E3;
     --aui-keys-ebony: #161616;
+    --aui-brand: #00A73E;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -498,6 +503,7 @@
   --aui-held: #007CAE;
   --aui-keys-ivory: #F3F3F3;
   --aui-keys-ebony: #0D0D0D;
+  --aui-brand: #00A73E;
   --aui-trk-1: #F49752;
   --aui-trk-1-tint: #F49752;
   --aui-trk-1-line: #270F00;
@@ -569,6 +575,7 @@
     --aui-held: #007CAE;
     --aui-keys-ivory: #F3F3F3;
     --aui-keys-ebony: #0D0D0D;
+    --aui-brand: #00A73E;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -641,6 +648,7 @@
     --aui-held: #007CAE;
     --aui-keys-ivory: #F3F3F3;
     --aui-keys-ebony: #0D0D0D;
+    --aui-brand: #00A73E;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -713,6 +721,7 @@
     --aui-held: #007CAE;
     --aui-keys-ivory: #F3F3F3;
     --aui-keys-ebony: #0D0D0D;
+    --aui-brand: #00A73E;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -785,6 +794,7 @@
   --aui-held: #007CAE;
   --aui-keys-ivory: #D0D6E1;
   --aui-keys-ebony: #22272E;
+  --aui-brand: #005F23;
   --aui-trk-1: #F49752;
   --aui-trk-1-tint: #F49752;
   --aui-trk-1-line: #270F00;
@@ -855,6 +865,7 @@
   --aui-held: #0079AB;
   --aui-keys-ivory: #DCE2EC;
   --aui-keys-ebony: #12161D;
+  --aui-brand: #005F23;
   --aui-trk-1: #F49752;
   --aui-trk-1-tint: #F49752;
   --aui-trk-1-line: #270F00;
@@ -926,6 +937,7 @@
     --aui-held: #0079AB;
     --aui-keys-ivory: #DCE2EC;
     --aui-keys-ebony: #12161D;
+    --aui-brand: #005F23;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -997,6 +1009,7 @@
   --aui-held: #007AAB;
   --aui-keys-ivory: #E0E3E8;
   --aui-keys-ebony: #12161D;
+  --aui-brand: #00A73E;
   --aui-trk-1: #F49752;
   --aui-trk-1-tint: #F49752;
   --aui-trk-1-line: #270F00;
@@ -1068,6 +1081,7 @@
     --aui-held: #007AAB;
     --aui-keys-ivory: #E0E3E8;
     --aui-keys-ebony: #12161D;
+    --aui-brand: #00A73E;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -1139,6 +1153,7 @@
   --aui-held: #007DAF;
   --aui-keys-ivory: #F0F4F9;
   --aui-keys-ebony: #090D14;
+  --aui-brand: #00A73E;
   --aui-trk-1: #F49752;
   --aui-trk-1-tint: #F49752;
   --aui-trk-1-line: #270F00;
@@ -1210,6 +1225,7 @@
     --aui-held: #007DAF;
     --aui-keys-ivory: #F0F4F9;
     --aui-keys-ebony: #090D14;
+    --aui-brand: #00A73E;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -1282,6 +1298,7 @@
     --aui-held: #007DAF;
     --aui-keys-ivory: #F0F4F9;
     --aui-keys-ebony: #090D14;
+    --aui-brand: #00A73E;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -1354,6 +1371,7 @@
     --aui-held: #007DAF;
     --aui-keys-ivory: #F0F4F9;
     --aui-keys-ebony: #090D14;
+    --aui-brand: #00A73E;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -1426,6 +1444,7 @@
   --aui-held: #007CAE;
   --aui-keys-ivory: #DED4CB;
   --aui-keys-ebony: #2C251F;
+  --aui-brand: #005F23;
   --aui-trk-1: #F49752;
   --aui-trk-1-tint: #F49752;
   --aui-trk-1-line: #270F00;
@@ -1496,6 +1515,7 @@
   --aui-held: #0079AB;
   --aui-keys-ivory: #E9DFD7;
   --aui-keys-ebony: #1B140F;
+  --aui-brand: #005F23;
   --aui-trk-1: #F49752;
   --aui-trk-1-tint: #F49752;
   --aui-trk-1-line: #270F00;
@@ -1567,6 +1587,7 @@
     --aui-held: #0079AB;
     --aui-keys-ivory: #E9DFD7;
     --aui-keys-ebony: #1B140F;
+    --aui-brand: #005F23;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -1638,6 +1659,7 @@
   --aui-held: #0079AB;
   --aui-keys-ivory: #E7E2DE;
   --aui-keys-ebony: #1B140F;
+  --aui-brand: #00A73E;
   --aui-trk-1: #F49752;
   --aui-trk-1-tint: #F49752;
   --aui-trk-1-line: #270F00;
@@ -1709,6 +1731,7 @@
     --aui-held: #0079AB;
     --aui-keys-ivory: #E7E2DE;
     --aui-keys-ebony: #1B140F;
+    --aui-brand: #00A73E;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -1780,6 +1803,7 @@
   --aui-held: #007DAF;
   --aui-keys-ivory: #F8F2EE;
   --aui-keys-ebony: #120C07;
+  --aui-brand: #00A73E;
   --aui-trk-1: #F49752;
   --aui-trk-1-tint: #F49752;
   --aui-trk-1-line: #270F00;
@@ -1851,6 +1875,7 @@
     --aui-held: #007DAF;
     --aui-keys-ivory: #F8F2EE;
     --aui-keys-ebony: #120C07;
+    --aui-brand: #00A73E;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -1923,6 +1948,7 @@
     --aui-held: #007DAF;
     --aui-keys-ivory: #F8F2EE;
     --aui-keys-ebony: #120C07;
+    --aui-brand: #00A73E;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -1995,6 +2021,7 @@
     --aui-held: #007DAF;
     --aui-keys-ivory: #F8F2EE;
     --aui-keys-ebony: #120C07;
+    --aui-brand: #00A73E;
     --aui-trk-1: #F49752;
     --aui-trk-1-tint: #F49752;
     --aui-trk-1-line: #270F00;
@@ -2130,6 +2157,7 @@
   --aui-held: #5276F2;
   --aui-keys-ivory: #FFFFFF;
   --aui-keys-ebony: #1A1F36;
+  --aui-brand: #00A73E;
   --aui-trk-1: #D86A07;
   --aui-trk-1-tint: #F7E1CD;
   --aui-trk-1-line: #704121;
@@ -2201,6 +2229,7 @@
     --aui-held: #5270CF;
     --aui-keys-ivory: #F2F4FB;
     --aui-keys-ebony: #0C0F1F;
+    --aui-brand: #00A73E;
     --aui-trk-1: #FFA257;
     --aui-trk-1-tint: #5B4441;
     --aui-trk-1-line: #FFB579;
@@ -2272,6 +2301,7 @@
   --aui-held: #5270CF;
   --aui-keys-ivory: #F2F4FB;
   --aui-keys-ebony: #0C0F1F;
+  --aui-brand: #00A73E;
   --aui-trk-1: #FFA257;
   --aui-trk-1-tint: #5B4441;
   --aui-trk-1-line: #FFB579;

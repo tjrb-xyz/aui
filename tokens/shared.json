@@ -67,6 +67,11 @@
       "pattern": "vertical-stripes"
     }
   ],
+  "brand": {
+    "$comment": "The green of the tjrb.xyz mark (brand/tjrb-xyz.svg), and the same hue darker for Graphite's light palettes, whose mid greys leave the mark's own green at 1.4 to 2.1 to 1.",
+    "ink": "#00A73E",
+    "ink-on-grey": "#005F23"
+  },
   "roles": [
     "bg",
     "surface",
@@ -109,6 +114,7 @@
     "lit-frame",
     "held",
     "keys-ivory",
-    "keys-ebony"
+    "keys-ebony",
+    "brand"
   ]
 }

@@ -20,13 +20,18 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const read = (f) => JSON.parse(readFileSync(join(root, "tokens", f), "utf8"));
 
 export function loadThemes() {
+  const shared = read("shared.json");
   const sticker = read("sticker-deck.json");
+  const graphite = read("graphite.json");
+  // The brand mark's green belongs to no theme: one for every palette, darker on Graphite's greys.
+  for (const pal of Object.values(sticker.palettes)) pal.colours.brand = shared.brand.ink;
+  for (const pal of Object.values(graphite.palettes)) pal.colours.brand = pal.tone === "light" ? shared.brand["ink-on-grey"] : shared.brand.ink;
   const pipFile = read("pip.json");
   if (pipFile.extends !== sticker.id) throw new Error(`Pip extends "${pipFile.extends}", which is not Sticker Deck.`);
   // Pip's palettes are Sticker Deck's with Pip's accent family laid over them, per mode.
   const palettes = Object.fromEntries(Object.entries(sticker.palettes).map(([mode, pal]) => [mode, { ...pal, colours: { ...pal.colours, ...pipFile.modes[mode] } }]));
   const pip = { ...pipFile, palettes };
-  return { shared: read("shared.json"), graphite: read("graphite.json"), sticker, pip };
+  return { shared, graphite, sticker, pip };
 }
 
 const v = (name) => `--${PREFIX}-${name}`;

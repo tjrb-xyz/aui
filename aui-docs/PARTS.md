@@ -382,6 +382,23 @@ A second row, under the tabs: the places inside the open view (a library's own l
   inside the status line. Inside a host (data-embedded) the second row stays, as the whole bar.
 ```
 
+## brand
+
+Source: `css/brand.css`.
+
+```text
+Brand: the tjrb.xyz mark and its name, on everything made under it.
+  <a class="aui-brand" href="https://tjrb.xyz" target="_blank" rel="noopener">
+    <span class="aui-brand__mark" aria-hidden="true"></span><span class="aui-brand__name">tjrb.xyz</span>
+  </a>
+  A <span class="aui-brand"> where a link has no place (inside a heading, a window with no browser).
+  data-size  large: a start screen, an about box; without it, a line of small text (an app bar)
+tjrb.xyz is an alias, not a company: the mark and the name stand alone, with no "Inc.", no ©,
+and no "a … company" or "product of" around them. The app's own name stays the first one.
+The mark never mirrors, and keeps its own green in every theme; on Graphite's mid greys it is
+the same hue, darker. The drawing is brand/tjrb-xyz.svg (test/brand.test.mjs holds them together).
+```
+
 ## data
 
 Source: `css/data.css`.

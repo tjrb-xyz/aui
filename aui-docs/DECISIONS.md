@@ -4,6 +4,14 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 ---
 
+## 2026-12-27
+
+**[Which name do the projects carry?]** The owner, in the la7za project, with a picture of the mark:
+
+> "Can you also add the "tjrb.xyz" logo as well as the wording to all of our projects? it is not a company just an alias / entity. You have it on github."
+
+So aui has a `brand` part: the mark and the name "tjrb.xyz", beside an app's own name and smaller than it. It is an alias, so nothing around it says company: no "Inc.", no ©, no "a … company". The drawing is `brand/tjrb-xyz.svg`, redrawn as curves from the tjrb-xyz GitHub avatar.
+
 ## 2026-12-16
 
 **[How should the Sampler show a patch among others, and in which languages?]** The owner, in the la7za project:

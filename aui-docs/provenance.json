@@ -65,6 +65,12 @@
       "licence": "MIT"
     },
     {
+      "path": "brand/tjrb-xyz.svg",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "The tjrb.xyz mark, redrawn as curves from the owner's own picture of it: the tjrb-xyz GitHub avatar, which is public/tjrb-logo.png in tjrb-xyz/tjrb-xyz."
+    },
+    {
       "path": "css/appbar.css",
       "origin": "new",
       "licence": "MIT"
@@ -73,6 +79,12 @@
       "path": "css/base.css",
       "origin": "new",
       "licence": "MIT"
+    },
+    {
+      "path": "css/brand.css",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Holds the mark's two shapes from brand/tjrb-xyz.svg."
     },
     {
       "path": "css/button.css",
@@ -331,6 +343,11 @@
       "note": "Written by scripts/build.mjs."
     },
     {
+      "path": "dist/tjrb-xyz.svg",
+      "origin": "generated",
+      "licence": "MIT"
+    },
+    {
       "path": "dist/tokens.css",
       "origin": "generated",
       "licence": "MIT",
@@ -522,6 +539,11 @@
     },
     {
       "path": "test/appearance.test.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "test/brand.test.mjs",
       "origin": "new",
       "licence": "MIT"
     },

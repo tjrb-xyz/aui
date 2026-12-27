@@ -1,8 +1,10 @@
 # aui
 
+<a href="https://tjrb.xyz"><img src="brand/tjrb-xyz.svg" alt="" height="18"> tjrb.xyz</a>
+
 The shared UI kit of the mazika apps: theme tokens, a framework-free set of parts, and the fonts they use. mazika, la7za and the other apps draw with it, so they look and behave as one family, on their own and inside mazika.
 
-**Status:** early. Three skins (Graphite, the default; Sticker Deck; Pip, Sticker Deck with a Lilac accent), sixteen parts that mirror on a right-to-left page, a host-theme helper, a few controls that need a script, catalogs of words in English and Arabic (a draft), and a gallery. A React layer comes when an app asks for it. Requests from the projects: `aui-docs/REQUESTS.md`.
+**Status:** early. Three skins (Graphite, the default; Sticker Deck; Pip, Sticker Deck with a Lilac accent), seventeen parts that mirror on a right-to-left page, a host-theme helper, a few controls that need a script, catalogs of words in English and Arabic (a draft), and a gallery. A React layer comes when an app asks for it. Requests from the projects: `aui-docs/REQUESTS.md`.
 
 ```
 node scripts/build.mjs   # dist/
@@ -18,6 +20,7 @@ node scripts/shot.mjs    # gallery screenshots in .shots/
 - `dist/i18n/<locale>/*.ftl`: the words, as Fluent catalogs: aui's own (`aui.ftl`) and the sound vocabulary the apps share (`sound.ftl`). Servers and command lines read the same files. Guide: `aui-docs/I18N.md`.
 - `dist/fluent-bundle.js` (Fluent's bundle, Apache-2.0) and `dist/i18n.js` / `i18n.mjs`: a localizer over the catalogs (`createL10n`), language negotiation and direction.
 - `dist/controls.js` (plain script, after `appearance.js` and `i18n.js`) and `controls.mjs`: a knob (drag, keys, double-click), a waveform drawn in the skin's face, and the Look menu (skin, colour mode, temperature, contrast), in the page's language.
+- `dist/tjrb-xyz.svg`: the tjrb.xyz mark, for where the `brand` part can't go (a README, a plugin's window). tjrb.xyz is an alias, not a company, so the name stands alone.
 - `gallery/index.html`: every part in every theme.
 
 aui is fresh code under the MIT licence. It is inspired by [audio-ui](https://github.com/cutoff/audio-ui), and none of its code or text is used.
