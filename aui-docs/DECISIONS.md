@@ -4,6 +4,16 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 ---
 
+## 2026-12-27 (later)
+
+**[Where does the tjrb.xyz mark go?]** The owner, in the la7za project, after seeing the first pull requests:
+
+> "I want it always near the product logo"
+
+> "even as a small watermark on the icon of each app is better"
+
+So the mark is a small watermark on each app's own icon, and the name "tjrb.xyz" stands right beside the app's name. `css/brand.css` has the rule. An app with no icon (aui's gallery) shows the mark beside its name.
+
 ## 2026-12-27
 
 **[Which name do the projects carry?]** The owner, in the la7za project, with a picture of the mark:

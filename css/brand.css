@@ -6,6 +6,11 @@
  *   </a>
  *   A <span class="aui-brand"> where a link has no place (inside a heading, a window with no browser).
  *   data-size  large: a start screen, an about box; without it, a line of small text (an app bar)
+ *   Without the mark, only the name: beside an app icon that carries the mark itself.
+ * It always stands right beside the app's own logo or name. An app with an icon has the mark on
+ * that icon, as a small watermark at its lower right (or under it), drawn from
+ * brand/tjrb-xyz.svg on the icon's own face, with no badge around it, and larger on the icon's
+ * small sizes. An app with no icon shows the mark here.
  * tjrb.xyz is an alias, not a company: the mark and the name stand alone, with no "Inc.", no ©,
  * and no "a … company" or "product of" around them. The app's own name stays the first one.
  * The mark never mirrors, and keeps its own green in every theme; on Graphite's mid greys it is

@@ -377,6 +377,7 @@ A host that frames the app (mazika's rail) hides it: put data-embedded on <html>
   <main class="aui-view">…</main>
 With the brand (css/brand.css) beside the app's own name, the mark holds both:
   <div class="aui-appbar__mark"><h1 class="aui-appbar__name">la7za</h1> <a class="aui-brand" …>…</a></div>
+  An app with an icon puts it first: <img class="aui-appbar__icon" src="icon.svg" alt="">
 A second row, under the tabs: the places inside the open view (a library's own lists).
   <nav class="aui-seg aui-appbar__sub" role="tablist" data-size="small" aria-label="Libraries">…</nav>
   Put it last in the bar and hide it (hidden) while the open view has nothing under it. With a
@@ -395,6 +396,11 @@ Brand: the tjrb.xyz mark and its name, on everything made under it.
   </a>
   A <span class="aui-brand"> where a link has no place (inside a heading, a window with no browser).
   data-size  large: a start screen, an about box; without it, a line of small text (an app bar)
+  Without the mark, only the name: beside an app icon that carries the mark itself.
+It always stands right beside the app's own logo or name. An app with an icon has the mark on
+that icon, as a small watermark at its lower right (or under it), drawn from
+brand/tjrb-xyz.svg on the icon's own face, with no badge around it, and larger on the icon's
+small sizes. An app with no icon shows the mark here.
 tjrb.xyz is an alias, not a company: the mark and the name stand alone, with no "Inc.", no ©,
 and no "a … company" or "product of" around them. The app's own name stays the first one.
 The mark never mirrors, and keeps its own green in every theme; on Graphite's mid greys it is
