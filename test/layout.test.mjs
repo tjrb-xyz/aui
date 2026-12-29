@@ -82,6 +82,16 @@ btest("a row with data-wrap wraps its words and drops its end under a narrow mai
   assert.ok((await box("#meta")).h < 24);
 });
 
+btest("tiles are square covers in equal columns, and the picked one keeps its size", async () => {
+  const tile = (id, attrs = "") => `<button class="aui-tile__open" id="${id}" role="radio" ${attrs}><span class="aui-cover" data-size="fill" id="${id}c" data-empty>♪</span><span class="aui-tile__name" id="${id}n">A name far too long to fit in the width of one tile</span></button>`;
+  await put(`<div style="width:500px"><div class="aui-tiles" role="radiogroup">${tile("a", 'aria-checked="false"')}${tile("b", 'aria-checked="true"')}${tile("c", 'aria-checked="false"')}</div></div>`);
+  const [a, b, ac, bc, bn] = [await box("#a"), await box("#b"), await box("#ac"), await box("#bc"), await box("#bn")];
+  assert.ok(Math.abs(ac.w - ac.h) < 1, "a cover is square");
+  assert.ok(Math.abs(a.w - b.w) < 1 && Math.abs(a.h - b.h) < 1, "picking one moves nothing");
+  assert.ok(Math.abs(ac.w - bc.w) < 1, "the picked cover is as large as the others");
+  assert.ok(bn.right <= b.right, "a long name is cut, not spilled");
+});
+
 btest("the side list lines up names, second lines and counts, with or without a cover", async () => {
   await put(`<nav class="aui-nav" style="width:240px">
     <button class="aui-nav__item" id="a" aria-current="true"><span class="aui-cover" data-size="40" data-empty>♪</span><span class="aui-nav__name" id="an">Late night</span><span class="aui-nav__meta" id="am">12 tracks</span></button>
