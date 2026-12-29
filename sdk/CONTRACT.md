@@ -15,6 +15,7 @@ Answer `GET /.well-known/audio-shell-app` with JSON, without a token:
   "name": "Example",
   "version": "0.1.0",
   "summary": "One sentence for the list of apps.",
+  "kind": "app",
   "provides": ["library"],
   "views": [
     { "id": "main", "name": "Example", "url": "/?embed=1" },
@@ -23,10 +24,12 @@ Answer `GET /.well-known/audio-shell-app` with JSON, without a token:
 }
 ```
 
-- `id`: letters, digits, dots, dashes and underscores. It names the app for good.
+- `id`: letters, digits, dots, dashes and underscores. It names the app for good. The same app on two servers has one id and two entries.
 - `url`: a path on the app's own address. A view at any other origin is refused.
-- `width`: the view is made to stand beside another app's view. audio-shell gives it no place of its own yet.
-- `provides`: what other apps may use it for: `library`, `io` (inputs and outputs), `engine`, `stream`, `session`. Nothing reads it yet.
+- `width`: the view is narrow. A daemon's first one is its panel, in its menu. An app's is made to stand beside another app's view, and has no place yet.
+- `kind`: `app` (the default) or `daemon`. An app's views are tabs. A daemon stands in the top bar, and its full views open as tabs from its menu.
+- `status`, for a daemon: `{"state": "ok" | "warning" | "off", "text": "One sentence."}`. audio-shell asks about every 10 s while its page is in view.
+- `provides`: what other apps may use it for: `library`, `io` (inputs and outputs), `engine`, `stream`, `session`. A daemon's drawing in the bar comes from it.
 - Put nothing private in the answer. Anyone who reaches the address can read it.
 - The answer is at most 256 KB and is not a redirect.
 

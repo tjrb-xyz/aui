@@ -80,8 +80,16 @@ async fn connects_lists_keeps_and_removes_an_app() {
     assert_eq!((one["place"].as_str(), one["private"].as_bool()), (Some("this-computer"), Some(true)));
     assert_eq!(one["app"]["views"][0]["url"], format!("http://{app}/"));
 
-    assert_eq!(call(again, Method::DELETE, "/api/v1/apps/xyz.test.one", &[TOKEN], None).await.0, StatusCode::NO_CONTENT);
-    assert_eq!(call(again, Method::DELETE, "/api/v1/apps/xyz.test.one", &[TOKEN], None).await.0, StatusCode::NOT_FOUND);
+    // The same app on another server is another entry, and each goes by its own key.
+    let other = serve(stand_in("xyz.test.one")).await;
+    let add = json!({"url": other.to_string()});
+    assert_eq!(call(again, Method::POST, "/api/v1/apps", &[TOKEN], Some(add)).await.0, StatusCode::CREATED);
+    let key = format!("/api/v1/apps/xyz.test.one@{app}");
+    assert_eq!(call(again, Method::DELETE, &key, &[TOKEN], None).await.0, StatusCode::NO_CONTENT);
+    assert_eq!(call(again, Method::DELETE, &key, &[TOKEN], None).await.0, StatusCode::NOT_FOUND);
+    let (_, got) = call(again, Method::GET, "/api/v1/apps", &[TOKEN], None).await;
+    assert_eq!(got["apps"].as_array().unwrap().len(), 1);
+    assert_eq!(got["apps"][0]["key"], format!("xyz.test.one@{other}"));
 }
 
 #[tokio::test]

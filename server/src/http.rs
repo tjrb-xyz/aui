@@ -38,7 +38,7 @@ impl IntoResponse for Refusal {
             Self::Bad(s) => refuse(StatusCode::BAD_REQUEST, s),
             Self::Conflict(s) => refuse(StatusCode::CONFLICT, s),
             Self::Unreachable(s) => refuse(StatusCode::BAD_GATEWAY, s),
-            Self::Unknown => refuse(StatusCode::NOT_FOUND, "No app with that id is connected."),
+            Self::Unknown => refuse(StatusCode::NOT_FOUND, "No app is connected under that key."),
             Self::Store(s) => refuse(StatusCode::INTERNAL_SERVER_ERROR, s),
         }
     }
@@ -47,7 +47,7 @@ impl IntoResponse for Refusal {
 pub fn router(shell: Arc<Shell>) -> Router {
     let api = Router::new()
         .route("/api/v1/apps", get(apps).post(add))
-        .route("/api/v1/apps/{id}", delete(remove))
+        .route("/api/v1/apps/{key}", delete(remove))
         .layer(from_fn_with_state(shell.clone(), token));
     Router::new()
         .merge(api)
@@ -117,8 +117,8 @@ async fn add(State(s): State<Arc<Shell>>, body: Result<Json<Add>, JsonRejection>
     }
 }
 
-async fn remove(State(s): State<Arc<Shell>>, Path(id): Path<String>) -> Response {
-    match s.apps.remove(&id).await {
+async fn remove(State(s): State<Arc<Shell>>, Path(key): Path<String>) -> Response {
+    match s.apps.remove(&key).await {
         Ok(()) => StatusCode::NO_CONTENT.into_response(),
         Err(r) => r.into_response(),
     }

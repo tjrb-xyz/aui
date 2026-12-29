@@ -25,6 +25,14 @@ pub struct Entry {
     pub name: String,
 }
 
+impl Entry {
+    /// Names this app at this address, `id@host:port`: one app may be connected from several servers.
+    fn key(&self) -> String {
+        let at = Url::parse(&self.url).ok().and_then(|u| Some(format!("{}:{}", u.host_str()?, u.port_or_known_default()?)));
+        format!("{}@{}", self.id, at.as_deref().unwrap_or(&self.url))
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Place {
@@ -36,6 +44,8 @@ pub enum Place {
 /// One connected app, as it is now.
 #[derive(Debug, Serialize)]
 pub struct Shown {
+    /// The app and its address together: what the API calls this entry.
+    pub key: String,
     pub id: String,
     pub url: String,
     pub name: String,
@@ -158,6 +168,7 @@ impl Apps {
     }
 
     async fn show(&self, e: Entry) -> Shown {
+        let key = e.key();
         let (place, private, asked) = match Url::parse(&e.url) {
             Ok(u) => {
                 let p = place(&u);
@@ -173,7 +184,7 @@ impl Apps {
             Ok(d) => (Some(d), None),
             Err(why) => (None, Some(why)),
         };
-        Shown { name: app.as_ref().map_or(e.name, |d| d.name.clone()), id: e.id, url: e.url, place, private, app, problem }
+        Shown { key, name: app.as_ref().map_or(e.name, |d| d.name.clone()), id: e.id, url: e.url, place, private, app, problem }
     }
 
     /// Every app, each asked now, side by side.
@@ -200,9 +211,7 @@ impl Apps {
         let url = origin(typed).map_err(Refusal::Bad)?;
         let d = self.ask(&url).await.map_err(Refusal::Unreachable)?;
         let mut list = self.list.lock().await;
-        // The id names one app here. A second la7za, on another machine, waits for the contract's
-        // instance id (aui-docs/SHELL.md, "Open").
-        if let Some(e) = list.iter().find(|e| e.id == d.id) {
+        if let Some(e) = list.iter().find(|e| e.url == url.as_str()) {
             return Err(Refusal::Conflict(format!("{} is connected already, at {}.", e.name, e.url)));
         }
         if list.len() >= MAX_APPS {
@@ -216,9 +225,9 @@ impl Apps {
         Ok(entry)
     }
 
-    pub async fn remove(&self, id: &str) -> Result<(), Refusal> {
+    pub async fn remove(&self, key: &str) -> Result<(), Refusal> {
         let mut list = self.list.lock().await;
-        let next: Vec<_> = list.iter().filter(|e| e.id != id).cloned().collect();
+        let next: Vec<_> = list.iter().filter(|e| e.key() != key).cloned().collect();
         if next.len() == list.len() {
             return Err(Refusal::Unknown);
         }

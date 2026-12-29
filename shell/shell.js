@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: MIT
-// The shell's page: the apps a person connected, their views in the rail, and each open view in a
-// frame of its own. An app's page is another program's: it gets the look, and nothing else.
+// The shell's page: a tab for each view of the apps a person connected, the daemons in the top bar,
+// and each open view in a frame of its own. An app's page is another program's: it gets the look, and nothing else.
 
-const LOOK = "audio-shell.appearance.v1";
+import { where } from "./where.mjs";
+
+const LOOK = globalThis.shellLook;
 const TOKEN = "audio-shell.token.v1";
 const SILENT_MS = 6000;
+const ASK_MS = 10000;
 const $ = (id) => document.getElementById(id);
 const { auiAppearance, auiControls, auiI18n } = globalThis;
 
@@ -14,7 +17,6 @@ auiI18n.applyLocale(l10n);
 l10n.translate(document);
 const { t } = l10n;
 
-auiAppearance.apply({ theme: "graphite", ...auiAppearance.load(LOOK) });
 auiControls.mountLook($("look"), { key: LOOK, l10n });
 
 // The token comes in the address once, then stays in this browser and out of the address bar.
@@ -60,10 +62,23 @@ function el(tag, props = {}, ...children) {
 
 // ---------------------------------------------------------------------------------- open views
 
-/** Open frames by "app/view". They stay loaded behind the others, so what plays goes on playing. */
+/** Loaded views by "app key/view". They stay loaded behind the others, so what plays goes on playing. */
 const frames = new Map();
+/** A daemon's views have no tab until a person opens one. */
+const opened = new Set();
+/** What each app said last, so one that goes away for a moment keeps its place. */
+const known = new Map();
 let current = null;
 let apps = [];
+
+const at = (a) => where(a.url, location.hostname);
+const said = (a) => known.get(a.key);
+const isDaemon = (a) => said(a)?.kind === "daemon";
+const keyOf = (a, v) => `${a.key}/${v.id}`;
+/** A view with a width stands beside something: in a daemon's menu, or by another app's view. */
+const full = (a) => (said(a)?.views ?? []).filter((v) => v.width === null);
+const tabs = () => apps.flatMap((app) => full(app).map((view) => ({ app, view, key: keyOf(app, view) }))).filter((x) => !isDaemon(x.app) || opened.has(x.key));
+const place = (a) => (at(a).server === null ? t("shell-here") : t("shell-on-server", { server: at(a).server }));
 
 /** The look as an app takes it: aui's settings, with what follows the system settled here. */
 function look() {
@@ -97,75 +112,211 @@ addEventListener("message", (e) => {
   }
 });
 
-function openFrame(app, view) {
-  const key = `${app.id}/${view.id}`;
+function openFrame(app, view, into) {
+  const key = keyOf(app, view);
   const f = { key, app, origin: new URL(view.url).origin, ready: false, silent: false };
+  const here = at(app).server === null;
   f.node = el("iframe", {
     src: view.url,
     title: `${app.name}: ${view.name}`,
     // Everything an app's page needs but moving the shell's own window to another address.
     sandbox: "allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups allow-popups-to-escape-sandbox",
     // Only an app on this computer may ask for the microphone and MIDI. The browser still asks the person.
-    allow: `autoplay; fullscreen; clipboard-write${app.place === "this-computer" ? "; microphone; midi" : ""}`,
+    allow: `autoplay; fullscreen; clipboard-write${here ? "; microphone; midi" : ""}`,
   });
   // A browser doesn't say that a page refused to be framed, so silence is the only sign.
   f.timer = setTimeout(() => {
     f.silent = true;
     if (current === key) show(key);
+    if (openMenu?.app.key === app.key) drawMenu(openMenu);
   }, SILENT_MS);
   frames.set(key, f);
-  $("frames").append(f.node);
+  into.append(f.node);
 }
 
-function closeFrames(appId) {
-  for (const [key, f] of frames) {
-    if (f.app.id !== appId) continue;
-    clearTimeout(f.timer);
-    f.node.remove();
-    frames.delete(key);
-    if (current === key) current = null;
-  }
+function closeFrame(key) {
+  const f = frames.get(key);
+  clearTimeout(f?.timer);
+  f?.node.remove();
+  frames.delete(key);
+  opened.delete(key);
+  if (current === key) current = null;
 }
+
+const silent = (f) => t("shell-silent", { app: f.app.name, origin: location.origin });
 
 function show(key) {
-  current = key;
-  if (key && !frames.has(key)) {
-    const app = apps.find((a) => key.startsWith(`${a.id}/`));
-    openFrame(app, app.app.views.find((v) => `${app.id}/${v.id}` === key));
-  }
-  $("home").hidden = key !== null;
-  $("frames").hidden = key === null;
-  for (const f of frames.values()) f.node.hidden = f.key !== key;
-  for (const item of $("rail").children) {
-    if (item.dataset.key === key) item.setAttribute("aria-current", "true");
+  const tab = tabs().find((x) => x.key === key);
+  current = tab ? key : null;
+  const away = tab && !at(tab.app).reach ? t("shell-only-there", { app: tab.app.name, server: at(tab.app).server }) : null;
+  if (tab && !away && !frames.has(key)) openFrame(tab.app, tab.view, $("frames"));
+  $("home").hidden = current !== null;
+  $("frames").hidden = current === null;
+  for (const f of $("frames").children) f.hidden = f !== frames.get(key)?.node;
+  for (const item of document.querySelectorAll("#tabs [data-key]")) {
+    if (item.dataset.key === current) item.setAttribute("aria-current", "true");
     else item.removeAttribute("aria-current");
   }
-  const f = frames.get(key);
-  problem(f?.silent ? t("shell-silent", { app: f.app.name, origin: location.origin }) : null);
+  if (current === null) $("plus").setAttribute("aria-current", "page");
+  else $("plus").removeAttribute("aria-current");
+  const f = frames.get(current);
+  problem(away ?? (f?.silent ? silent(f) : null));
 }
 
-// ------------------------------------------------------------------------------------ the lists
+// ------------------------------------------------------------------------------------- the tabs
 
-function drawRail() {
-  $("rail").replaceChildren(
-    ...apps.flatMap((a) =>
-      // A view with a width stands beside another app's view. It has no place of its own here.
-      (a.app?.views ?? [])
-        .filter((v) => v.width === null)
-        .map((v) =>
-          el("button", { class: "aui-nav__item", type: "button", "data-key": `${a.id}/${v.id}`, onclick: () => show(`${a.id}/${v.id}`) },
-            el("span", { class: "aui-nav__name" }, v.name),
-            ...(v.name === a.name ? [] : [el("span", { class: "aui-nav__meta" }, a.name)])),
-        ),
-    ),
+const icon = (name) => el("span", { class: "aui-icon", "data-icon": name, "data-size": "small", "aria-hidden": "true" });
+
+function drawTabs() {
+  const focused = document.activeElement?.dataset?.key;
+  $("tabs").replaceChildren(
+    ...tabs().map(({ app, view, key }) => {
+      const { server } = at(app);
+      const item = el("button", { class: "aui-nav__item", type: "button", "data-key": key, title: `${place(app)} · ${app.url.replace(/\/$/, "")}`, onclick: () => show(key) },
+        // On this computer: the computer, with the words for who can't see it. Elsewhere: the server's name.
+        ...(server === null ? [icon("desktop")] : []),
+        el("span", { class: "aui-nav__name" }, view.name),
+        // Under a view named as its app is, the place alone: "la7za, On studio", never "la7za, la7za on studio".
+        el("span", { class: "aui-nav__meta" },
+          view.name === app.name ? place(app) : server === null ? app.name : t("shell-on", { app: app.name, server }),
+          ...(view.name !== app.name && server === null ? [el("span", { class: "s-only-read" }, `, ${t("shell-here")}`)] : []),
+          ...(app.app ? [] : [` · ${t("shell-away")}`])));
+      if (!isDaemon(app)) return el("div", { class: "s-tab" }, item);
+      const close = el("button", { class: "aui-btn", "data-variant": "quiet", "data-size": "small", type: "button", "aria-label": t("shell-close-tab", { view: `${app.name}: ${view.name}` }), onclick: () => {
+        closeFrame(key);
+        drawTabs();
+        show(current);
+      } }, icon("x"));
+      return el("div", { class: "s-tab" }, item, close);
+    }),
+  );
+  if (focused) $("tabs").querySelector(`[data-key="${CSS.escape(focused)}"]`)?.focus();
+}
+
+// ---------------------------------------------------------------------------------- the daemons
+
+/** One item in the top bar for each daemon, by app key: { app, button, menu, text }. */
+const daemons = new Map();
+let openMenu = null;
+
+const DRAWING = { io: "speaker-high", engine: "waveform", stream: "radio", library: "books", session: "stack" };
+const stateOf = (a) => (a.app ? (a.app.status?.state ?? "ok") : "away");
+const stateWord = (state) => (state === "away" ? t("shell-away") : t(`shell-state-${state}`));
+
+function drawDaemon(d) {
+  const { app } = d;
+  const state = stateOf(app);
+  const drawing = said(app).provides.map((p) => DRAWING[p]).find(Boolean) ?? "puzzle-piece";
+  const { server } = at(app);
+  d.button.title = `${app.name}: ${app.app?.status?.text ?? app.problem ?? stateWord(state)}`;
+  d.button.replaceChildren(
+    icon(drawing),
+    server === null ? app.name : t("shell-on", { app: app.name, server }),
+    // Fine is quiet. Anything else has a shape and a word.
+    ...(state === "ok" ? [] : state === "warning" ? [icon("warning")] : [el("span", { class: "aui-tag", "data-kind": "dotted" }, stateWord(state))]),
+    ...(state === "off" || state === "away" ? [] : [el("span", { class: "s-only-read" }, `, ${stateWord(state)}`)]),
+  );
+  if (d === openMenu) drawMenu(d);
+}
+
+function drawMenu(d) {
+  const { app } = d;
+  const { reach, server } = at(app);
+  const about = [place(app), app.url.replace(/\/$/, ""), said(app).version].filter(Boolean).join(" · ");
+  const panel = said(app).views.find((v) => v.width !== null);
+  const f = panel && frames.get(keyOf(app, panel));
+  const say = !app.app ? app.problem : !reach ? t("shell-only-there", { app: app.name, server }) : f?.silent ? silent(f) : null;
+  d.text.replaceChildren(
+    el("div", { class: "aui-menu__head" }, `${app.name}: ${stateWord(stateOf(app))}`),
+    el("div", { class: "s-line" }, app.app?.status?.text ?? said(app).summary ?? ""),
+    el("div", { class: "s-line aui-caption" }, about),
+    ...(say ? [el("div", { class: "s-line", role: "status" }, say)] : []),
+  );
+  if (panel && reach && app.app && !f) openFrame(app, panel, d.panel);
+  d.views.replaceChildren(
+    ...full(app).map((v) => el("button", { class: "aui-btn", type: "button", onclick: () => {
+      opened.add(keyOf(app, v));
+      closeMenu();
+      drawTabs();
+      show(keyOf(app, v));
+    } }, t("shell-open-view", { view: v.name }))),
   );
 }
+
+function openDaemon(d) {
+  closeMenu();
+  openMenu = d;
+  drawMenu(d);
+  d.menu.dataset.open = "";
+  d.button.setAttribute("aria-expanded", "true");
+  const r = d.button.getBoundingClientRect();
+  d.menu.style.left = `${Math.max(8, Math.min(r.left, innerWidth - d.menu.offsetWidth - 8))}px`;
+  d.menu.style.top = `${r.bottom + 4}px`;
+}
+
+function closeMenu(refocus) {
+  if (!openMenu) return;
+  delete openMenu.menu.dataset.open;
+  openMenu.button.setAttribute("aria-expanded", "false");
+  if (refocus) openMenu.button.focus();
+  openMenu = null;
+}
+addEventListener("pointerdown", (e) => {
+  if (openMenu && !openMenu.menu.contains(e.target) && !openMenu.button.contains(e.target)) closeMenu();
+}, true);
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeMenu(true);
+});
+// A click in an app's own page never reaches this one. This page losing the focus to it does.
+addEventListener("blur", () => setTimeout(() => {
+  if (openMenu && document.activeElement?.tagName === "IFRAME" && !openMenu.menu.contains(document.activeElement)) closeMenu();
+}));
+addEventListener("resize", () => closeMenu());
+$("daemons").addEventListener("keydown", (e) => {
+  const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  const all = [...$("daemons").children];
+  const now = all.indexOf(document.activeElement);
+  if (!step || now < 0) return;
+  e.preventDefault();
+  const next = all[(now + step + all.length) % all.length];
+  next.focus();
+  if (openMenu) next.click();
+});
+
+function drawDaemons() {
+  for (const [key, d] of daemons) {
+    if (apps.some((a) => a.key === key && isDaemon(a))) continue;
+    if (d === openMenu) closeMenu();
+    d.button.remove();
+    d.menu.remove();
+    daemons.delete(key);
+  }
+  for (const app of apps.filter(isDaemon)) {
+    let d = daemons.get(app.key);
+    if (!d) {
+      const id = `daemon-${daemons.size}-${Date.now()}`;
+      d = { text: el("div"), panel: el("div"), views: el("div", { class: "aui-toolbar" }) };
+      d.menu = el("div", { class: "aui-menu s-popover", id, role: "dialog", "aria-label": app.name }, d.text, d.panel, d.views);
+      d.button = el("button", { class: "aui-btn", "data-variant": "quiet", type: "button", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-controls": id,
+        onclick: () => (d === openMenu ? closeMenu() : openDaemon(d)),
+        // With one open, moving along the bar opens the next, as in a system's own bar.
+        onpointerenter: (e) => e.pointerType === "mouse" && openMenu && d !== openMenu && openDaemon(d) });
+      daemons.set(app.key, d);
+      $("daemons").append(d.button);
+      document.body.append(d.menu);
+    }
+    d.app = app;
+    drawDaemon(d);
+  }
+}
+
+// ------------------------------------------------------------------------------------- the list
 
 function drawApps() {
   $("none").hidden = apps.length > 0;
   $("apps").replaceChildren(
     ...apps.map((a) => {
-      const about = [t(`shell-place-${a.place}`), a.url.replace(/\/$/, ""), a.app?.version].filter(Boolean).join(" · ");
+      const about = [place(a), a.url.replace(/\/$/, ""), a.app?.version].filter(Boolean).join(" · ");
       return el("div", { class: "aui-row", role: "listitem", "data-wrap": true },
         el("div", { class: "aui-row__main" },
           el("div", { class: "aui-row__title" }, a.name),
@@ -173,26 +324,32 @@ function drawApps() {
           el("div", { class: "aui-row__meta" }, a.problem ?? a.app.summary ?? "")),
         el("div", { class: "aui-row__end" },
           ...(a.private ? [] : [el("span", { class: "aui-tag", "data-kind": "hazard" }, t("shell-not-private"))]),
-          ...(a.app && !a.app.views.length ? [el("span", { class: "aui-tag" }, t("shell-no-views"))] : []),
           a.app ? el("span", { class: "aui-tag", "data-kind": "ok" }, t("shell-ready")) : el("span", { class: "aui-tag", "data-kind": "dotted" }, t("shell-away")),
-          el("button", { class: "aui-btn", "data-size": "small", type: "button", "aria-label": `${t("shell-remove")}: ${a.name}`, onclick: () => remove(a) }, t("shell-remove"))));
+          el("button", { class: "aui-btn", "data-size": "small", type: "button", "aria-label": `${t("shell-remove")}: ${a.name}, ${place(a)}`, onclick: () => remove(a) }, t("shell-remove"))));
     }),
   );
   $("status").textContent = apps.length ? t("shell-count", { ready: apps.filter((a) => a.app).length, all: apps.length }) : "";
 }
 
+let drawn = null;
 async function refresh() {
-  apps = (await call("GET", "api/v1/apps")).apps;
-  drawRail();
+  const got = (await call("GET", "api/v1/apps")).apps;
+  // Nothing new: leave the page, and the focus in it, alone.
+  if (JSON.stringify(got) === drawn) return;
+  drawn = JSON.stringify(got);
+  apps = got;
+  for (const a of apps) if (a.app) known.set(a.key, a.app);
+  for (const key of [...frames.keys()]) if (!apps.some((a) => key.startsWith(`${a.key}/`))) closeFrame(key);
+  drawTabs();
+  drawDaemons();
   drawApps();
-  // An app that went away for a moment keeps its open window.
   show(current);
 }
 
 async function remove(app) {
   try {
-    await call("DELETE", `api/v1/apps/${encodeURIComponent(app.id)}`);
-    closeFrames(app.id);
+    await call("DELETE", `api/v1/apps/${encodeURIComponent(app.key)}`);
+    known.delete(app.key);
     await refresh();
   } catch (e) {
     problem(e.message);
@@ -220,11 +377,19 @@ async function lookAgain() {
   try {
     await refresh();
   } catch (e) {
+    drawn = null; // what stands may be old: draw again at the next answer, which clears this too
     problem(e.message);
   }
 }
-$("manage").addEventListener("click", () => {
+$("plus").addEventListener("click", () => {
   show(null);
+  $("address").focus();
   lookAgain();
 });
 await lookAgain();
+// Each daemon's state, and which apps are there, while someone is looking.
+(async function again() {
+  await new Promise((r) => setTimeout(r, ASK_MS));
+  if (!document.hidden) await lookAgain();
+  again();
+})();

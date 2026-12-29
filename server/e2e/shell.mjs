@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// The shell in a browser, against the real audio-shelld (cargo build first) and two stand-in apps:
-// one built on sdk/js, one that refuses to be framed. Run: node server/e2e/shell.mjs
+// The shell in a browser, against the real audio-shelld (cargo build first) and three stand-ins:
+// an app built on sdk/js, one that refuses to be framed, and a daemon. Run: node server/e2e/shell.mjs
 // Needs Playwright, as the kit's browser tests do.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -16,12 +16,12 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const SDK = readFileSync(join(root, "sdk", "js", "audio-shell.mjs"), "utf8");
 
 /** An app: its description, and a page that writes down what the shell sends it. */
-async function standIn(id, name, frameable) {
+async function standIn(id, name, frameable, more = {}) {
   const server = createServer((req, res) => {
     const path = new URL(req.url, "http://x").pathname;
     if (path === "/.well-known/audio-shell-app") {
       res.setHeader("content-type", "application/json");
-      return res.end(JSON.stringify({ contract: 1, id, name, version: "1.2", summary: `${name}, a stand-in.`, views: [{ id: "main", name: `${name} view`, url: "/view" }, { id: "side", url: "/side", width: 340 }] }));
+      return res.end(JSON.stringify({ contract: 1, id, name, version: "1.2", summary: `${name}, a stand-in.`, views: [{ id: "main", name: `${name} view`, url: "/view" }, { id: "side", name: `${name} panel`, url: "/view?side", width: 340 }], ...more }));
     }
     if (path === "/sdk.mjs") {
       res.setHeader("content-type", "text/javascript");
@@ -45,6 +45,9 @@ async function standIn(id, name, frameable) {
 const home = mkdtempSync(join(tmpdir(), "audio-shell-e2e-"));
 const open = await standIn("xyz.test.open", "Open", true);
 const shut = await standIn("xyz.test.shut", "Shut", false);
+const daemonSays = { kind: "daemon", provides: ["io"], status: { state: "warning", text: "No speakers yet." } };
+const daemon = await standIn("xyz.test.daemon", "Daemon", true, daemonSays);
+const twin = await standIn("xyz.test.open", "Open", true);
 const shell = spawn(join(root, "server", "target", "debug", "audio-shelld"), ["--port", "0", "--home", home], { stdio: ["ignore", "pipe", "inherit"] });
 let browser;
 try {
@@ -81,11 +84,13 @@ try {
   await ready(1, 1);
   await connect(shut.at);
   await ready(2, 2);
-  assert.equal(await page.locator("#rail button").count(), 2, "a view with a width has no place in the rail");
+  assert.equal(await page.locator("#tabs button").count(), 2, "a view with a width has no tab");
 
   // The app gets the look, and each change of it.
-  const rail = (name) => page.locator("#rail").getByRole("button", { name });
-  await rail("Open view").click();
+  const tab = (name) => page.locator("#tabs").getByRole("button", { name });
+  assert.match(await tab("Open view").textContent(), /On this computer/, "a local tab says so to a screen reader");
+  assert.equal(await tab("Open view").locator('[data-icon="desktop"]').count(), 1, "and shows it");
+  await tab("Open view").click();
   const app = page.frameLocator('iframe[title="Open: Open view"]');
   await app.locator("#got", { hasText: '"theme":"graphite"' }).waitFor();
   await page.getByRole("button", { name: /^Look/ }).click();
@@ -95,19 +100,54 @@ try {
 
   // It stays loaded behind another view.
   await app.locator("#n").click();
-  await rail("Shut view").click();
+  await tab("Shut view").click();
   await page.getByRole("alert").filter({ hasText: words("{Shut} hasn't answered in this window") }).waitFor({ timeout: 15000 });
-  await rail("Open view").click();
+  await tab("Open view").click();
   assert.equal(await page.getByRole("alert").count(), 0, "one app's problem stays with it");
   assert.equal(await app.locator("#n").textContent(), "1");
+
+  // A daemon has no tab. It stands in the top bar, and its menu holds its state and its panel.
+  await page.getByRole("button", { name: "Add an app" }).click();
+  await connect(daemon.at);
+  await ready(3, 3);
+  assert.equal(await page.locator("#tabs button").count(), 2);
+  const item = page.getByRole("navigation", { name: "Daemons" }).getByRole("button", { name: "Daemon" });
+  assert.match(await item.textContent(), /Needs attention/);
+  await item.click();
+  const menu = page.getByRole("dialog", { name: "Daemon" });
+  await menu.getByText("No speakers yet.").waitFor();
+  await menu.frameLocator("iframe").locator("#got", { hasText: '"theme":"pip"' }).waitFor();
+  await page.keyboard.press("Escape");
+  assert.equal(await menu.isVisible(), false);
+  assert.ok(await item.evaluate((n) => n === document.activeElement), "the focus goes back to its item");
+  // Its full view opens as a tab, which closes again. A click in an app closes the menu.
+  await item.click();
+  await menu.getByRole("button", { name: words("Open {Daemon view}") }).click();
+  await page.frameLocator('iframe[title="Daemon: Daemon view"]').locator("#got", { hasText: '"theme":"pip"' }).waitFor();
+  await item.click();
+  await page.frameLocator('iframe[title="Daemon: Daemon view"]').locator("#n").click();
+  await menu.waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: words("Close {Daemon: Daemon view}") }).click();
+  assert.equal(await page.locator("#tabs button").count(), 2);
+  // Its state is asked again by itself.
+  daemonSays.status = { state: "off", text: "Resting." };
+  await item.getByText("Off").waitFor({ timeout: 15000 });
+
+  // The same app from another address is an entry of its own.
+  await connect(twin.at);
+  await ready(4, 4);
+  assert.equal(await tab("Open view").count(), 2);
+  await page.getByRole("button", { name: "Remove: Open" }).nth(1).click();
+  await ready(3, 3);
+  assert.equal(await tab("Open view").count(), 1);
 
   // An app that stops is shown as away, and can be removed.
   shut.server.closeAllConnections();
   await new Promise((r) => shut.server.close(r));
-  await page.getByRole("button", { name: "Apps" }).click();
-  await ready(1, 2);
+  await page.getByRole("button", { name: "Add an app" }).click();
+  await ready(2, 3);
   await page.getByRole("button", { name: "Remove: Shut" }).click();
-  await ready(1, 1);
+  await ready(2, 2);
   assert.deepEqual(errors, []);
   console.log("ok: the shell in a browser");
 } finally {
@@ -116,5 +156,9 @@ try {
   open.server.closeAllConnections();
   open.server.close();
   shut.server.close();
+  for (const x of [daemon, twin]) {
+    x.server.closeAllConnections();
+    x.server.close();
+  }
   rmSync(home, { recursive: true, force: true });
 }

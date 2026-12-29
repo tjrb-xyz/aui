@@ -85,6 +85,18 @@
       "licence": "MIT"
     },
     {
+      "path": "brand/audio-shell-small.svg",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "The same icon with fewer shapes, for 32 px and less."
+    },
+    {
+      "path": "brand/audio-shell.svg",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "audio-shell's icon, drawn from the owner's words: a waveform from an input, through the screen, to a speaker."
+    },
+    {
       "path": "brand/tjrb-xyz.svg",
       "origin": "new",
       "licence": "MIT",
@@ -222,6 +234,12 @@
       "origin": "generated",
       "licence": "MIT",
       "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/audio-shell.svg",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs from brand/audio-shell-small.svg."
     },
     {
       "path": "dist/aui.css",
@@ -643,12 +661,22 @@
       "licence": "MIT"
     },
     {
+      "path": "shell/look.js",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "shell/shell.css",
       "origin": "new",
       "licence": "MIT"
     },
     {
       "path": "shell/shell.js",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "shell/where.mjs",
       "origin": "new",
       "licence": "MIT"
     },
@@ -691,6 +719,11 @@
     },
     {
       "path": "test/repo.test.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "test/where.test.mjs",
       "origin": "new",
       "licence": "MIT"
     },

@@ -5,6 +5,7 @@
   "cassette-tape",
   "church",
   "cloud",
+  "desktop",
   "dots-six-vertical",
   "download-simple",
   "drop",
@@ -48,10 +49,12 @@
   "tag",
   "user-sound",
   "vinyl-record",
+  "warning",
   "wave-sawtooth",
   "wave-sine",
   "wave-square",
   "wave-triangle",
   "waveform",
-  "wind"
+  "wind",
+  "x"
 ]

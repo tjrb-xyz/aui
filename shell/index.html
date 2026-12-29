@@ -11,22 +11,24 @@
 <link rel="stylesheet" href="aui/aui.css">
 <link rel="stylesheet" href="aui/icons.css">
 <link rel="stylesheet" href="shell.css">
-<link rel="icon" href="aui/tjrb-xyz.svg">
+<link rel="icon" href="aui/audio-shell.svg">
+<script src="aui/appearance.js"></script>
+<script src="look.js"></script>
 <script src="aui/fluent-bundle.js" defer></script>
-<script src="aui/appearance.js" defer></script>
 <script src="aui/i18n.js" defer></script>
 <script src="aui/controls.js" defer></script>
 <script src="shell.js" type="module"></script>
 </head>
 <body class="aui-app s-app">
-<header class="aui-appbar">
-  <div class="aui-appbar__mark"><h1 class="aui-appbar__name">audio-shell</h1> <a class="aui-brand" href="https://tjrb.xyz" target="_blank" rel="noopener"><span class="aui-brand__mark" aria-hidden="true"></span><span class="aui-brand__name">tjrb.xyz</span></a></div>
-  <span class="aui-appbar__status aui-caption" id="status" role="status"></span>
-  <button class="aui-btn" id="manage" type="button" data-l10n-id="shell-apps"></button>
+<header class="aui-appbar s-bar">
+  <div class="aui-appbar__mark"><img class="aui-appbar__icon" src="aui/audio-shell.svg" alt=""><h1 class="aui-appbar__name">audio-shell</h1> <a class="aui-brand" href="https://tjrb.xyz" target="_blank" rel="noopener"><span class="aui-brand__name">tjrb.xyz</span></a></div>
+  <nav class="s-daemons" id="daemons" data-l10n-id="shell-daemons"></nav>
   <button class="aui-btn" id="look" type="button"></button>
 </header>
-<div class="s-body">
-  <nav class="aui-nav s-rail" id="rail" data-flow="auto" data-l10n-id="shell-views"></nav>
+<div class="s-tabs">
+  <nav class="aui-nav" id="tabs" data-flow="row" data-l10n-id="shell-views"></nav>
+  <button class="aui-btn" id="plus" type="button" data-variant="quiet" data-l10n-id="shell-plus"><span class="aui-icon" data-icon="plus" aria-hidden="true"></span></button>
+</div>
   <main class="s-stage">
     <div class="aui-banner" id="problem" data-kind="warning" role="alert" hidden></div>
     <section class="aui-view aui-stack s-home" id="home">
@@ -38,13 +40,12 @@
         </form>
       </section>
       <section class="aui-panel">
-        <header class="aui-panel__head"><h2 class="aui-title-panel" data-l10n-id="shell-apps"></h2></header>
+        <header class="aui-panel__head"><h2 class="aui-title-panel" data-l10n-id="shell-apps"></h2><span class="aui-caption" id="status" role="status"></span></header>
         <div class="aui-list" id="apps" role="list"></div>
         <p class="aui-caption" id="none" data-l10n-id="shell-none" hidden></p>
       </section>
     </section>
     <div class="s-frames" id="frames" hidden></div>
   </main>
-</div>
 </body>
 </html>

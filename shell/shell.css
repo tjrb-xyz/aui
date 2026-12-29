@@ -6,18 +6,71 @@
   height: 100dvh;
   margin: 0;
 }
-.s-body {
-  display: flex;
-  flex: 1;
-  min-height: 0;
-}
-.s-rail {
+.s-bar {
   flex: none;
+}
+/* The daemons stand at the end of the bar, as status items do in a system's own top bar. */
+.s-daemons {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  margin-inline-start: auto;
+  overflow-x: auto;
+}
+.s-daemons .aui-btn {
+  flex: none;
+}
+.s-popover {
   box-sizing: border-box;
-  width: 200px;
-  padding: 8px;
-  overflow: auto;
-  border-inline-end: var(--aui-line-divider) solid var(--aui-border-subtle);
+  width: 364px;
+  max-height: calc(100dvh - 64px);
+}
+.s-popover :is(.s-line, .aui-toolbar) {
+  padding: 2px 8px 6px;
+}
+.s-popover iframe {
+  display: block;
+  width: 100%;
+  height: min(420px, 55dvh);
+  margin-bottom: 6px;
+  border: 0;
+}
+.s-tabs {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-bottom: var(--aui-line-divider) solid var(--aui-border-subtle);
+  background: var(--aui-surface);
+}
+.s-tabs .aui-nav {
+  padding-bottom: 0;
+}
+.s-tabs .aui-icon:first-child {
+  grid-area: lead;
+  margin-inline-end: 8px;
+}
+.s-tab {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.s-tab > .aui-nav__item {
+  width: auto;
+  max-width: 18em;
+}
+#plus {
+  flex: none;
+}
+#plus[aria-current] {
+  outline: var(--aui-line-outline) solid var(--aui-outline);
+  outline-offset: calc(-1 * var(--aui-line-outline));
+  background: var(--aui-row-sel-bg);
+}
+#plus:focus-visible {
+  outline: 3px solid var(--aui-focus);
+  outline-offset: 2px;
 }
 .s-stage {
   display: flex;
@@ -47,13 +100,20 @@
 .s-app [hidden] {
   display: none;
 }
-@media (max-width: 760px) {
-  .s-body {
-    flex-direction: column;
+.s-only-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* On a phone the bar stays one row: the icon carries the tjrb.xyz mark, so the name steps aside. */
+@media (max-width: 640px) {
+  .s-bar {
+    flex-wrap: nowrap;
   }
-  .s-rail {
-    width: 100%;
-    border-inline-end: 0;
-    border-bottom: var(--aui-line-divider) solid var(--aui-border-subtle);
+  .s-bar .aui-brand {
+    display: none;
   }
 }

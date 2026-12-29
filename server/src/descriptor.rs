@@ -25,10 +25,36 @@ pub struct View {
     pub width: Option<u64>,
 }
 
+/// An app has windows of its own. A daemon works behind them, and stands in the shell's top bar.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Kind {
+    App,
+    Daemon,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Health {
+    Ok,
+    Warning,
+    Off,
+}
+
+/// How it is doing, in its own words.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Status {
+    pub state: Health,
+    pub text: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Descriptor {
     pub id: String,
     pub name: String,
+    pub kind: Kind,
+    /// None when it says nothing, or something this shell doesn't know.
+    pub status: Option<Status>,
     pub version: Option<String>,
     pub summary: Option<String>,
     pub views: Vec<View>,
@@ -48,12 +74,25 @@ fn is_id(s: &str) -> bool {
     !s.is_empty() && s.len() <= 128 && s.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c))
 }
 
+fn status(answer: &Value) -> Option<Status> {
+    let v = answer.get("status")?;
+    let state = match v.get("state")?.as_str()? {
+        "ok" => Health::Ok,
+        "warning" => Health::Warning,
+        "off" => Health::Off,
+        _ => return None,
+    };
+    Some(Status { state, text: text(v, "text", 200)? })
+}
+
 /// Reads an answer from `origin`. The error is a sentence for a person.
 pub fn read(origin: &Url, answer: &Value) -> Result<Descriptor, String> {
     if answer.get("api").and_then(Value::as_str) == Some("audio-engine") {
         return Ok(Descriptor {
             id: "xyz.tjrb.audio-engine".into(),
             name: "audio-engine".into(),
+            kind: Kind::Daemon,
+            status: None,
             version: text(answer, "version", 64),
             summary: Some("The audio engine the apps on this computer share. It has no view of its own here.".into()),
             views: Vec::new(),
@@ -100,7 +139,18 @@ pub fn read(origin: &Url, answer: &Value) -> Result<Descriptor, String> {
         .take(16)
         .map(str::to_owned)
         .collect();
-    Ok(Descriptor { id, name, version: text(answer, "version", 64), summary: text(answer, "summary", 300), views, provides })
+    // A kind from a later contract is shown as an app: its views stay in reach.
+    let kind = if answer.get("kind").and_then(Value::as_str) == Some("daemon") { Kind::Daemon } else { Kind::App };
+    Ok(Descriptor {
+        id,
+        name,
+        kind,
+        status: status(answer),
+        version: text(answer, "version", 64),
+        summary: text(answer, "summary", 300),
+        views,
+        provides,
+    })
 }
 
 #[cfg(test)]
@@ -150,6 +200,21 @@ mod tests {
     #[test]
     fn audio_engine_is_known_by_its_own_answer() {
         let d = read(&origin(), &json!({"api": "audio-engine", "protocol": 1})).unwrap();
-        assert_eq!((d.provides, d.views.len()), (vec!["engine".to_string()], 0));
+        assert_eq!((d.kind, d.provides, d.views.len()), (Kind::Daemon, vec!["engine".to_string()], 0));
+    }
+
+    #[test]
+    fn a_daemon_says_how_it_is_doing() {
+        let with = |status: Value| {
+            read(&origin(), &json!({"contract": 1, "id": "a", "name": "A", "kind": "daemon", "status": status})).unwrap()
+        };
+        let d = with(json!({"state": "warning", "text": "No speakers yet."}));
+        assert_eq!((d.kind, d.status), (Kind::Daemon, Some(Status { state: Health::Warning, text: "No speakers yet.".into() })));
+        for odd in
+            [json!("ok"), json!({"state": "odd", "text": "x"}), json!({"state": "ok"}), json!({"state": "ok", "text": "a\nb"})]
+        {
+            assert_eq!(with(odd).status, None);
+        }
+        assert_eq!(read(&origin(), &json!({"contract": 1, "id": "a", "name": "A"})).unwrap().kind, Kind::App);
     }
 }

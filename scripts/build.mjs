@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Builds dist/: tokens.css and tokens.json (the themes), aui.css (the parts, in @layer aui),
-// icons.css and icons.json (the icon part's drawings and their names), tjrb-xyz.svg (the mark),
+// icons.css and icons.json (the icon part's drawings and their names), tjrb-xyz.svg (the mark), audio-shell.svg (the shell's icon),
 // fonts.css with fonts/ (the bundled faces), appearance.mjs / appearance.js and controls.mjs / controls.js.
 // `node scripts/build.mjs --check` builds in memory and fails if dist/ is out of date.
 
@@ -115,6 +115,7 @@ export function buildAll() {
     "fonts.css": buildFontsCss(),
     // The mark as a file, for a README, a plugin's window or a page that doesn't take aui.css.
     "tjrb-xyz.svg": readFileSync(join(root, "brand", "tjrb-xyz.svg"), "utf8"),
+    "audio-shell.svg": readFileSync(join(root, "brand", "audio-shell-small.svg"), "utf8"),
     "appearance.mjs": module,
     "appearance.js": classic,
     "controls.mjs": controls.module,

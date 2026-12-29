@@ -1,6 +1,6 @@
 # audio-shell: the architecture
 
-**Status:** proposed, 2026-12-29. Step 1 is built (`server/`, `shell/`, `sdk/`). The rest is a plan. The owner's words are in `DECISIONS.md`, 2026-12-29.
+**Status:** ongoing, 2026-12-29. The window, the server and the app contract are built (`server/`, `shell/`, `sdk/`). The rest is a plan. The owner's words are in `DECISIONS.md`, 2026-12-29.
 
 aui grows from a UI kit into audio-shell: one window, and one server, for the family's audio apps.
 
@@ -30,6 +30,13 @@ aui grows from a UI kit into audio-shell: one window, and one server, for the fa
 
 **Apps stay apart.** Each runs as its own process, at its own origin, under its own licence. One that stops takes nothing else down, and a page can't read another app's tokens.
 
+## The window
+
+- **The bar** works like a system's own. audio-shell stands at its start. The **daemons** stand at its end, then the Look menu. A daemon, such as dsper or audio-engine, works behind the apps. Its item shows its name, and a shape or a word when it is not simply running. Its menu holds its state, its small panel, and buttons that open its full views as tabs.
+- **The tabs** hold the apps' views, with "+" at the end. A tab on this computer shows a computer. A tab on another server names it: `la7za on studio`. The name comes from the address: the first label of a Tailscale or `.local` name, otherwise the whole host.
+- **On another device,** the shell's own computer is a server like any other, so its tabs carry its name. An app that answers only at 127.0.0.1 can't open there, and the page says so.
+- **The look** is one for everything: the kit's three skins, light or dark, temperature and contrast. It is set before the first paint and sent to every app. A computer starts in Graphite, a phone or a tablet in Sticker Deck, as in mazika.
+
 ## Rules
 
 - The server answers on this computer, and on its Tailscale address when asked. It refuses any other address until it speaks HTTPS.
@@ -38,20 +45,24 @@ aui grows from a UI kit into audio-shell: one window, and one server, for the fa
 - Being reachable gives no right to listen. Hearing a mix, hearing stems and editing a session are to be separate grants.
 - Every error reaches the person as a sentence.
 
-## Steps
+## Tracks
 
-1. **Connect and show apps.** Built.
-2. **The apps take the contract** (`sdk/CONTRACT.md`): mazika and dsper describe themselves; la7za also answers at the shared path.
-3. **Setup moves to dsper:** one wizard for inputs and outputs, opened in the shell. mazika still plays and records without dsper.
-4. **The common UI moves here,** one part at a time: the app switches to it, then deletes its own.
-5. **The shell runs things:** it starts and stops audio-engine and the local apps, and one handshake signs them in.
-6. **Remote:** HTTPS, an invitation for each person with its own grants, then a public address.
-7. **Streams:** a session's mix or chosen stems, through saqa. A browser needs a path of its own, which saqa doesn't have yet.
-8. **Shared sessions:** mazika's session protocol becomes the shell's. One host orders the edits.
-9. **A versioned copy:** the ordered edits plus audio named by its hash, kept on a server the participants choose. Each machine fetches only what it lacks.
+audio-shell is an ecosystem, not one task. Each track moves on its own, and each piece is a pull request that works by itself.
+
+| Track | Now | Next | Later |
+|---|---|---|---|
+| **Window** | tabs, "+", daemons, skins | two views side by side; "+" offers the apps it finds on this computer | an app to install, with its icon in the dock |
+| **Apps** | la7za works as it is; dsper describes itself | mazika takes the contract | one sign-in for every app |
+| **Setup** | | one wizard for inputs and outputs, in dsper, opened from the bar. mazika still plays and records without dsper | |
+| **Common UI** | the kit | mazika's and la7za's shared parts move here, one at a time: the app switches to the part, then deletes its own | |
+| **Running things** | | the shell starts and stops audio-engine and the local apps | |
+| **Remote** | this computer, and its Tailscale address | HTTPS, and an invitation for each person with its own grants | a public address |
+| **Streams** | | a browser's way to hear, which saqa doesn't have yet | a session's mix or chosen stems, through saqa |
+| **Sharing** | | mazika's session protocol becomes the shell's; one host orders the edits | a versioned copy: the ordered edits plus audio named by its hash, on a server the participants choose |
+
+What waits for what: setup waits for mazika's sound setup to merge. Sharing waits for remote. Streams can start now.
 
 ## Open
 
-- **Two of the same app.** Today an app's id can be connected once. A la7za here and a hosted one need an id for each instance in the contract.
-- **An app's own sign-in in a frame.** A remote app may ask for its token inside its view until step 5.
+- **An app's own sign-in in a frame.** A remote app may ask for its token inside its view until one sign-in exists (the Apps track). dsper asks for its link there.
 - **The name.** Classes and tokens stay `aui`: the kit keeps its name inside audio-shell, and no app has to change.

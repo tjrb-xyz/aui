@@ -4,6 +4,16 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 ---
 
+## 2026-12-29 (later)
+
+**[How does the shell's window work?]** The owner, after seeing the first version:
+
+> "The tab names should mention server name if off the local server. If locally should show local icon. SHould have also a "+" to add more apps. daemons like "dsper" should mimic almost like top status menu of an operating system. The audio-shell is rather a whole ecosystem than a single project / task to be done at once."
+
+> "The icon for the audio shell would be a wave form running from input through the screen to an output speaker. I want you to update the design UI to support themes like with la7za and mazika."
+
+So the shell has a bar like a system's own, with the daemons at its end, and a row of tabs with "+" under it. The icon is `brand/audio-shell.svg`, with the tjrb.xyz mark at its lower right as on every app's. The skins are the kit's three, for the shell and every app in it. `SHELL.md` is now a set of tracks, not one list of steps.
+
 ## 2026-12-29
 
 **[What should aui become?]** The owner, starting the audio-shell project:
