@@ -113,11 +113,14 @@ pub fn origin(typed: &str) -> Result<Url, String> {
 pub struct Apps {
     file: PathBuf,
     list: Mutex<Vec<Entry>>,
+    /// Connected by itself while no list was kept yet: dsper, whose setup is the first thing to do.
+    first: Option<Url>,
     client: reqwest::Client,
 }
 
 impl Apps {
-    pub fn open(home: &Path) -> Result<Self, String> {
+    /// `first` is the app to look for until a person has a list of their own.
+    pub fn open(home: &Path, first: Option<Url>) -> Result<Self, String> {
         let file = home.join("apps.json");
         let list = match std::fs::read(&file) {
             Ok(bytes) => serde_json::from_slice(&bytes)
@@ -134,7 +137,7 @@ impl Apps {
             .user_agent("audio-shell")
             .build()
             .map_err(|e| format!("The HTTP client didn't start: {e}."))?;
-        Ok(Self { file, list: Mutex::new(list), client })
+        Ok(Self { file, list: Mutex::new(list), first, client })
     }
 
     /// Asks an address what app is there.
@@ -189,6 +192,7 @@ impl Apps {
 
     /// Every app, each asked now, side by side.
     pub async fn all(self: &std::sync::Arc<Self>) -> Vec<Shown> {
+        self.look_for_the_first().await;
         let list = self.list.lock().await.clone();
         let asks: Vec<_> = list
             .into_iter()
@@ -205,6 +209,16 @@ impl Apps {
             }
         }
         out
+    }
+
+    /// On the first run there is no list. Once there is one, even an empty one, it is the person's.
+    async fn look_for_the_first(&self) {
+        let Some(url) = self.first.as_ref().filter(|_| !self.file.exists()) else { return };
+        match self.add(url.as_str()).await {
+            // Not there yet, or another window's question connected it a moment ago.
+            Ok(_) | Err(Refusal::Unreachable(_) | Refusal::Conflict(_)) => {}
+            Err(e) => eprintln!("audio-shelld: {url} wasn't connected: {e:?}"),
+        }
     }
 
     pub async fn add(&self, typed: &str) -> Result<Entry, Refusal> {

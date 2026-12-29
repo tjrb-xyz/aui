@@ -4,6 +4,16 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 ---
 
+## 2026-12-29 (evening)
+
+**[What do dsper, sadaf and audio-engine become in the shell?]** The owner:
+
+> "audio-engine should be part of audio-shell, and sadaf should be installed for additional features (DSP, loopback, device aggregration) but not mandatory"
+
+> "dsper is an audio shell plugin just like mazika or la7za, however, its main purpose is to control sadaf. sadaf unlike the others is daemon. daemons are audio processes running in the background"
+
+So the shell starts audio-engine and keeps it running. It stays a program of its own: this repository is public and MIT, audio-engine's licence isn't chosen, and none of its code is here. An app can name the daemons it controls, and those stand in the top bar. This replaces the earlier reading of dsper itself as a daemon. dsper's setup, where sadaf can be installed or skipped, opens on the first run.
+
 ## 2026-12-29 (later)
 
 **[How does the shell's window work?]** The owner, after seeing the first version:

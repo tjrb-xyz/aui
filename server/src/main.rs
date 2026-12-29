@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::Arc;
 
-use audio_shelld::apps::{Apps, is_tailnet};
+use audio_shelld::apps::{Apps, is_tailnet, origin};
+use audio_shelld::engine::{self, Engine};
 use audio_shelld::http::{Shell, router};
 use tokio::net::TcpListener;
 
@@ -16,22 +17,36 @@ const HELP: &str = "audio-shelld: the apps you connected, in one window
   --port PORT        8475 by default
   --listen IP        also answer at this machine's Tailscale address (100.x.y.z), for your other devices
   --allow-host NAME  another name people reach it by, such as studio.tail1234.ts.net (repeatable)
-  --home DIR         where the token and the list of apps are kept (~/.config/audio-shell)";
+  --home DIR         where the token and the list of apps are kept (~/.config/audio-shell)
+  --engine PATH      audio-engine's program, audio-engined. Without it, the one beside audio-shelld or on the
+                     PATH. audio-shell uses an engine that already runs, and starts one otherwise
+  --no-engine        never start audio-engine
+  --engine-home DIR  audio-engine's own folder, when it isn't the usual one
+  --dsper HOST:PORT  where to look for dsper on the first run (127.0.0.1:8480)";
 
 struct Options {
     port: u16,
     listen: Option<IpAddr>,
     names: Vec<String>,
     home: PathBuf,
+    engine: engine::Options,
+    dsper: String,
 }
 
 fn options(mut args: impl Iterator<Item = String>) -> Result<Option<Options>, String> {
     let (mut port, mut listen, mut names, mut home) = (8475, None, Vec::new(), None);
+    let (mut program, mut start_engine, mut engine_home) = (None, true, None);
+    let mut dsper = "127.0.0.1:8480".to_owned();
     while let Some(flag) = args.next() {
         if flag == "--help" || flag == "-h" {
             return Ok(None);
         }
-        if !["--port", "--listen", "--allow-host", "--home"].contains(&flag.as_str()) {
+        if flag == "--no-engine" {
+            start_engine = false;
+            continue;
+        }
+        let known = ["--port", "--listen", "--allow-host", "--home", "--engine", "--engine-home", "--dsper"];
+        if !known.contains(&flag.as_str()) {
             return Err(format!("{flag} is not a flag audio-shelld knows. See --help."));
         }
         let value = args.next().ok_or_else(|| format!("{flag} needs a value."))?;
@@ -48,6 +63,15 @@ fn options(mut args: impl Iterator<Item = String>) -> Result<Option<Options>, St
                 listen = Some(ip);
             }
             "--allow-host" => names.push(value.to_ascii_lowercase()),
+            "--engine" => {
+                let p = PathBuf::from(&value);
+                if !p.is_file() {
+                    return Err(format!("There is no program at {value}."));
+                }
+                program = Some(p);
+            }
+            "--engine-home" => engine_home = Some(PathBuf::from(value)),
+            "--dsper" => dsper = value,
             _ => home = Some(PathBuf::from(value)),
         }
     }
@@ -59,7 +83,12 @@ fn options(mut args: impl Iterator<Item = String>) -> Result<Option<Options>, St
             .ok_or("Neither HOME nor XDG_CONFIG_HOME is set. Give --home DIR.")?
             .join("audio-shell"),
     };
-    Ok(Some(Options { port, listen, names, home }))
+    let engine = engine::Options {
+        program: program.or_else(engine::find),
+        start: start_engine,
+        home: engine_home.or_else(engine::default_home),
+    };
+    Ok(Some(Options { port, listen, names, home, engine, dsper }))
 }
 
 /// The token in `home`, made on the first start, readable by its owner alone.
@@ -88,7 +117,7 @@ fn token(home: &Path) -> Result<String, String> {
 async fn run(o: Options) -> Result<(), String> {
     std::fs::create_dir_all(&o.home).map_err(|e| format!("{} can't be made: {e}.", o.home.display()))?;
     let token = token(&o.home)?;
-    let apps = Arc::new(Apps::open(&o.home)?);
+    let apps = Arc::new(Apps::open(&o.home, Some(origin(&o.dsper)?))?);
     let mut doors = Vec::new();
     let mut port = o.port;
     for ip in std::iter::once(IpAddr::V4(Ipv4Addr::LOCALHOST)).chain(o.listen) {
@@ -101,7 +130,8 @@ async fn run(o: Options) -> Result<(), String> {
     hosts.extend(doors.iter().map(|(_, at)| at.to_string()));
     // A name may come with a port of its own, or with none behind `tailscale serve`.
     hosts.extend(o.names.iter().flat_map(|n| [n.clone(), format!("{n}:{port}")]));
-    let shell = router(Arc::new(Shell { apps, token: token.clone(), hosts }));
+    let engine = Engine::start(o.engine)?;
+    let shell = router(Arc::new(Shell { apps, engine: engine.clone(), token: token.clone(), hosts }));
     for (_, at) in &doors {
         println!("audio-shell on http://{at}/#token={token}");
     }
@@ -110,10 +140,26 @@ async fn run(o: Options) -> Result<(), String> {
         let shell = shell.clone();
         serving.spawn(async move { axum::serve(door, shell).await });
     }
-    tokio::select! {
+    let done = tokio::select! {
         done = serving.join_next() => Err(format!("audio-shell stopped answering: {done:?}")),
-        stop = tokio::signal::ctrl_c() => stop.map_err(|e| e.to_string()),
+        stop = told_to_stop() => stop.map_err(|e| e.to_string()),
+    };
+    engine.stop().await;
+    done
+}
+
+/// Ctrl-C, or the system's own way to end a program.
+async fn told_to_stop() -> std::io::Result<()> {
+    #[cfg(unix)]
+    {
+        let mut term = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())?;
+        tokio::select! {
+            got = tokio::signal::ctrl_c() => got,
+            _ = term.recv() => Ok(()),
+        }
     }
+    #[cfg(not(unix))]
+    tokio::signal::ctrl_c().await
 }
 
 #[tokio::main]

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
-// The shell in a browser, against the real audio-shelld (cargo build first) and three stand-ins:
-// an app built on sdk/js, one that refuses to be framed, and a daemon. Run: node server/e2e/shell.mjs
+// The shell in a browser, against the real audio-shelld (cargo build first) and stand-ins: an
+// app built on sdk/js, one that refuses to be framed, a daemon, and an app whose setup waits and that
+// controls a daemon, as dsper does sadaf. Run: node server/e2e/shell.mjs
 // Needs Playwright, as the kit's browser tests do.
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,7 +49,14 @@ const shut = await standIn("xyz.test.shut", "Shut", false);
 const daemonSays = { kind: "daemon", provides: ["io"], status: { state: "warning", text: "No speakers yet." } };
 const daemon = await standIn("xyz.test.daemon", "Daemon", true, daemonSays);
 const twin = await standIn("xyz.test.open", "Open", true);
-const shell = spawn(join(root, "server", "target", "debug", "audio-shelld"), ["--port", "0", "--home", home], { stdio: ["ignore", "pipe", "inherit"] });
+const first = await standIn("xyz.test.first", "First", true, {
+  views: [{ id: "main", name: "First view", url: "/view" }, { id: "setup", name: "First setup", url: "/view?setup" }, { id: "side", name: "First panel", url: "/view?side", width: 340 }],
+  daemons: [{ id: "driver", name: "Driver", provides: ["io"], status: { state: "off", text: "Not installed." }, views: ["side", "setup"] }],
+  setup: { needed: true, view: "setup" },
+});
+mkdirSync(join(home, "engine"));
+writeFileSync(join(home, "engine", "engine.json"), JSON.stringify({ port: 1 })); // nobody answers there
+const shell = spawn(join(root, "server", "target", "debug", "audio-shelld"), ["--port", "0", "--home", home, "--no-engine", "--engine-home", join(home, "engine"), "--dsper", first.at], { stdio: ["ignore", "pipe", "inherit"] });
 let browser;
 try {
   const link = await new Promise((resolve, reject) => {
@@ -68,7 +76,24 @@ try {
 
   await page.goto("about:blank");
   await page.goto(link);
+  // The first run: the app at dsper's address is connected, and its waiting setup is in front.
+  const bar = page.getByRole("navigation", { name: "Daemons" });
+  await page.frameLocator('iframe[title="First: First setup"]').locator("#got", { hasText: '"theme"' }).waitFor();
+  const driver = bar.getByRole("button", { name: "Driver" });
+  assert.match(await driver.textContent(), /Off/);
+  await driver.click();
+  await page.getByRole("dialog", { name: "Driver" }).getByText("Not installed.").waitFor();
+  await page.getByRole("dialog", { name: "Driver" }).getByText(/Controlled by/).waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /^Close/ }).click();
+  assert.equal(await page.locator("#tabs [data-key]").count(), 1, "the setup's tab closes, the app's stays");
+  // audio-engine stands there too, minded by the shell.
+  await bar.getByRole("button", { name: "audio-engine" }).click();
+  await page.getByRole("dialog", { name: "audio-engine" }).getByText("Not running.").waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Remove: First" }).click();
   await page.getByText("No apps yet.").waitFor();
+  assert.equal(await driver.count(), 0);
   assert.equal(new URL(page.url()).hash, "", "the token leaves the address bar");
 
   // Fluent puts invisible direction marks around each value it fills in.
@@ -156,7 +181,7 @@ try {
   open.server.closeAllConnections();
   open.server.close();
   shut.server.close();
-  for (const x of [daemon, twin]) {
+  for (const x of [daemon, twin, first]) {
     x.server.closeAllConnections();
     x.server.close();
   }

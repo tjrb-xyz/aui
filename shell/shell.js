@@ -64,12 +64,16 @@ function el(tag, props = {}, ...children) {
 
 /** Loaded views by "app key/view". They stay loaded behind the others, so what plays goes on playing. */
 const frames = new Map();
-/** A daemon's views have no tab until a person opens one. */
+/** A daemon's views, and an app's setup, have no tab until one is opened. */
 const opened = new Set();
 /** What each app said last, so one that goes away for a moment keeps its place. */
 const known = new Map();
 let current = null;
 let apps = [];
+/** audio-engine as the server minds it. */
+let engine = null;
+/** Setups this page opened by itself: once each, so a person who leaves one is left alone. */
+const offered = new Set();
 
 const at = (a) => where(a.url, location.hostname);
 const said = (a) => known.get(a.key);
@@ -77,7 +81,9 @@ const isDaemon = (a) => said(a)?.kind === "daemon";
 const keyOf = (a, v) => `${a.key}/${v.id}`;
 /** A view with a width stands beside something: in a daemon's menu, or by another app's view. */
 const full = (a) => (said(a)?.views ?? []).filter((v) => v.width === null);
-const tabs = () => apps.flatMap((app) => full(app).map((view) => ({ app, view, key: keyOf(app, view) }))).filter((x) => !isDaemon(x.app) || opened.has(x.key));
+/** These open when asked for, and close again. */
+const closes = (a, v) => isDaemon(a) || said(a).setup?.view === v.id;
+const tabs = () => apps.flatMap((app) => full(app).map((view) => ({ app, view, key: keyOf(app, view) }))).filter((x) => !closes(x.app, x.view) || opened.has(x.key));
 const place = (a) => (at(a).server === null ? t("shell-here") : t("shell-on-server", { server: at(a).server }));
 
 /** The look as an app takes it: aui's settings, with what follows the system settled here. */
@@ -128,7 +134,7 @@ function openFrame(app, view, into) {
   f.timer = setTimeout(() => {
     f.silent = true;
     if (current === key) show(key);
-    if (openMenu?.app.key === app.key) drawMenu(openMenu);
+    if (openMenu?.app?.key === app.key) drawMenu(openMenu);
   }, SILENT_MS);
   frames.set(key, f);
   into.append(f.node);
@@ -180,8 +186,10 @@ function drawTabs() {
         el("span", { class: "aui-nav__meta" },
           view.name === app.name ? place(app) : server === null ? app.name : t("shell-on", { app: app.name, server }),
           ...(view.name !== app.name && server === null ? [el("span", { class: "s-only-read" }, `, ${t("shell-here")}`)] : []),
-          ...(app.app ? [] : [` · ${t("shell-away")}`])));
-      if (!isDaemon(app)) return el("div", { class: "s-tab" }, item);
+          ...(app.app ? [] : [` · ${t("shell-away")}`])),
+        ...(app.app?.status?.state === "warning" && !closes(app, view) ? [el("span", { class: "aui-nav__n s-warn" }, icon("warning"), el("span", { class: "s-only-read" }, `, ${t("shell-state-warning")}`))] : []));
+      if (app.app?.status) item.title += `\n${app.app.status.text}`;
+      if (!closes(app, view)) return el("div", { class: "s-tab" }, item);
       const close = el("button", { class: "aui-btn", "data-variant": "quiet", "data-size": "small", type: "button", "aria-label": t("shell-close-tab", { view: `${app.name}: ${view.name}` }), onclick: () => {
         closeFrame(key);
         drawTabs();
@@ -195,23 +203,51 @@ function drawTabs() {
 
 // ---------------------------------------------------------------------------------- the daemons
 
-/** One item in the top bar for each daemon, by app key: { app, button, menu, text }. */
+/**
+ * What stands in the top bar: { key, name, app, state, text, about, provides, panel, views }.
+ * audio-engine, which the shell's own server minds; each daemon an app controls; and each app that is one.
+ */
+function daemonsNow() {
+  const list = [];
+  const here = engine && at({ url: location.origin });
+  if (engine) {
+    list.push({ key: "engine", name: "audio-engine", app: null, server: here.server, state: engine.status.state, text: engine.status.text,
+      about: [here.server === null ? t("shell-here") : t("shell-on-server", { server: here.server }), engine.url?.replace("http://", ""), engine.version, engine.ours && t("shell-engine-ours")],
+      provides: ["engine"], panel: null, views: [] });
+  }
+  for (const app of apps) {
+    const s = said(app);
+    if (!s) continue;
+    const about = [place(app), app.url.replace(/\/$/, "")];
+    const all = isDaemon(app)
+      ? [{ id: "", name: app.name, status: app.app?.status, summary: s.summary, provides: s.provides, views: s.views.map((v) => v.id), about: [...about, s.version] }]
+      // The engine connected by hand, too: once is enough.
+      .filter(() => !(engine?.url && new URL(engine.url).origin === new URL(app.url).origin))
+      : s.daemons.map((d) => ({ ...d, status: app.app?.daemons.find((x) => x.id === d.id)?.status, about: [t("shell-controlled-by", { app: app.name }), ...about] }));
+    for (const d of all) {
+      const views = s.views.filter((v) => d.views.includes(v.id));
+      list.push({ key: `${app.key}#${d.id}`, name: d.name, app, server: at(app).server, state: app.app ? (d.status?.state ?? "ok") : "away",
+        text: d.status?.text ?? d.summary ?? "", about: d.about, provides: d.provides,
+        panel: views.find((v) => v.width !== null) ?? null, views: views.filter((v) => v.width === null) });
+    }
+  }
+  return list;
+}
+
+/** One item in the top bar for each, by its key: what it is now, with { button, menu, text, panelBox, viewsBox }. */
 const daemons = new Map();
 let openMenu = null;
 
 const DRAWING = { io: "speaker-high", engine: "waveform", stream: "radio", library: "books", session: "stack" };
-const stateOf = (a) => (a.app ? (a.app.status?.state ?? "ok") : "away");
 const stateWord = (state) => (state === "away" ? t("shell-away") : t(`shell-state-${state}`));
 
 function drawDaemon(d) {
-  const { app } = d;
-  const state = stateOf(app);
-  const drawing = said(app).provides.map((p) => DRAWING[p]).find(Boolean) ?? "puzzle-piece";
-  const { server } = at(app);
-  d.button.title = `${app.name}: ${app.app?.status?.text ?? app.problem ?? stateWord(state)}`;
+  const { name, state, server } = d;
+  const drawing = d.provides.map((p) => DRAWING[p]).find(Boolean) ?? "puzzle-piece";
+  d.button.title = `${name}: ${(state === "away" ? d.app.problem : d.text) || stateWord(state)}`;
   d.button.replaceChildren(
     icon(drawing),
-    server === null ? app.name : t("shell-on", { app: app.name, server }),
+    server === null ? name : t("shell-on", { app: name, server }),
     // Fine is quiet. Anything else has a shape and a word.
     ...(state === "ok" ? [] : state === "warning" ? [icon("warning")] : [el("span", { class: "aui-tag", "data-kind": "dotted" }, stateWord(state))]),
     ...(state === "off" || state === "away" ? [] : [el("span", { class: "s-only-read" }, `, ${stateWord(state)}`)]),
@@ -220,27 +256,29 @@ function drawDaemon(d) {
 }
 
 function drawMenu(d) {
-  const { app } = d;
-  const { reach, server } = at(app);
-  const about = [place(app), app.url.replace(/\/$/, ""), said(app).version].filter(Boolean).join(" · ");
-  const panel = said(app).views.find((v) => v.width !== null);
+  const { app, panel } = d;
+  const reach = !app || at(app).reach;
   const f = panel && frames.get(keyOf(app, panel));
-  const say = !app.app ? app.problem : !reach ? t("shell-only-there", { app: app.name, server }) : f?.silent ? silent(f) : null;
-  d.text.replaceChildren(
-    el("div", { class: "aui-menu__head" }, `${app.name}: ${stateWord(stateOf(app))}`),
-    el("div", { class: "s-line" }, app.app?.status?.text ?? said(app).summary ?? ""),
-    el("div", { class: "s-line aui-caption" }, about),
+  const say = d.state === "away" ? app.problem : !reach ? t("shell-only-there", { app: app.name, server: d.server }) : f?.silent ? silent(f) : null;
+  d.textBox.replaceChildren(
+    el("div", { class: "aui-menu__head" }, `${d.name}: ${stateWord(d.state)}`),
+    ...(d.text === `${stateWord(d.state)}.` ? [] : [el("div", { class: "s-line" }, d.text)]),
+    el("div", { class: "s-line aui-caption" }, d.about.filter(Boolean).join(" · ")),
     ...(say ? [el("div", { class: "s-line", role: "status" }, say)] : []),
   );
-  if (panel && reach && app.app && !f) openFrame(app, panel, d.panel);
-  d.views.replaceChildren(
-    ...full(app).map((v) => el("button", { class: "aui-btn", type: "button", onclick: () => {
-      opened.add(keyOf(app, v));
+  if (panel && reach && app.app && !f) openFrame(app, panel, d.panelBox);
+  d.viewsBox.replaceChildren(
+    ...d.views.map((v) => el("button", { class: "aui-btn", type: "button", onclick: () => {
       closeMenu();
-      drawTabs();
-      show(keyOf(app, v));
+      openView(app, v);
     } }, t("shell-open-view", { view: v.name }))),
   );
+}
+
+function openView(app, v) {
+  opened.add(keyOf(app, v));
+  drawTabs();
+  show(keyOf(app, v));
 }
 
 function openDaemon(d) {
@@ -284,29 +322,41 @@ $("daemons").addEventListener("keydown", (e) => {
 });
 
 function drawDaemons() {
+  const list = daemonsNow();
   for (const [key, d] of daemons) {
-    if (apps.some((a) => a.key === key && isDaemon(a))) continue;
+    if (list.some((x) => x.key === key)) continue;
     if (d === openMenu) closeMenu();
     d.button.remove();
     d.menu.remove();
     daemons.delete(key);
   }
-  for (const app of apps.filter(isDaemon)) {
-    let d = daemons.get(app.key);
+  for (const now of list) {
+    let d = daemons.get(now.key);
     if (!d) {
       const id = `daemon-${daemons.size}-${Date.now()}`;
-      d = { text: el("div"), panel: el("div"), views: el("div", { class: "aui-toolbar" }) };
-      d.menu = el("div", { class: "aui-menu s-popover", id, role: "dialog", "aria-label": app.name }, d.text, d.panel, d.views);
+      d = { textBox: el("div"), panelBox: el("div"), viewsBox: el("div", { class: "aui-toolbar" }) };
+      d.menu = el("div", { class: "aui-menu s-popover", id, role: "dialog", "aria-label": now.name }, d.textBox, d.panelBox, d.viewsBox);
       d.button = el("button", { class: "aui-btn", "data-variant": "quiet", type: "button", "aria-haspopup": "dialog", "aria-expanded": "false", "aria-controls": id,
         onclick: () => (d === openMenu ? closeMenu() : openDaemon(d)),
         // With one open, moving along the bar opens the next, as in a system's own bar.
         onpointerenter: (e) => e.pointerType === "mouse" && openMenu && d !== openMenu && openDaemon(d) });
-      daemons.set(app.key, d);
+      daemons.set(now.key, d);
       $("daemons").append(d.button);
       document.body.append(d.menu);
     }
-    d.app = app;
-    drawDaemon(d);
+    drawDaemon(Object.assign(d, now));
+  }
+}
+
+/** An app whose setup waits for a person gets it opened, when nothing else is in front. */
+function offerSetup() {
+  if (current !== null || document.activeElement === $("address")) return;
+  for (const app of apps) {
+    const setup = app.app?.setup;
+    const view = setup?.needed && !offered.has(app.key) && at(app).reach && app.app.views.find((v) => v.id === setup.view);
+    if (!view) continue;
+    offered.add(app.key);
+    return openView(app, view);
   }
 }
 
@@ -321,7 +371,7 @@ function drawApps() {
         el("div", { class: "aui-row__main" },
           el("div", { class: "aui-row__title" }, a.name),
           el("div", { class: "aui-row__meta" }, about),
-          el("div", { class: "aui-row__meta" }, a.problem ?? a.app.summary ?? "")),
+          el("div", { class: "aui-row__meta" }, a.problem ?? (a.app.status?.state === "warning" ? a.app.status.text : a.app.summary) ?? "")),
         el("div", { class: "aui-row__end" },
           ...(a.private ? [] : [el("span", { class: "aui-tag", "data-kind": "hazard" }, t("shell-not-private"))]),
           a.app ? el("span", { class: "aui-tag", "data-kind": "ok" }, t("shell-ready")) : el("span", { class: "aui-tag", "data-kind": "dotted" }, t("shell-away")),
@@ -333,17 +383,18 @@ function drawApps() {
 
 let drawn = null;
 async function refresh() {
-  const got = (await call("GET", "api/v1/apps")).apps;
+  const got = await call("GET", "api/v1/apps");
   // Nothing new: leave the page, and the focus in it, alone.
   if (JSON.stringify(got) === drawn) return;
   drawn = JSON.stringify(got);
-  apps = got;
+  ({ apps, engine } = got);
   for (const a of apps) if (a.app) known.set(a.key, a.app);
   for (const key of [...frames.keys()]) if (!apps.some((a) => key.startsWith(`${a.key}/`))) closeFrame(key);
   drawTabs();
   drawDaemons();
   drawApps();
   show(current);
+  offerSetup();
 }
 
 async function remove(app) {

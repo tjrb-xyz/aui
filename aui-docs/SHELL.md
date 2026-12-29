@@ -1,6 +1,6 @@
 # audio-shell: the architecture
 
-**Status:** ongoing, 2026-12-29. The window, the server and the app contract are built (`server/`, `shell/`, `sdk/`). The rest is a plan. The owner's words are in `DECISIONS.md`, 2026-12-29.
+**Status:** ongoing, 2026-12-29. The window, the server, audio-engine's upkeep and the app contract are built (`server/`, `shell/`, `sdk/`). The rest is a plan. The owner's words are in `DECISIONS.md`, 2026-12-29.
 
 aui grows from a UI kit into audio-shell: one window, and one server, for the family's audio apps.
 
@@ -22,17 +22,19 @@ aui grows from a UI kit into audio-shell: one window, and one server, for the fa
 | **The kit** (`tokens/`, `css/`, `js/`, `i18n/`) | the look, the parts, the shared words | network, storage, audio, an app's rules |
 | **The shell** (`shell/`, `server/`, `sdk/`) | the connected apps, sign-in, remote access, shared sessions | audio code, an app's data |
 | **audio-engine** | the shared audio server | app policy |
-| **dsper** | input and output setup, with its wizard, and speaker protection. It is an app in the shell | |
+| **dsper** | input and output setup, with its wizard; the control of sadaf; speaker protection. It is an app in the shell | |
+| **sadaf** | audio-engine's driver, a daemon dsper controls. Optional: it adds DSP on every output, loopback, and several devices as one | |
 | **saqa** | carrying a mix or stems to other machines | |
 | **mazika, la7za** | what makes each one itself | copies of the common parts |
 
-**The shared audio server is audio-engine.** It already has devices, sessions, recordings, tokens and a handshake. A second one here would compete for the same devices. audio-shell connects to it over its API and links none of its code.
+**The shared audio server is audio-engine.** It already has devices, sessions, recordings, tokens and a handshake. A second one here would compete for the same devices. It is part of audio-shell: the shell uses the one that already runs, or starts `audio-engined`, starts it again when it ends, and stops only one it started. It looks beside `audio-shelld`, then on the PATH, or takes `--engine PATH`. It stays a separate program: the shell links none of its code, and no sound passes through the shell.
 
 **Apps stay apart.** Each runs as its own process, at its own origin, under its own licence. One that stops takes nothing else down, and a page can't read another app's tokens.
 
 ## The window
 
-- **The bar** works like a system's own. audio-shell stands at its start. The **daemons** stand at its end, then the Look menu. A daemon, such as dsper or audio-engine, works behind the apps. Its item shows its name, and a shape or a word when it is not simply running. Its menu holds its state, its small panel, and buttons that open its full views as tabs.
+- **The bar** works like a system's own. audio-shell stands at its start. The **daemons** stand at its end, then the Look menu. A daemon is an audio process in the background, such as audio-engine, or sadaf, which dsper controls. Its item shows its name, and a shape or a word when it is not simply running. Its menu holds its state, its small panel, and buttons that open its full views as tabs.
+- **The first run** connects dsper by itself when it answers at 127.0.0.1:8480 (`--dsper`), and opens its setup. Once there is a list of apps, it is the person's: a dsper that was removed stays away.
 - **The tabs** hold the apps' views, with "+" at the end. A tab on this computer shows a computer. A tab on another server names it: `la7za on studio`. The name comes from the address: the first label of a Tailscale or `.local` name, otherwise the whole host.
 - **On another device,** the shell's own computer is a server like any other, so its tabs carry its name. An app that answers only at 127.0.0.1 can't open there, and the page says so.
 - **The look** is one for everything: the kit's three skins, light or dark, temperature and contrast. It is set before the first paint and sent to every app. A computer starts in Graphite, a phone or a tablet in Sticker Deck, as in mazika.
@@ -52,15 +54,15 @@ audio-shell is an ecosystem, not one task. Each track moves on its own, and each
 | Track | Now | Next | Later |
 |---|---|---|---|
 | **Window** | tabs, "+", daemons, skins | two views side by side; "+" offers the apps it finds on this computer | an app to install, with its icon in the dock |
-| **Apps** | la7za works as it is; dsper describes itself | mazika takes the contract | one sign-in for every app |
-| **Setup** | | one wizard for inputs and outputs, in dsper, opened from the bar. mazika still plays and records without dsper | |
+| **Apps** | la7za works as it is; dsper is an app that controls sadaf | mazika takes the contract | one sign-in for every app |
+| **Setup** | one wizard for inputs and outputs, in dsper, opened on the first run and from sadaf's menu | mazika hands its own setup over. It still plays and records without dsper | |
 | **Common UI** | the kit | mazika's and la7za's shared parts move here, one at a time: the app switches to the part, then deletes its own | |
-| **Running things** | | the shell starts and stops audio-engine and the local apps | |
+| **Running things** | the shell starts audio-engine and keeps it running | the shell starts and stops the local apps | one download with everything in it |
 | **Remote** | this computer, and its Tailscale address | HTTPS, and an invitation for each person with its own grants | a public address |
 | **Streams** | | a browser's way to hear, which saqa doesn't have yet | a session's mix or chosen stems, through saqa |
 | **Sharing** | | mazika's session protocol becomes the shell's; one host orders the edits | a versioned copy: the ordered edits plus audio named by its hash, on a server the participants choose |
 
-What waits for what: setup waits for mazika's sound setup to merge. Sharing waits for remote. Streams can start now.
+What waits for what: Sharing waits for remote. Streams can start now.
 
 ## Open
 

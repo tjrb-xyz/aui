@@ -7,7 +7,7 @@ The shared UI kit of the mazika apps: theme tokens, a framework-free set of part
 **aui is becoming audio-shell:** the same kit, plus a shell that connects the audio apps on this computer and on others and shows them in one window. [`aui-docs/SHELL.md`](aui-docs/SHELL.md) has the plan, and [`sdk/CONTRACT.md`](sdk/CONTRACT.md) says how an app joins. What runs today:
 
 ```
-cargo run --manifest-path server/Cargo.toml   # open the link it prints, then connect an app's address
+cargo run --manifest-path server/Cargo.toml -- --engine PATH/TO/audio-engined   # open the link it prints
 ```
 
 Add `-- --listen 100.x.y.z` (this machine's Tailscale address) to open it from your other devices. An app must allow the shell's address to show it; in la7za that is `host_origins` in `config.toml`, in dsper `--allow-origin`.

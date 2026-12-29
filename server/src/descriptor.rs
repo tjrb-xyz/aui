@@ -14,6 +14,7 @@ pub const CONTRACT: u64 = 1;
 pub const PATHS: &[&str] = &["/.well-known/audio-shell-app", "/.well-known/la7za", "/.well-known/audio-engine"];
 
 const MAX_VIEWS: usize = 32;
+const MAX_DAEMONS: usize = 8;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct View {
@@ -25,7 +26,7 @@ pub struct View {
     pub width: Option<u64>,
 }
 
-/// An app has windows of its own. A daemon works behind them, and stands in the shell's top bar.
+/// An app has windows of its own. A daemon is an audio process in the background, and stands in the shell's top bar.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Kind {
@@ -48,6 +49,26 @@ pub struct Status {
     pub text: String,
 }
 
+/// A daemon the app controls, such as dsper's sadaf.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Daemon {
+    pub id: String,
+    pub name: String,
+    pub status: Option<Status>,
+    pub summary: Option<String>,
+    pub provides: Vec<String>,
+    /// Ids of the app's own views that belong to it: its panel, and what its menu opens.
+    pub views: Vec<String>,
+}
+
+/// The app's first-run setup.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Setup {
+    /// It waits for a person: the shell opens it.
+    pub needed: bool,
+    pub view: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Descriptor {
     pub id: String,
@@ -60,6 +81,8 @@ pub struct Descriptor {
     pub views: Vec<View>,
     /// What it offers other apps: `library`, `io`, `engine`, `stream`, `session`.
     pub provides: Vec<String>,
+    pub daemons: Vec<Daemon>,
+    pub setup: Option<Setup>,
 }
 
 fn text(v: &Value, key: &str, max: usize) -> Option<String> {
@@ -85,6 +108,11 @@ fn status(answer: &Value) -> Option<Status> {
     Some(Status { state, text: text(v, "text", 200)? })
 }
 
+fn ids(v: &Value, key: &str, max: usize) -> Vec<String> {
+    let all = v.get(key).and_then(Value::as_array).into_iter().flatten();
+    all.filter_map(Value::as_str).filter(|s| is_id(s)).take(max).map(str::to_owned).collect()
+}
+
 /// Reads an answer from `origin`. The error is a sentence for a person.
 pub fn read(origin: &Url, answer: &Value) -> Result<Descriptor, String> {
     if answer.get("api").and_then(Value::as_str) == Some("audio-engine") {
@@ -97,6 +125,8 @@ pub fn read(origin: &Url, answer: &Value) -> Result<Descriptor, String> {
             summary: Some("The audio engine the apps on this computer share. It has no view of its own here.".into()),
             views: Vec::new(),
             provides: vec!["engine".into()],
+            daemons: Vec::new(),
+            setup: None,
         });
     }
     let contract = answer.get("contract").and_then(Value::as_u64);
@@ -129,16 +159,26 @@ pub fn read(origin: &Url, answer: &Value) -> Result<Descriptor, String> {
             width: v.get("width").and_then(Value::as_u64),
         });
     }
-    let provides = answer
-        .get("provides")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .filter(|s| is_id(s))
-        .take(16)
-        .map(str::to_owned)
-        .collect();
+    let has = |id: &str| views.iter().any(|w| w.id == id);
+    let mut daemons: Vec<Daemon> = Vec::new();
+    for v in answer.get("daemons").and_then(Value::as_array).into_iter().flatten().take(MAX_DAEMONS) {
+        let id = text(v, "id", 64).filter(|s| is_id(s)).ok_or("One of its daemons has no usable id.")?;
+        if daemons.iter().any(|d| d.id == id) {
+            return Err(format!("It has two daemons called {id}."));
+        }
+        daemons.push(Daemon {
+            name: text(v, "name", 60).unwrap_or_else(|| id.clone()),
+            id,
+            status: status(v),
+            summary: text(v, "summary", 300),
+            provides: ids(v, "provides", 16),
+            views: ids(v, "views", MAX_VIEWS).into_iter().filter(|id| has(id)).collect(),
+        });
+    }
+    let setup = answer.get("setup").and_then(|v| {
+        let view = text(v, "view", 64).filter(|id| has(id))?;
+        Some(Setup { needed: v.get("needed") == Some(&Value::Bool(true)), view })
+    });
     // A kind from a later contract is shown as an app: its views stay in reach.
     let kind = if answer.get("kind").and_then(Value::as_str) == Some("daemon") { Kind::Daemon } else { Kind::App };
     Ok(Descriptor {
@@ -149,7 +189,9 @@ pub fn read(origin: &Url, answer: &Value) -> Result<Descriptor, String> {
         version: text(answer, "version", 64),
         summary: text(answer, "summary", 300),
         views,
-        provides,
+        provides: ids(answer, "provides", 16),
+        daemons,
+        setup,
     })
 }
 
@@ -201,6 +243,26 @@ mod tests {
     fn audio_engine_is_known_by_its_own_answer() {
         let d = read(&origin(), &json!({"api": "audio-engine", "protocol": 1})).unwrap();
         assert_eq!((d.kind, d.provides, d.views.len()), (Kind::Daemon, vec!["engine".to_string()], 0));
+    }
+
+    #[test]
+    fn an_app_names_the_daemons_it_controls_and_its_setup() {
+        let with = |more: Value| {
+            let mut v = json!({"contract": 1, "id": "a", "name": "A", "views": [{"id": "main", "url": "/"}, {"id": "setup", "url": "/s"}]});
+            v.as_object_mut().unwrap().extend(more.as_object().unwrap().clone());
+            read(&origin(), &v)
+        };
+        let d = with(
+            json!({"daemons": [{"id": "sadaf", "status": {"state": "off", "text": "Not installed."}, "views": ["setup", "gone"]}],
+                            "setup": {"needed": true, "view": "setup"}}),
+        )
+        .unwrap();
+        assert_eq!((d.kind, d.daemons[0].name.as_str(), &d.daemons[0].views), (Kind::App, "sadaf", &vec!["setup".to_string()]));
+        assert_eq!(d.daemons[0].status.as_ref().unwrap().state, Health::Off);
+        assert_eq!(d.setup, Some(Setup { needed: true, view: "setup".into() }));
+        // A setup at a view it doesn't have is none.
+        assert_eq!(with(json!({"setup": {"needed": true, "view": "gone"}})).unwrap().setup, None);
+        assert!(with(json!({"daemons": [{"id": "x"}, {"id": "x"}]})).is_err());
     }
 
     #[test]

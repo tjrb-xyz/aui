@@ -6,7 +6,8 @@ use std::net::SocketAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use audio_shelld::apps::Apps;
+use audio_shelld::apps::{Apps, origin};
+use audio_shelld::engine::{Engine, Options};
 use audio_shelld::http::{Shell, router};
 use axum::response::Redirect;
 use axum::routing::get;
@@ -40,12 +41,18 @@ fn home(name: &str) -> Home {
 }
 
 async fn shell(home: &Home) -> SocketAddr {
+    shell_with(home, None, None).await.0
+}
+
+async fn shell_with(home: &Home, first: Option<SocketAddr>, program: Option<PathBuf>) -> (SocketAddr, Arc<Engine>) {
     let door = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let at = door.local_addr().unwrap();
-    let apps = Arc::new(Apps::open(&home.0).unwrap());
-    let app = router(Arc::new(Shell { apps, token: "secret".into(), hosts: vec![at.to_string()] }));
+    let first = first.map(|a| origin(&a.to_string()).unwrap());
+    let apps = Arc::new(Apps::open(&home.0, first).unwrap());
+    let engine = Engine::start(Options { program, start: true, home: Some(home.0.join("engine")) }).unwrap();
+    let app = router(Arc::new(Shell { apps, engine: engine.clone(), token: "secret".into(), hosts: vec![at.to_string()] }));
     tokio::spawn(async move { axum::serve(door, app).await });
-    at
+    (at, engine)
 }
 
 async fn call(at: SocketAddr, method: Method, path: &str, head: &[(&str, &str)], body: Option<Value>) -> (StatusCode, Value) {
@@ -143,4 +150,78 @@ async fn the_door() {
         assert_eq!(get(vec![], open).await, StatusCode::OK, "{open}");
     }
     assert_eq!(get(vec![], "/aui/../server/Cargo.toml").await, StatusCode::NOT_FOUND);
+}
+
+#[tokio::test]
+async fn the_first_run_connects_dsper_and_a_person_can_send_it_away() {
+    let home = home("first");
+    let dsper = serve(stand_in("xyz.tjrb.dsper")).await;
+    let (at, _) = shell_with(&home, Some(dsper), None).await;
+    let list = async || call(at, Method::GET, "/api/v1/apps", &[TOKEN], None).await.1["apps"].clone();
+    let key = list().await[0]["key"].as_str().unwrap().to_owned();
+    assert_eq!(call(at, Method::DELETE, &format!("/api/v1/apps/{key}"), &[TOKEN], None).await.0, StatusCode::NO_CONTENT);
+    assert_eq!(list().await, json!([]), "it doesn't come back");
+}
+
+/// Asks until the engine's part of the answer is as `ok` wants.
+async fn engine_until(at: SocketAddr, ok: impl Fn(&Value) -> bool) -> Value {
+    let mut last = Value::Null;
+    for _ in 0..100 {
+        last = call(at, Method::GET, "/api/v1/apps", &[TOKEN], None).await.1["engine"].clone();
+        if ok(&last) {
+            return last;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    unreachable!("the engine stayed at {last}")
+}
+
+fn wrote_port(home: &Home, at: SocketAddr) {
+    std::fs::create_dir_all(home.0.join("engine")).unwrap();
+    std::fs::write(home.0.join("engine/engine.json"), json!({"port": at.port()}).to_string()).unwrap();
+}
+
+#[tokio::test]
+async fn an_engine_that_runs_already_is_used_and_not_started() {
+    let home = home("engine-runs");
+    let says = || async { Json(json!({"api": "audio-engine", "version": "0.9"})) };
+    wrote_port(&home, serve(Router::new().route("/.well-known/audio-engine", get(says))).await);
+    let (at, engine) = shell_with(&home, None, Some("/no/such/program".into())).await;
+    let e = engine_until(at, |e| e["url"].is_string()).await;
+    assert_eq!((&e["version"], &e["ours"], &e["status"]["state"]), (&json!("0.9"), &json!(false), &json!("ok")));
+    engine.stop().await;
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn the_engine_is_started_and_told_to_stop_and_a_failure_says_why() {
+    use std::os::unix::fs::PermissionsExt;
+    let home = home("engine-starts");
+    // Nothing answers at the port it wrote down before.
+    let gone = TcpListener::bind("127.0.0.1:0").await.unwrap().local_addr().unwrap();
+    wrote_port(&home, gone);
+    let script = |name: &str, body: &str| {
+        let p = home.0.join(name);
+        std::fs::write(&p, format!("#!/bin/sh\n{body}")).unwrap();
+        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        p
+    };
+    let told = home.0.join("told");
+    let good = script("good", &format!("trap 'echo \"$*\" > {}; exit 0' INT\nwhile :; do sleep 0.05; done", told.display()));
+    let (at, engine) = shell_with(&home, None, Some(good)).await;
+    let e = engine_until(at, |e| e["ours"] == true).await;
+    assert_eq!(e["status"]["text"], "Starting…");
+    engine.stop().await;
+    let args = std::fs::read_to_string(told).unwrap();
+    assert!(args.starts_with("serve --home "), "{args}");
+
+    let bad = script("bad", "echo 'audio-engined: the port is taken' >&2\nexit 3");
+    let (at, engine) = shell_with(&home, None, Some(bad)).await;
+    let e = engine_until(at, |e| e["status"]["state"] == "warning").await;
+    assert!(e["status"]["text"].as_str().unwrap().contains("the port is taken"), "{e}");
+    engine.stop().await;
+
+    let (at, _) = shell_with(&home, None, None).await;
+    let e = engine_until(at, |e| e["status"]["state"] == "warning").await;
+    assert!(e["status"]["text"].as_str().unwrap().contains("--engine PATH"), "{e}");
 }

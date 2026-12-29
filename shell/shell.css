@@ -47,9 +47,12 @@
 .s-tabs .aui-nav {
   padding-bottom: 0;
 }
-.s-tabs .aui-icon:first-child {
+.s-tabs .aui-nav__item > .aui-icon:first-child {
   grid-area: lead;
   margin-inline-end: 8px;
+}
+.s-warn {
+  margin-inline-start: 8px;
 }
 .s-tab {
   display: flex;

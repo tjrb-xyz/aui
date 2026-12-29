@@ -17,12 +17,14 @@ use subtle::ConstantTimeEq;
 
 use crate::apps::{Apps, Refusal};
 use crate::descriptor::CONTRACT;
+use crate::engine::Engine;
 
 static PAGE: Dir = include_dir!("$CARGO_MANIFEST_DIR/../shell");
 static KIT: Dir = include_dir!("$CARGO_MANIFEST_DIR/../dist");
 
 pub struct Shell {
     pub apps: Arc<Apps>,
+    pub engine: Arc<Engine>,
     pub token: String,
     /// The `host:port` values a request may name, in lower case.
     pub hosts: Vec<String>,
@@ -99,7 +101,7 @@ async fn well_known() -> impl IntoResponse {
 }
 
 async fn apps(State(s): State<Arc<Shell>>) -> impl IntoResponse {
-    Json(json!({"apps": s.apps.all().await}))
+    Json(json!({"apps": s.apps.all().await, "engine": s.engine.now()}))
 }
 
 #[derive(Deserialize)]
