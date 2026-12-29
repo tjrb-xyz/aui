@@ -13,7 +13,7 @@ use tokio::net::TcpListener;
 
 const HELP: &str = "audio-shelld: the apps you connected, in one window
 
-  --port PORT        8470 by default
+  --port PORT        8475 by default
   --listen IP        also answer at this machine's Tailscale address (100.x.y.z), for your other devices
   --allow-host NAME  another name people reach it by, such as studio.tail1234.ts.net (repeatable)
   --home DIR         where the token and the list of apps are kept (~/.config/audio-shell)";
@@ -26,7 +26,7 @@ struct Options {
 }
 
 fn options(mut args: impl Iterator<Item = String>) -> Result<Option<Options>, String> {
-    let (mut port, mut listen, mut names, mut home) = (8470, None, Vec::new(), None);
+    let (mut port, mut listen, mut names, mut home) = (8475, None, Vec::new(), None);
     while let Some(flag) = args.next() {
         if flag == "--help" || flag == "-h" {
             return Ok(None);

@@ -34,7 +34,7 @@ audio-shell also asks `/.well-known/la7za` and `/.well-known/audio-engine`, the 
 
 ## 2. Let the shell show you
 
-Send `Content-Security-Policy: frame-ancestors 'self' <origins>` with the shell's address among the origins, such as `http://127.0.0.1:8470`. A person adds it once, in the app's own settings. Without it the browser leaves the window empty.
+Send `Content-Security-Policy: frame-ancestors 'self' <origins>` with the shell's address among the origins, such as `http://127.0.0.1:8475`. A person adds it once, in the app's own settings. Without it the browser leaves the window empty.
 
 ## 3. Talk to the shell
 
