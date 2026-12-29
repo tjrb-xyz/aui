@@ -129,7 +129,7 @@ This repository is public. What is private to an app (its licences, ids, release
 | `version` | Three numbers, or `{"file": "Cargo.toml"}` / `{"file": "package.json"}` so it stands in one place |
 | `server.build` | Commands that build the server, each a list of words. They run in the app's folder, without a shell |
 | `server.program` | Where the program is after that. It has to start by itself, with nothing beside it that isn't in `server.files` |
-| `server.files` | What it needs beside the program: `{"ui": "dist"}` puts `dist` at `{files}/ui` |
+| `server.files` | What it needs beside the program: `{"ui": "dist"}` puts `dist` at `{files}/ui`. Another program goes the same way ("An app that needs another program", below) |
 | `server.run` | The words that start it. `{port}` is its port and `{files}` its files. **It must listen on `127.0.0.1` alone** |
 | `server.share` | Words added when it is shared: `{address}` is each address to answer at too |
 | `server.port` | Its usual port. Each app has its own |
@@ -233,6 +233,18 @@ la7za was the first app, and the toolbox was shaped on it. mazika, the second, n
 - **A path with a `#`**, above.
 
 What the app had to change was small: one route, one header, one way to start, and one file for its page.
+
+### An app that needs another program
+
+mazika needs audio-engine to run. In audio-shell somebody looks after that one already. In mazika's own window nobody did, so its server does now:
+
+- **Carry it in `server.files`**, and give the server its path in `server.run`: `"--engine", "{files}/audio-engined"`. Every program in there is signed with the app.
+- **Ask first.** The other program may run already, started by a person or by audio-shell. Use that one, and never stop it. Stop only the one you started.
+- **Start it after the server has its own port.** A second copy of the server gets none, ends, and must not have started anything.
+- **`AUDIO_SHELL_ORIGINS` says that audio-shell started the server.** Leave a shared program to audio-shell then: two that look after it start it twice.
+- **One that doesn't answer may be saving.** Started again in that moment, there are two on the same files, and the first one deletes the address the second wrote. See whether its process is still there before you start another.
+- **Give it time to end.** A window waits 5 s for the server and then ends it by force. Ask the other program to stop at once, so that it finishes by itself even then.
+- On a Mac the microphone is asked for in the name of the app whose window it is, also for a program that its server started. Not tried yet.
 
 ### Taking over from an older plugin
 

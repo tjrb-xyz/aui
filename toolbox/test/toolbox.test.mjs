@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
 
-import { describe, formats, makePackage, places, put } from "../build.mjs";
+import { describe, formats, machO, makePackage, places, put } from "../build.mjs";
 import { load, packaged, read } from "../manifest.mjs";
 import { connectShell, nativeWindow } from "../../sdk/js/audio-shell.mjs";
 
@@ -146,6 +146,18 @@ function nativePage(href = "http://127.0.0.1:7990/", more = {}) {
   vm.runInContext(readFileSync(join(here, "../juce/page/bridge.js"), "utf8").replace("__AT__", JSON.stringify(at)), context);
   return { win: context, sent, clicks, complaints, tell: (m) => tell(m) };
 }
+
+test("every program a package brings along is found, to be signed", () => {
+  const folder = mkdtempSync(join(tmpdir(), "programs-"));
+  mkdirSync(join(folder, "files/ui"), { recursive: true });
+  const arm = Buffer.from("cffaedfe0c000001", "hex");
+  writeFileSync(join(folder, "server"), arm);
+  writeFileSync(join(folder, "files/helper"), arm);
+  writeFileSync(join(folder, "files/ui/index.html"), "<title>x</title>");
+  writeFileSync(join(folder, "files/ui/empty"), "");
+  assert.deepEqual(machO(folder), [join(folder, "files/helper"), join(folder, "server")]);
+  rmSync(folder, { recursive: true });
+});
 
 test("in a native window the SDK talks to the window", () => {
   const p = nativePage();

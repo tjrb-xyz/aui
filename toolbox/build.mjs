@@ -7,7 +7,7 @@
 //                          [--juce DIR] [--sign IDENTITY] [--install] [--check] [--quick]
 
 import { spawnSync } from "node:child_process";
-import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, closeSync, cpSync, existsSync, mkdirSync, openSync, readdirSync, readSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -111,6 +111,25 @@ function sign(what, identity, ...more) {
   run(["codesign", "--force", "--sign", identity, ...real, ...more, what]);
 }
 
+/** A Mac's programs and libraries in a folder: the server, and any other program it brings along. */
+export function machO(folder) {
+  const starts = new Set(["cffaedfe", "cefaedfe", "cafebabe", "cafebabf"]);
+  return readdirSync(folder, { recursive: true, withFileTypes: true })
+    .filter((f) => f.isFile())
+    .map((f) => join(f.parentPath, f.name))
+    .filter((path) => {
+      const first = Buffer.alloc(4);
+      const file = openSync(path, "r");
+      try {
+        readSync(file, first, 0, 4, 0);
+      } finally {
+        closeSync(file);
+      }
+      return starts.has(first.toString("hex"));
+    })
+    .sort();
+}
+
 function juce(app, folder, want, out, options) {
   const work = join(out, "work");
   const packageJson = join(work, "package.json");
@@ -141,8 +160,11 @@ function juce(app, folder, want, out, options) {
     const carried = mac ? join(made.app, "Contents/Resources/package") : join(out, app.name, "package");
     put(join(out, app.id), carried);
     if (mac) {
-      sign(join(carried, "bin", packaged(app).server.program), options.sign);
-      sign(made.app, options.sign, "--entitlements", join(here, "juce", "app.entitlements"));
+      // Each program by itself, before the app around them. The one that hears an input needs the right to,
+      // and that may be any of them.
+      const rights = ["--entitlements", join(here, "juce", "app.entitlements")];
+      for (const program of machO(carried)) sign(program, options.sign, ...rights);
+      sign(made.app, options.sign, ...rights);
     }
   }
   for (const [format, folderName, ending] of [["vst3", "VST3", ".vst3"], ["au", "AU", ".component"]]) {
