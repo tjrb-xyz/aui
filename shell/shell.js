@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // The shell's page: a place in the app bar for each view of the apps a person connected, the daemons in the top bar,
-// and each open view in a frame of its own. An app's page is another program's: it gets the look, and nothing else.
+// and each open view in a frame of its own. An app's page is another program's: it gets the look, its own app's token
+// when audio-shell runs that app, and nothing else.
 
 import { where } from "./where.mjs";
 
@@ -107,6 +108,12 @@ function sendLook(f) {
 }
 auiAppearance.watch(() => frames.forEach(sendLook));
 
+/** The server gives a token only for an app it runs, and only to a person on the same computer. */
+function sendToken(f) {
+  const token = apps.find((a) => a.key === f.app.key)?.token;
+  if (token) f.node.contentWindow?.postMessage({ type: "app.token", token }, f.origin);
+}
+
 addEventListener("message", (e) => {
   const f = [...frames.values()].find((x) => x.node.contentWindow === e.source);
   if (!f || e.origin !== f.origin) return;
@@ -116,6 +123,7 @@ addEventListener("message", (e) => {
     f.silent = false;
     clearTimeout(f.timer);
     sendLook(f);
+    sendToken(f);
     if (current === f.key) problem(null);
   }
 });

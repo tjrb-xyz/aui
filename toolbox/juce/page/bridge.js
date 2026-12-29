@@ -70,13 +70,13 @@
       name ||= /filename="?([^";]+)"?/.exec(answer.headers.get("content-disposition") ?? "")?.[1] || a.pathname.split("/").at(-1);
       from = await answer.blob();
     }
-    if (from.size > MOST) throw new Error("the file is too large to save from here");
+    if (from.size > MOST) throw new Error("it is larger than 256 MB. Open the app in a browser to save it");
     const bytes = new Uint8Array(await from.arrayBuffer());
     let s = "";
     for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
     send({ type: "page.save", name: name || "download", data: btoa(s) });
   }
-  const saving = (a) => save(a).catch((e) => console.error("audio-shell: a file wasn't saved:", e.message));
+  const saving = (a) => save(a).catch((e) => send({ type: "page.problem", text: `${a.download || "The file"} wasn't saved: ${e.message}.` }));
   addEventListener("click", (e) => {
     const a = e.target instanceof Element ? e.target.closest("a[href][download]") : null;
     if (!a || e.defaultPrevented || !saves(a)) return;

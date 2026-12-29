@@ -47,6 +47,8 @@ struct Package {
     words: Vec<String>,
     port: u16,
     shared: bool,
+    /// Where its server keeps the token its own page needs.
+    token_file: Option<PathBuf>,
     /// When its description was written: a newer one is an update.
     written: SystemTime,
 }
@@ -67,6 +69,8 @@ pub struct Running {
     pub ours: bool,
     /// Why it doesn't answer.
     pub problem: Option<String>,
+    /// The token its own page needs, for a person on this computer alone.
+    pub token: Option<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -97,6 +101,31 @@ fn line(v: &Value, key: &str, max: usize) -> Option<String> {
 
 fn words(v: &Value, key: &str) -> Option<Vec<String>> {
     v.get(key)?.as_array()?.iter().map(|w| w.as_str().map(str::to_owned)).collect()
+}
+
+/// `{data}/…` or `{config}/…`: where a program keeps its files on this system. The toolbox's windows read the
+/// same (toolbox/juce/src/Server.cpp).
+fn place(said: &str) -> Option<PathBuf> {
+    let (root, rest) = said.strip_prefix('{')?.split_once("}/")?;
+    let plain = Path::new(rest).components().all(|c| matches!(c, std::path::Component::Normal(_)));
+    let home = PathBuf::from(std::env::var_os("HOME")?);
+    let xdg = |name: &str, otherwise: &str| {
+        std::env::var_os(name).map(PathBuf::from).filter(|p| p.is_absolute()).unwrap_or_else(|| home.join(otherwise))
+    };
+    let root = match root {
+        "data" | "config" if cfg!(target_os = "macos") => home.join("Library/Application Support"),
+        "data" => xdg("XDG_DATA_HOME", ".local/share"),
+        "config" => xdg("XDG_CONFIG_HOME", ".config"),
+        _ => return None,
+    };
+    plain.then(|| root.join(rest))
+}
+
+/// None when there is no token, or none that can be one: the app's page then says what it misses.
+fn token_in(file: &Path) -> Option<String> {
+    let text = std::fs::read_to_string(file).ok()?;
+    let t = text.trim();
+    (!t.is_empty() && t.len() <= 4096).then(|| t.to_owned())
 }
 
 /// Reads one package. The error is a sentence, for the shell's own output.
@@ -131,12 +160,16 @@ fn read(folder: &Path, share: Option<IpAddr>) -> Result<Package, String> {
         all.extend(more);
         shared = true;
     }
+    let token_file = match line(server, "token_file", 200) {
+        Some(t) => Some(place(&t).ok_or_else(|| say("has no usable token_file."))?),
+        None => None,
+    };
     let files = folder.join("files");
     let address = share.map(|ip| ip.to_string()).unwrap_or_default();
     for w in &mut all {
         *w = w.replace("{port}", &port.to_string()).replace("{address}", &address).replace("{files}", &files.to_string_lossy());
     }
-    Ok(Package { id, name, summary: line(&v, "summary", 300), program, words: all, port, shared, written })
+    Ok(Package { id, name, summary: line(&v, "summary", 300), program, words: all, port, shared, token_file, written })
 }
 
 impl Runner {
@@ -171,7 +204,8 @@ impl Runner {
                 shared.map_or_else(|| "127.0.0.1".to_owned(), |ip| if ip.is_ipv6() { format!("[{ip}]") } else { ip.to_string() });
             let Ok(url) = origin(&format!("{host}:{}", p.port)) else { continue };
             let entry = Entry { id: p.id.clone(), url: url.into(), name: p.name.clone() };
-            out.push(Running { entry, ours: how.ours, problem: how.problem });
+            let token = p.token_file.as_deref().filter(|_| !away).and_then(token_in);
+            out.push(Running { entry, ours: how.ours, problem: how.problem, token });
         }
         out
     }

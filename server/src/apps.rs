@@ -67,6 +67,9 @@ pub struct Shown {
     pub app: Option<Descriptor>,
     /// Why `app` is missing, as a sentence.
     pub problem: Option<String>,
+    /// The token the app's own page needs. The shell's page hands it to that page and to no other.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub token: Option<String>,
 }
 
 #[derive(Debug, PartialEq)]
@@ -219,6 +222,7 @@ impl Apps {
             ours: false,
             app,
             problem,
+            token: None,
         }
     }
 
@@ -235,7 +239,9 @@ impl Apps {
                 let shown = apps.show(r.entry).await;
                 // The runner knows more about why than "nothing answered".
                 let problem = if shown.app.is_none() { r.problem.or(shown.problem) } else { None };
-                Shown { packaged: true, ours: r.ours, problem, ..shown }
+                // Only for the app itself: another program at its port gets nothing.
+                let token = r.token.filter(|_| shown.app.is_some());
+                Shown { packaged: true, ours: r.ours, problem, token, ..shown }
             }));
         }
         for e in list {

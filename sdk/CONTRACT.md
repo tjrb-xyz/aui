@@ -56,6 +56,7 @@ When audio-shell starts the app itself, it puts its own addresses in the environ
 |---|---|---|
 | app | `{type: "app.ready", app, contract: 1, view}` | The view is up. Without it, audio-shell says after 6 s that the app may not allow it. |
 | shell | `{type: "ui.tokens", theme, mode, tint, contrast}` | The look, after `app.ready` and on each change. aui's `applyHostTokens` takes it. |
+| shell | `{type: "app.token", token}` | The token the app's server keeps for its own page (`server.token_file` in audio-shell.json), after `app.ready`. Only for an app audio-shell runs, and only when the person is on the same computer. Anywhere else, the app's own way in decides. |
 
 The frame is sandboxed: scripts, forms, pop-ups and downloads work, and moving the shell's own window does not. Only an app on this computer may ask for the microphone and MIDI, and the browser still asks the person.
 
@@ -81,6 +82,7 @@ aui's toolbox makes a standalone app, a VST3 and an AU from the same page (`tool
 | both | `{type: "app.sound", body}` | Between the page and the app's own sound. `body` is the app's to choose. |
 | page | `{type: "page.open", url}` | Opens an address in the person's browser. Links to other sites do this by themselves. |
 | page | `{type: "page.save", name, data}` | Asks where to keep a file, given as base64. Links with `download` do this by themselves. |
+| page | `{type: "page.problem", text}` | Shows a sentence in a box of the system's own, for what the page can't show itself. |
 | page | `{type: "server.choose"}` | Shows where a person can pick another server for this window. |
 
 Ignore a message you don't know: more will come.

@@ -70,6 +70,8 @@ void Editor::hear (const juce::var& m)
     }
     else if (type == "page.save")
         save (m["name"].toString(), m["data"].toString());
+    else if (type == "page.problem")
+        juce::NativeMessageBox::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, APP_NAME, m["text"].toString().substring (0, 500));
     else if (type == "server.choose")
         juce::MessageManager::callAsync ([self = juce::Component::SafePointer<Editor> (this)]
         {

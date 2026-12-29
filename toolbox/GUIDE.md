@@ -62,13 +62,13 @@ audio-shell starts the server with its own addresses in `AUDIO_SHELL_ORIGINS`, s
 Use `sdk/js/audio-shell.mjs`, or do the same by hand:
 
 - `connectShell({app, view, onTokens, onMessage})` sends `app.ready` and hears the rest. It works in audio-shell's frame and in a window the toolbox made. In a browser it returns null.
-- In a window or a plugin there is `window.audioShell` (`sdk/CONTRACT.md` §4). If the server asks its own page for a token, take `audioShell.token`.
+- In a window or a plugin there is `window.audioShell` (`sdk/CONTRACT.md` §4). If the server asks its own page for a token, take `audioShell.token`. In audio-shell the same token comes as `{type: "app.token", token}`, right after `app.ready`. Both need `server.token_file` (step 5).
 
 ### 4. The page does without what a plugin's window doesn't have
 
 - **Replace `alert()`, `confirm()` and `prompt()`** with a `<dialog>`. On a Mac they show nothing in here: `confirm()` answers "no" and `prompt()` answers null at once.
-- Downloads work as links with `download`, also from `blob:` and `data:`. The window asks where to put the file.
-- Links to other sites and `window.open` go to the person's browser.
+- Downloads work as links with `download`, also from `blob:` and `data:`, up to 256 MB. The window asks where to put the file.
+- Links to other sites and `window.open` go to the person's browser. `window.open` returns nothing here, so a page that opens an empty tab and fills it later sends `{type: "page.open", url}` in its place.
 
 *Try it:* search the app's scripts for the three words. A test that keeps them out is worth having.
 

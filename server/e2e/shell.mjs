@@ -69,8 +69,14 @@ execFileSync(process.execPath, [join(root, "toolbox/example/prepare.mjs")]);
 const example = join(root, "toolbox/example");
 const beep = load(example).app;
 beep.server.port = beepPort;
+// Its server asks for no token. This is here to see who is given one.
+beep.server.token_file = "{data}/beep/token";
+const data = join(home, "data");
+mkdirSync(join(data, "beep"), { recursive: true });
+writeFileSync(join(data, "beep", "token"), "beep's own\n");
 
-const shell = spawn(join(root, "server", "target", "debug", "audio-shelld"), ["--port", "0", "--home", home, "--no-engine", "--engine-home", join(home, "engine"), "--dsper", first.at], { stdio: ["ignore", "pipe", "inherit"] });
+const shell = spawn(join(root, "server", "target", "debug", "audio-shelld"), ["--port", "0", "--home", home, "--no-engine", "--engine-home", join(home, "engine"), "--dsper", first.at],
+  { stdio: ["ignore", "pipe", "inherit"], env: { ...process.env, XDG_DATA_HOME: data } });
 let browser;
 try {
   const link = await new Promise((resolve, reject) => {
@@ -83,6 +89,9 @@ try {
   page.setDefaultTimeout(10000);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => addEventListener("message", (e) => {
+    if (e.data?.type === "app.token") globalThis.givenToken = e.data.token;
+  }));
 
   // Without the link's token, the page says how to get in.
   await page.goto(new URL("/", link).href);
@@ -210,6 +219,12 @@ try {
   const beeps = page.frameLocator('iframe[title="Beep: Beep"]');
   await beeps.getByText("In audio-shell.").waitFor();
   await beeps.locator('html[data-theme="pip"]').waitFor();
+  // An app audio-shell runs is given the token of its own server, and nobody else is.
+  if (process.platform === "linux") {
+    const token = (at) => page.frames().find((f) => f.url().startsWith(`http://${at}/`)).evaluate(() => globalThis.givenToken);
+    assert.equal(await token(`127.0.0.1:${beepPort}`), "beep's own");
+    assert.equal(await token(open.at), undefined);
+  }
   const answers = () => fetch(`http://127.0.0.1:${beepPort}/`).then((r) => r.ok, () => false);
   assert.ok(await answers());
   await page.getByRole("button", { name: "Add an app" }).click();

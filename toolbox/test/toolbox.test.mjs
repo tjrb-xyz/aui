@@ -213,6 +213,7 @@ test("a file to keep goes to the window, which asks where to put it", async () =
   ]);
   await keep("http://127.0.0.1:7990/gone", "x");
   await settled();
-  assert.equal(p.sent.length, 4);
-  assert.match(p.complaints.at(-1), /answered 404/);
+  assert.equal(p.sent.length, 5);
+  assert.equal(p.sent.at(-1)[1].m.type, "page.problem", "a person is told when it isn't kept");
+  assert.match(p.sent.at(-1)[1].m.text, /^x wasn't saved: .*answered 404\.$/);
 });

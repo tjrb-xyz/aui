@@ -361,3 +361,47 @@ async fn a_program_that_is_not_the_app_at_its_port_is_named_and_left_alone() {
     assert_eq!(got["apps"][0]["problem"], format!("xyz.test.other is at port {}, which Kept needs.", other.port()));
     assert_eq!(got["apps"][0]["ours"], false);
 }
+
+/// A person on another device reaches the shell by another name, and is given no app's token.
+#[tokio::test]
+async fn the_token_of_an_apps_own_page_is_for_a_person_here() {
+    let home = home("package-token");
+    let kept = serve(stand_in("xyz.test.kept")).await;
+    let to = home.0.join("packages/xyz.test.kept");
+    std::fs::create_dir_all(to.join("bin")).unwrap();
+    std::fs::write(to.join("bin/serve"), "").unwrap();
+    // The one place a test can keep it, without changing the variables every other test reads too.
+    let name = format!("audio-shell-test-{}", std::process::id());
+    let user = PathBuf::from(std::env::var_os("HOME").unwrap());
+    let folder = if cfg!(target_os = "macos") {
+        user.join("Library/Application Support")
+    } else {
+        std::env::var_os("XDG_DATA_HOME").map_or(user.join(".local/share"), PathBuf::from)
+    };
+    std::fs::create_dir_all(&folder).unwrap();
+    let file = folder.join(&name);
+    std::fs::write(&file, " its own \n").unwrap();
+    let about = |token_file: &str| {
+        let about = json!({"audio_shell": 1, "id": "xyz.test.kept", "name": "Kept",
+            "server": {"program": "serve", "run": [], "port": kept.port(), "token_file": token_file}});
+        std::fs::write(to.join("audio-shell.json"), about.to_string()).unwrap();
+    };
+    about(&format!("{{data}}/{name}"));
+    let door = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let at = door.local_addr().unwrap();
+    let apps = Arc::new(Apps::open(&home.0, None).unwrap());
+    let engine = Engine::start(Options { program: None, start: true, home: Some(home.0.join("engine")) }).unwrap();
+    let runner = runner(&home, &apps);
+    let hosts = vec![at.to_string(), "studio.ts.net".into()];
+    let app = router(Arc::new(Shell { apps, engine, runner, token: "secret".into(), hosts }));
+    tokio::spawn(async move { axum::serve(door, app).await });
+
+    let got = list_until(at, |v| v["apps"][0]["app"].is_object()).await;
+    let there = call(at, Method::GET, "/api/v1/apps", &[TOKEN, ("host", "studio.ts.net")], None).await.1;
+    std::fs::remove_file(&file).unwrap();
+    assert_eq!(got["apps"][0]["token"], "its own");
+    assert_eq!((&there["apps"][0]["id"], there["apps"][0].get("token")), (&json!("xyz.test.kept"), None));
+    // A place outside the two folders is no place.
+    about("{data}/../../etc/passwd");
+    list_until(at, |v| v["apps"].as_array().is_some_and(Vec::is_empty)).await;
+}
