@@ -216,6 +216,7 @@ What was learnt on the way, with the reason, so nobody has to find it again.
 
 - Link-time optimisation takes most of the time of a build. `--quick` leaves it out, and `ccache` helps with the rest (`CMAKE_CXX_COMPILER_LAUNCHER=ccache`).
 - JUCE puts names into C++ text. Quotes, `$` or letters outside ASCII break that in ways that are hard to read, so the description refuses them with a sentence.
+- **macOS only knows installed AUs.** Opening one from a build folder fails, though its file is read. The check host registers it for itself first (`AudioComponentRegister`), so nothing has to be installed to test it.
 - `setResizeLimits` resizes the window at once, and that overwrote the size a project had saved. The editor reads the saved size first.
 
 ### Taking over from an older plugin

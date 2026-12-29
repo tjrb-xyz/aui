@@ -9,8 +9,48 @@
 
 #include <iostream>
 
+#if JUCE_MAC
+ #include <AudioToolbox/AudioToolbox.h>
+#endif
+
 namespace
 {
+
+#if JUCE_MAC
+/** macOS knows only the AUs that are installed. This tells it of one that isn't, for this program alone. */
+bool introduce (const juce::File& component)
+{
+    const auto path = component.getFullPathName().toCFString();
+    const auto url = CFURLCreateWithFileSystemPath (nullptr, path, kCFURLPOSIXPathStyle, true);
+    CFRelease (path);
+    if (url == nullptr)
+        return false;
+    const auto bundle = CFBundleCreate (nullptr, url); // kept: the plugin's code is in it
+    CFRelease (url);
+    if (bundle == nullptr)
+        return false;
+    const auto list = static_cast<CFArrayRef> (CFBundleGetValueForInfoDictionaryKey (bundle, CFSTR ("AudioComponents")));
+    if (list == nullptr || CFArrayGetCount (list) == 0)
+        return false;
+    const auto about = static_cast<CFDictionaryRef> (CFArrayGetValueAtIndex (list, 0));
+    const auto text = [about] (CFStringRef key) { return static_cast<CFStringRef> (CFDictionaryGetValue (about, key)); };
+    const auto code = [&text] (CFStringRef key) -> OSType
+    {
+        const auto four = text (key) != nullptr ? juce::String::fromCFString (text (key)) : juce::String();
+        OSType n = 0;
+        for (int i = 0; i < 4; ++i)
+            n = (n << 8) | (OSType) (four[i] & 0xff);
+        return n;
+    };
+    if (text (CFSTR ("factoryFunction")) == nullptr || text (CFSTR ("name")) == nullptr)
+        return false;
+    const auto factory = reinterpret_cast<AudioComponentFactoryFunction> (CFBundleGetFunctionPointerForName (bundle, text (CFSTR ("factoryFunction"))));
+    if (factory == nullptr)
+        return false;
+    const AudioComponentDescription d { code (CFSTR ("type")), code (CFSTR ("subtype")), code (CFSTR ("manufacturer")), 0, 0 };
+    return AudioComponentRegister (&d, text (CFSTR ("name")), 1, factory) != nullptr;
+}
+#endif
 
 constexpr double rate = 48000.0;
 constexpr int block = 512;
@@ -49,6 +89,11 @@ public:
         seconds = value ("--window").getIntValue();
         wav = value ("--wav");
         note = value ("--note").isEmpty() ? 36 : value ("--note").getIntValue();
+
+       #if JUCE_MAC
+        if (file.hasFileExtension ("component") && ! introduce (file))
+            return fail ("macOS doesn't take " + file.getFullPathName() + " for an AU.");
+       #endif
 
         addDefaultFormatsToManager (formats);
         juce::OwnedArray<juce::PluginDescription> found;
