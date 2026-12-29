@@ -4,7 +4,7 @@
 
 | Date | From | Request | Status |
 |---|---|---|---|
-| 2026-12-29 | la7za (lilly: "there should be a universal toolchain helping us compile such audio shell apps into VSTs and AUs via JUCE") | One way to make every audio-shell app: for audio-shell itself, as an app, a VST3 and an AU. | Built: `toolbox/`, with an example and a guide. la7za takes it on `claude/project-thread-x4oopx`. Not tried on a Mac or in a DAW yet. |
+| 2026-12-29 | la7za (lilly: "there should be a universal toolchain helping us compile such audio shell apps into VSTs and AUs via JUCE") | One way to make every audio-shell app: for audio-shell itself, as an app, a VST3 and an AU. | Built: `toolbox/`, with an example and a guide. la7za and mazika take it on `claude/project-thread-x4oopx`. Built on a Mac too; no window looked at there, and no DAW yet. |
 | 2026-12-29 | la7za (its page in a plugin's window) | A dialog that asks a yes or no, or a line of text: the browser's own do nothing in a plugin's window on a Mac. | Open. la7za draws its own with the kit's tokens until then. |
 | 2026-12-29 | audio-shell (lilly: "appear either on the left, right or bottom bars, which could be changed in the setting as well as collapsed") | Drawings for the settings and for folding a side bar. | Built: `gear` and `sidebar-simple` in the icon set. |
 | 2026-12-29 | audio-shell (its tabs and its bar) | A drawing for this computer, for a warning, and for closing a tab. | Built: `desktop`, `warning` and `x` join the `icon` part, 58 in all. |

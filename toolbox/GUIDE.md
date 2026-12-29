@@ -1,6 +1,6 @@
 # The toolbox: from a web app to audio-shell, an app, a VST3 and an AU
 
-**Status:** first version, 2026-12-29. Tried on Linux with the example (`toolbox/example/`), la7za and mazika: the package, the app and the VST3. The Mac parts (the `.app`, the AU, signing) are written and not tried yet. "Not tried" at the end lists what is open.
+**Status:** first version, 2026-12-29. On Linux, the example (`toolbox/example/`), la7za and mazika were made and opened: the package, the app and the VST3, with their windows. On a Mac, the app, the VST3 and the AU are made, signed ad hoc, and both plugins load and keep their state in the check host. Nobody has looked at a window on a Mac yet. "Not tried" at the end lists what is open.
 
 An audio-shell app is a server with a web page (`sdk/CONTRACT.md`). The toolbox takes such an app, and one file that describes it, and makes:
 
@@ -197,6 +197,8 @@ What was learnt on the way, with the reason, so nobody has to find it again.
 - **The injected script runs in the main frame only, but the door to the native side is open to every frame.** A frame from another site could talk to the plugin. Every message carries a key, made for each window and kept inside the script.
 - **`pageAboutToLoad` is asked for frames too**, with nothing but an address. So it can't be used to keep the window on the app's own page, and links to elsewhere are caught in the page.
 - **The microphone** is the DAW's to allow, not the plugin's: macOS asks once, in the DAW's name.
+- **Say `127.0.0.1`, never `localhost`.** On a Mac, App Transport Security decides which plain `http://` addresses a web view opens, and it goes by the program's `Info.plist`: the DAW's, not the plugin's. The app's own allows them (`PLIST_TO_MERGE` in `juce/CMakeLists.txt`). For a program that doesn't, [a report from macOS 26.5](https://forums.creativeclouddeveloper.com/t/allow-http-localhost-on-macos-tahoe/12365) says `http://localhost` is refused and `http://127.0.0.1` still opens. The toolbox uses the second. We haven't seen either in a DAW ourselves.
+- **So a plugin that shows the app of another computer needs that one's `https://` address**, for a DAW that refuses plain ones. In the app, a plain address works.
 - Copy and paste work with the usual keys on a Mac. JUCE does that part.
 
 ### The page's sound on the track
@@ -218,7 +220,7 @@ What was learnt on the way, with the reason, so nobody has to find it again.
 - JUCE puts names into C++ text. Quotes, `$` or letters outside ASCII break that in ways that are hard to read, so the description refuses them with a sentence.
 - **CMake drops a definition that has a `#` in it**, with a warning nobody sees, and the compiler then misses the name. A page whose address is `/#/recorder` found that. The window's path is in a header of its own now (`WindowPath.h`).
 - **A program that opens AUs needs `CoreAudioKit`** on a Mac. JUCE links it into plugins, and not into the programs that host them. The check host asks for it itself.
-- **macOS only knows installed AUs.** Opening one from a build folder fails, though its file is read. The check host registers it for itself first (`AudioComponentRegister`), so nothing has to be installed to test it.
+- **macOS only knows installed AUs.** Opening one from a build folder fails, though its file is read. The check host registers it for itself first (`AudioComponentRegister`), so nothing has to be installed to test it. It says version 0.0.1 for every AU, because that is the version it registers it with. The AU's own is in its `Info.plist`.
 - `setResizeLimits` resizes the window at once, and that overwrote the size a project had saved. The editor reads the saved size first.
 
 ### Bringing a second app
@@ -246,7 +248,7 @@ A plugin with the same `maker_code`, `code` and `bundle_id` opens in the project
 
 ## Not tried
 
-- **A Mac**: the `.app`, the AU, signing, and the VST3 there. One thing to look for: macOS may refuse `http://127.0.0.1` in a DAW that doesn't allow plain addresses (App Transport Security). The window would then stay empty while the same page works in the app. If it does, the way out is JUCE's own page provider, passing requests on to the server.
+- **A window on a Mac**: the page inside the app, the VST3 and the AU. First look whether a DAW's web view opens `http://127.0.0.1` ("The web view", above). A window that stays empty while the same page works in the app means that it doesn't. The way out is then JUCE's own page provider, passing requests on to the server.
 - **Any real DAW.** Only the check host.
 - **Dragging a file from the page onto a track** on a Mac, with `Host::drag`.
 - **Windows.** Parts of it are written, none is built.
