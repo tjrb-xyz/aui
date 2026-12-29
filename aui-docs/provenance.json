@@ -70,6 +70,11 @@
       "note": "Written by aui's planning session, 2026-09-29."
     },
     {
+      "path": "aui-docs/SHELL.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "aui-docs/THIRD-PARTY.md",
       "origin": "new",
       "licence": "MIT"
@@ -180,6 +185,12 @@
       "note": "Written for aui: la7za's drum step grid as a shared part."
     },
     {
+      "path": "css/swatch.css",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: a track colour as a button, and the eight to pick from."
+    },
+    {
       "path": "css/tag.css",
       "origin": "new",
       "licence": "MIT"
@@ -193,12 +204,6 @@
       "path": "css/toggle.css",
       "origin": "new",
       "licence": "MIT"
-    },
-    {
-      "path": "css/swatch.css",
-      "origin": "new",
-      "licence": "MIT",
-      "note": "Written for aui: a track colour as a button, and the eight to pick from."
     },
     {
       "path": "css/wave.css",
@@ -554,6 +559,96 @@
     },
     {
       "path": "scripts/take-icons.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "sdk/CONTRACT.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "sdk/js/audio-shell.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/.gitignore",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/Cargo.lock",
+      "origin": "generated",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/Cargo.toml",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/e2e/shell.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/rust-toolchain.toml",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/rustfmt.toml",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/apps.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/descriptor.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/http.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/lib.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/main.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/tests/http.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "shell/en.ftl",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "shell/index.html",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "shell/shell.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "shell/shell.js",
       "origin": "new",
       "licence": "MIT"
     },

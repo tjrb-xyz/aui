@@ -22,7 +22,7 @@ test("every file has a provenance row, every row a file, and none is the fork's"
 });
 
 test("every source file says it is MIT", () => {
-  const sources = files.filter((f) => /^(css|js|scripts|test|gallery)\//.test(f) && /\.(css|mjs|js|html)$/.test(f));
+  const sources = files.filter((f) => /^(css|js|scripts|test|gallery|shell|sdk|server)\//.test(f) && /\.(css|mjs|js|html|rs|ftl)$/.test(f));
   assert.ok(sources.length > 10);
   assert.deepEqual(sources.filter((f) => !readFileSync(join(root, f), "utf8").includes("SPDX-License-Identifier: MIT")), []);
 });

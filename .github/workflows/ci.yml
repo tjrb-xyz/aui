@@ -38,3 +38,29 @@ jobs:
           set -o pipefail
           node --test --test-reporter=tap | tee "$RUNNER_TEMP/tests.tap"
           grep -qx '# skipped 0' "$RUNNER_TEMP/tests.tap" || { echo "::error::some tests were skipped"; exit 1; }
+
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # server/rust-toolchain.toml pins the version.
+      - name: Rust
+        run: |
+          command -v rustup || curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - name: Format, lints, tests
+        working-directory: server
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+          cargo build --locked
+      - name: The shell in a browser
+        run: |
+          npm install --prefix "$RUNNER_TEMP/playwright" --no-save --no-audit --no-fund playwright@1.63.0
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          NODE_PATH="$RUNNER_TEMP/playwright/node_modules" node server/e2e/shell.mjs

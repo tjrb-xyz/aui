@@ -1,0 +1,155 @@
+// SPDX-License-Identifier: MIT
+//! What an app says about itself (sdk/CONTRACT.md), read carefully: everything in it comes
+//! from another program. Pure: no network and no clock.
+
+use serde::Serialize;
+use serde_json::Value;
+use url::Url;
+
+/// The contract this shell speaks.
+pub const CONTRACT: u64 = 1;
+
+/// Where an app may answer, in the order they are asked: the shell's own path first, then the
+/// paths the apps had before there was a shell.
+pub const PATHS: &[&str] = &["/.well-known/audio-shell-app", "/.well-known/la7za", "/.well-known/audio-engine"];
+
+const MAX_VIEWS: usize = 32;
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct View {
+    pub id: String,
+    pub name: String,
+    /// Absolute, and always at the app's own origin.
+    pub url: String,
+    /// Set for a view made to stand beside another app's, such as a 340 px browser.
+    pub width: Option<u64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Descriptor {
+    pub id: String,
+    pub name: String,
+    pub version: Option<String>,
+    pub summary: Option<String>,
+    pub views: Vec<View>,
+    /// What it offers other apps: `library`, `io`, `engine`, `stream`, `session`.
+    pub provides: Vec<String>,
+}
+
+fn text(v: &Value, key: &str, max: usize) -> Option<String> {
+    let s = v.get(key)?.as_str()?.trim();
+    if s.is_empty() || s.chars().any(char::is_control) {
+        return None;
+    }
+    Some(s.chars().take(max).collect())
+}
+
+fn is_id(s: &str) -> bool {
+    !s.is_empty() && s.len() <= 128 && s.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c))
+}
+
+/// Reads an answer from `origin`. The error is a sentence for a person.
+pub fn read(origin: &Url, answer: &Value) -> Result<Descriptor, String> {
+    if answer.get("api").and_then(Value::as_str) == Some("audio-engine") {
+        return Ok(Descriptor {
+            id: "xyz.tjrb.audio-engine".into(),
+            name: "audio-engine".into(),
+            version: text(answer, "version", 64),
+            summary: Some("The audio engine the apps on this computer share. It has no view of its own here.".into()),
+            views: Vec::new(),
+            provides: vec!["engine".into()],
+        });
+    }
+    let contract = answer.get("contract").and_then(Value::as_u64);
+    if contract != Some(CONTRACT) {
+        return Err(match contract {
+            Some(n) => {
+                format!("It speaks contract {n}, and this audio-shell speaks contract {CONTRACT}.")
+            }
+            None => "Its answer names no contract, so it is not an audio-shell app.".into(),
+        });
+    }
+    let id = text(answer, "id", 128).filter(|s| is_id(s)).ok_or("Its answer has no usable id.")?;
+    let name = text(answer, "name", 60).ok_or("Its answer has no usable name.")?;
+    let mut views: Vec<View> = Vec::new();
+    for v in answer.get("views").and_then(Value::as_array).into_iter().flatten().take(MAX_VIEWS) {
+        let id = text(v, "id", 64).filter(|s| is_id(s)).ok_or("One of its views has no usable id.")?;
+        if views.iter().any(|w| w.id == id) {
+            return Err(format!("It has two views called {id}."));
+        }
+        let path = text(v, "url", 2048).ok_or_else(|| format!("Its view {id} has no address."))?;
+        let url = origin.join(&path).map_err(|e| format!("Its view {id} has an address that can't be read: {e}."))?;
+        // A view elsewhere would let one app put another site in the shell under its own name.
+        if url.origin() != origin.origin() {
+            return Err(format!("Its view {id} is at {}, not at the app's own address.", url.origin().ascii_serialization()));
+        }
+        views.push(View {
+            name: text(v, "name", 60).unwrap_or_else(|| id.clone()),
+            id,
+            url: url.into(),
+            width: v.get("width").and_then(Value::as_u64),
+        });
+    }
+    let provides = answer
+        .get("provides")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter(|s| is_id(s))
+        .take(16)
+        .map(str::to_owned)
+        .collect();
+    Ok(Descriptor { id, name, version: text(answer, "version", 64), summary: text(answer, "summary", 300), views, provides })
+}
+
+#[cfg(test)]
+#[allow(clippy::unwrap_used)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn origin() -> Url {
+        Url::parse("http://127.0.0.1:7878/").unwrap()
+    }
+
+    #[test]
+    fn reads_an_app_and_makes_its_views_absolute() {
+        let d = read(
+            &origin(),
+            &json!({"contract": 1, "id": "xyz.tjrb.la7za", "name": "la7za", "version": "0.1.0",
+            "views": [{"id": "library", "name": "Library", "url": "/?view=library&embed=1"},
+                      {"id": "panel", "url": "/?view=panel", "width": 340}],
+            "provides": ["library", 3, "a b"]}),
+        )
+        .unwrap();
+        assert_eq!(d.views[0].url, "http://127.0.0.1:7878/?view=library&embed=1");
+        assert_eq!((d.views[1].name.as_str(), d.views[1].width), ("panel", Some(340)));
+        assert_eq!(d.provides, ["library"]);
+    }
+
+    #[test]
+    fn a_view_must_be_at_the_apps_own_origin() {
+        for url in ["https://evil.example/", "//evil.example/x", "javascript:alert(1)", "data:text/html,x", "http://127.0.0.1:9/"]
+        {
+            let got = read(&origin(), &json!({"contract": 1, "id": "a", "name": "A", "views": [{"id": "v", "url": url}]}));
+            assert!(got.is_err(), "{url} was taken");
+        }
+    }
+
+    #[test]
+    fn refuses_what_is_not_an_app_with_a_reason() {
+        assert!(read(&origin(), &json!({"ok": true})).unwrap_err().contains("no contract"));
+        assert!(read(&origin(), &json!({"contract": 2, "id": "a", "name": "A"})).unwrap_err().contains("contract 2"));
+        assert!(read(&origin(), &json!({"contract": 1, "id": "a b", "name": "A"})).is_err());
+        assert!(read(&origin(), &json!({"contract": 1, "id": "a", "name": "A\nB"})).is_err());
+        let twice = json!({"contract": 1, "id": "a", "name": "A", "views": [{"id": "v", "url": "/"}, {"id": "v", "url": "/2"}]});
+        assert!(read(&origin(), &twice).unwrap_err().contains("two views"));
+    }
+
+    #[test]
+    fn audio_engine_is_known_by_its_own_answer() {
+        let d = read(&origin(), &json!({"api": "audio-engine", "protocol": 1})).unwrap();
+        assert_eq!((d.provides, d.views.len()), (vec!["engine".to_string()], 0));
+    }
+}

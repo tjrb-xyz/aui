@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: MIT
+//! `audio-shelld`: see `--help`.
+
+use std::io::Write;
+use std::net::{IpAddr, Ipv4Addr, SocketAddr};
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+use std::sync::Arc;
+
+use audio_shelld::apps::{Apps, is_tailnet};
+use audio_shelld::http::{Shell, router};
+use tokio::net::TcpListener;
+
+const HELP: &str = "audio-shelld: the apps you connected, in one window
+
+  --port PORT        8470 by default
+  --listen IP        also answer at this machine's Tailscale address (100.x.y.z), for your other devices
+  --allow-host NAME  another name people reach it by, such as studio.tail1234.ts.net (repeatable)
+  --home DIR         where the token and the list of apps are kept (~/.config/audio-shell)";
+
+struct Options {
+    port: u16,
+    listen: Option<IpAddr>,
+    names: Vec<String>,
+    home: PathBuf,
+}
+
+fn options(mut args: impl Iterator<Item = String>) -> Result<Option<Options>, String> {
+    let (mut port, mut listen, mut names, mut home) = (8470, None, Vec::new(), None);
+    while let Some(flag) = args.next() {
+        if flag == "--help" || flag == "-h" {
+            return Ok(None);
+        }
+        if !["--port", "--listen", "--allow-host", "--home"].contains(&flag.as_str()) {
+            return Err(format!("{flag} is not a flag audio-shelld knows. See --help."));
+        }
+        let value = args.next().ok_or_else(|| format!("{flag} needs a value."))?;
+        match flag.as_str() {
+            "--port" => port = value.parse().map_err(|_| format!("{value} is not a port."))?,
+            "--listen" => {
+                let ip: IpAddr = value.parse().map_err(|_| format!("{value} is not an IP address."))?;
+                // Tailscale encrypts what goes over it. Anywhere else the token would cross in the clear.
+                if !is_tailnet(ip) {
+                    return Err(format!(
+                        "{ip} is not a Tailscale address. audio-shell speaks plain HTTP for now, so it answers only on this computer and your tailnet."
+                    ));
+                }
+                listen = Some(ip);
+            }
+            "--allow-host" => names.push(value.to_ascii_lowercase()),
+            _ => home = Some(PathBuf::from(value)),
+        }
+    }
+    let home = match home {
+        Some(h) => h,
+        None => std::env::var_os("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .or_else(|| std::env::var_os("HOME").map(|h| Path::new(&h).join(".config")))
+            .ok_or("Neither HOME nor XDG_CONFIG_HOME is set. Give --home DIR.")?
+            .join("audio-shell"),
+    };
+    Ok(Some(Options { port, listen, names, home }))
+}
+
+/// The token in `home`, made on the first start, readable by its owner alone.
+fn token(home: &Path) -> Result<String, String> {
+    let file = home.join("token");
+    let say = |e: std::io::Error| format!("{} can't be used: {e}.", file.display());
+    match std::fs::read_to_string(&file) {
+        Ok(t) if t.trim().len() >= 32 => return Ok(t.trim().to_owned()),
+        Ok(_) => {
+            return Err(format!("{} holds no token. Remove it, and the next start makes one.", file.display()));
+        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+        Err(e) => return Err(say(e)),
+    }
+    let mut bytes = [0u8; 32];
+    getrandom::fill(&mut bytes).map_err(|e| format!("The system gave no random bytes: {e}."))?;
+    let made: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+    let mut open = std::fs::OpenOptions::new();
+    open.write(true).create_new(true);
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut open, 0o600);
+    open.open(&file).and_then(|mut f| f.write_all(made.as_bytes())).map_err(say)?;
+    Ok(made)
+}
+
+async fn run(o: Options) -> Result<(), String> {
+    std::fs::create_dir_all(&o.home).map_err(|e| format!("{} can't be made: {e}.", o.home.display()))?;
+    let token = token(&o.home)?;
+    let apps = Arc::new(Apps::open(&o.home)?);
+    let mut doors = Vec::new();
+    let mut port = o.port;
+    for ip in std::iter::once(IpAddr::V4(Ipv4Addr::LOCALHOST)).chain(o.listen) {
+        let at = SocketAddr::new(ip, port);
+        let door = TcpListener::bind(at).await.map_err(|e| format!("audio-shell can't answer at {at}: {e}."))?;
+        port = door.local_addr().map_err(|e| e.to_string())?.port();
+        doors.push((door, SocketAddr::new(ip, port)));
+    }
+    let mut hosts = vec![format!("localhost:{port}")];
+    hosts.extend(doors.iter().map(|(_, at)| at.to_string()));
+    // A name may come with a port of its own, or with none behind `tailscale serve`.
+    hosts.extend(o.names.iter().flat_map(|n| [n.clone(), format!("{n}:{port}")]));
+    let shell = router(Arc::new(Shell { apps, token: token.clone(), hosts }));
+    for (_, at) in &doors {
+        println!("audio-shell on http://{at}/#token={token}");
+    }
+    let mut serving = tokio::task::JoinSet::new();
+    for (door, _) in doors {
+        let shell = shell.clone();
+        serving.spawn(async move { axum::serve(door, shell).await });
+    }
+    tokio::select! {
+        done = serving.join_next() => Err(format!("audio-shell stopped answering: {done:?}")),
+        stop = tokio::signal::ctrl_c() => stop.map_err(|e| e.to_string()),
+    }
+}
+
+#[tokio::main]
+async fn main() -> ExitCode {
+    let done = match options(std::env::args().skip(1)) {
+        Ok(Some(o)) => run(o).await,
+        Ok(None) => {
+            println!("{HELP}");
+            Ok(())
+        }
+        Err(e) => Err(e),
+    };
+    match done {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("audio-shelld: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}

@@ -1,0 +1,48 @@
+# The audio-shell app contract
+
+**Status:** contract 1, first draft, 2026-12-29. It is la7za's contract with a host, made general, so la7za works in audio-shell as it is.
+
+An app is any server that says what it is and shows its own pages. It keeps its own code, data, licence and sign-in. audio-shell shows its views and gives them the look.
+
+## 1. Say what you are
+
+Answer `GET /.well-known/audio-shell-app` with JSON, without a token:
+
+```json
+{
+  "contract": 1,
+  "id": "xyz.tjrb.example",
+  "name": "Example",
+  "version": "0.1.0",
+  "summary": "One sentence for the list of apps.",
+  "provides": ["library"],
+  "views": [
+    { "id": "main", "name": "Example", "url": "/?embed=1" },
+    { "id": "panel", "name": "Example", "url": "/?view=panel&embed=1", "width": 340 }
+  ]
+}
+```
+
+- `id`: letters, digits, dots, dashes and underscores. It names the app for good.
+- `url`: a path on the app's own address. A view at any other origin is refused.
+- `width`: the view is made to stand beside another app's view. audio-shell gives it no place of its own yet.
+- `provides`: what other apps may use it for: `library`, `io` (inputs and outputs), `engine`, `stream`, `session`. Nothing reads it yet.
+- Put nothing private in the answer. Anyone who reaches the address can read it.
+- The answer is at most 256 KB and is not a redirect.
+
+audio-shell also asks `/.well-known/la7za` and `/.well-known/audio-engine`, the paths those two had first.
+
+## 2. Let the shell show you
+
+Send `Content-Security-Policy: frame-ancestors 'self' <origins>` with the shell's address among the origins, such as `http://127.0.0.1:8470`. A person adds it once, in the app's own settings. Without it the browser leaves the window empty.
+
+## 3. Talk to the shell
+
+`sdk/js/audio-shell.mjs` does this part. The messages are plain objects sent with `postMessage`, each only to the other's origin.
+
+| From | Message | Meaning |
+|---|---|---|
+| app | `{type: "app.ready", app, contract: 1, view}` | The view is up. Without it, audio-shell says after 6 s that the app may not allow it. |
+| shell | `{type: "ui.tokens", theme, mode, tint, contrast}` | The look, after `app.ready` and on each change. aui's `applyHostTokens` takes it. |
+
+The frame is sandboxed: scripts, forms, pop-ups and downloads work, and moving the shell's own window does not. Only an app on this computer may ask for the microphone and MIDI, and the browser still asks the person.

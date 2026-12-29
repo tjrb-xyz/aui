@@ -4,6 +4,14 @@
 
 The shared UI kit of the mazika apps: theme tokens, a framework-free set of parts, and the fonts they use. mazika, la7za and the other apps draw with it, so they look and behave as one family, on their own and inside mazika.
 
+**aui is becoming audio-shell:** the same kit, plus a shell that connects the audio apps on this computer and on others and shows them in one window. [`aui-docs/SHELL.md`](aui-docs/SHELL.md) has the plan, and [`sdk/CONTRACT.md`](sdk/CONTRACT.md) says how an app joins. Its first step runs:
+
+```
+cargo run --manifest-path server/Cargo.toml   # open the link it prints, then connect an app's address
+```
+
+Add `-- --listen 100.x.y.z` (this machine's Tailscale address) to open it from your other devices. An app must allow the shell's address to show it; in la7za that is `host_origins` in `config.toml`.
+
 **Status:** early. Three skins (Graphite, the default; Sticker Deck; Pip, Sticker Deck with a Lilac accent), seventeen parts that mirror on a right-to-left page, a host-theme helper, a few controls that need a script, catalogs of words in English and Arabic (a draft), and a gallery. A React layer comes when an app asks for it. Requests from the projects: `aui-docs/REQUESTS.md`.
 
 ```

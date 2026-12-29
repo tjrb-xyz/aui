@@ -4,6 +4,20 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 ---
 
+## 2026-12-29
+
+**[What should aui become?]** The owner, starting the audio-shell project:
+
+> "I would like to shape aui as a sort of shell for audio apps. Hence, called "audio-shell"."
+
+> "The idea is that we connect to different "audio-shell" apps locally or to other remote supporting servers (hosted la7za, mazika, and more)."
+
+> "This will require to base the UI and basic primitive SDK and API calls into "audio-shell" from mazika and la7za, so that, "audio-shell" holds most of the common basically functionality as well as the shared underlying audio-server. This will expand aui to be a complete shell with server."
+
+> "I would like to keep all the UI work and refactor it into the appropriate places, as well as the inputs / output setup and wizard being a part of dsper and installed as an app / server into audio-shell. audio-shell server can be made to be accessed both locally and remotely (publicly or over Tailnet) with option to stream audio mix and / or individual stems away. This will also be the part that builds on the multiplayer capabilities since its accessed through the shell, locally and / or remotely for sharing session, with option to keep version controlled copy remotely shared between all participants."
+
+So this repository holds the kit and the shell (`SHELL.md`). The kit's own rule, presentation only, still holds for `tokens/`, `css/` and `js/`; the shell's server and page are where network and storage live. Reading "the shared underlying audio-server" as audio-engine, reached over its API, is this session's, not the owner's.
+
 ## 2026-12-27 (later)
 
 **[Where does the tjrb.xyz mark go?]** The owner, in the la7za project, after seeing the first pull requests:

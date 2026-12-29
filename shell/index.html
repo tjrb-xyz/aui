@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>audio-shell</title>
+<link rel="stylesheet" href="aui/fonts.css">
+<link rel="stylesheet" href="aui/tokens.css">
+<link rel="stylesheet" href="aui/aui.css">
+<link rel="stylesheet" href="aui/icons.css">
+<link rel="stylesheet" href="shell.css">
+<link rel="icon" href="aui/tjrb-xyz.svg">
+<script src="aui/fluent-bundle.js" defer></script>
+<script src="aui/appearance.js" defer></script>
+<script src="aui/i18n.js" defer></script>
+<script src="aui/controls.js" defer></script>
+<script src="shell.js" type="module"></script>
+</head>
+<body class="aui-app s-app">
+<header class="aui-appbar">
+  <div class="aui-appbar__mark"><h1 class="aui-appbar__name">audio-shell</h1> <a class="aui-brand" href="https://tjrb.xyz" target="_blank" rel="noopener"><span class="aui-brand__mark" aria-hidden="true"></span><span class="aui-brand__name">tjrb.xyz</span></a></div>
+  <span class="aui-appbar__status aui-caption" id="status" role="status"></span>
+  <button class="aui-btn" id="manage" type="button" data-l10n-id="shell-apps"></button>
+  <button class="aui-btn" id="look" type="button"></button>
+</header>
+<div class="s-body">
+  <nav class="aui-nav s-rail" id="rail" data-flow="auto" data-l10n-id="shell-views"></nav>
+  <main class="s-stage">
+    <div class="aui-banner" id="problem" data-kind="warning" role="alert" hidden></div>
+    <section class="aui-view aui-stack s-home" id="home">
+      <section class="aui-panel">
+        <header class="aui-panel__head"><h2 class="aui-title-panel" data-l10n-id="shell-connect"></h2><span class="aui-caption" data-l10n-id="shell-connect-help"></span></header>
+        <form class="aui-toolbar" id="add">
+          <input class="aui-field s-address" id="address" type="text" inputmode="url" autocomplete="off" spellcheck="false" required data-l10n-id="shell-address">
+          <button class="aui-btn" data-variant="primary" id="connect" data-l10n-id="shell-connect-button"></button>
+        </form>
+      </section>
+      <section class="aui-panel">
+        <header class="aui-panel__head"><h2 class="aui-title-panel" data-l10n-id="shell-apps"></h2></header>
+        <div class="aui-list" id="apps" role="list"></div>
+        <p class="aui-caption" id="none" data-l10n-id="shell-none" hidden></p>
+      </section>
+    </section>
+    <div class="s-frames" id="frames" hidden></div>
+  </main>
+</div>
+</body>
+</html>

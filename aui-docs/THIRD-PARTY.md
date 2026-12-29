@@ -38,3 +38,20 @@ SHA-256 of the font files:
 An app that ships aui's fonts or icons ships their licence texts with them.
 
 **mazika's themes.** `tokens/graphite.json`, `tokens/sticker-deck.json` and the track identities in `tokens/shared.json` are mazika's theme data (mazika@65e3488, `src/themes/`), shared through aui under MIT with the owner's OK (`DECISIONS.md`, 2026-12-12).
+
+## The server's crates
+
+`audio-shelld` is a program of its own; the kit ships none of this. `server/Cargo.lock` pins every crate it pulls in. These are the ones it names, unmodified, from crates.io:
+
+| Crate | Version | Licence |
+|---|---|---|
+| `axum` | 0.8.9 | MIT |
+| `getrandom` | 0.2.17 | MIT OR Apache-2.0 |
+| `getrandom` | 0.4.4 | MIT OR Apache-2.0 |
+| `include_dir` | 0.7.4 | MIT |
+| `reqwest` | 0.13.5 | MIT OR Apache-2.0 |
+| `serde` | 1.0.228 | MIT OR Apache-2.0 |
+| `serde_json` | 1.0.157 | MIT OR Apache-2.0 |
+| `subtle` | 2.6.1 | BSD-3-Clause |
+| `tokio` | 1.55.1 | MIT |
+| `url` | 2.5.9 | MIT OR Apache-2.0 |
