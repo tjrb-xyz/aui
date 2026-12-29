@@ -1,6 +1,6 @@
 # The toolbox: from a web app to audio-shell, an app, a VST3 and an AU
 
-**Status:** first version, 2026-12-29. Tried on Linux with the example (`toolbox/example/`) and with la7za: the package, the app and the VST3. The Mac parts (the `.app`, the AU, signing) are written and not tried yet. "Not tried" at the end lists what is open.
+**Status:** first version, 2026-12-29. Tried on Linux with the example (`toolbox/example/`), la7za and mazika: the package, the app and the VST3. The Mac parts (the `.app`, the AU, signing) are written and not tried yet. "Not tried" at the end lists what is open.
 
 An audio-shell app is a server with a web page (`sdk/CONTRACT.md`). The toolbox takes such an app, and one file that describes it, and makes:
 
@@ -100,7 +100,7 @@ CHECK=build/audio-shell/work/juce/audio_shell_check_artefacts/Release/audio-shel
 $CHECK build/audio-shell/NAME.vst3 --window=60 --wav=/tmp/heard.wav
 ```
 
-It keeps the window open for 60 seconds with a note each second, and writes what a track would have recorded. `--state=FILE` and `--save=FILE` load and keep a project's state. Give the options with `=`.
+It keeps the window open for 60 seconds with a note each second (for an effect, also a sine at a quarter of full scale on the track), and writes what a track would have recorded. `--state=FILE` and `--save=FILE` load and keep a project's state. Give the options with `=`.
 
 ### 8. Only if it must play in time: the app's own sound
 
@@ -216,8 +216,20 @@ What was learnt on the way, with the reason, so nobody has to find it again.
 
 - Link-time optimisation takes most of the time of a build. `--quick` leaves it out, and `ccache` helps with the rest (`CMAKE_CXX_COMPILER_LAUNCHER=ccache`).
 - JUCE puts names into C++ text. Quotes, `$` or letters outside ASCII break that in ways that are hard to read, so the description refuses them with a sentence.
+- **CMake drops a definition that has a `#` in it**, with a warning nobody sees, and the compiler then misses the name. A page whose address is `/#/recorder` found that. The window's path is in a header of its own now (`WindowPath.h`).
 - **macOS only knows installed AUs.** Opening one from a build folder fails, though its file is read. The check host registers it for itself first (`AudioComponentRegister`), so nothing has to be installed to test it.
 - `setResizeLimits` resizes the window at once, and that overwrote the size a project had saved. The editor reads the saved size first.
+
+### Bringing a second app
+
+la7za was the first app, and the toolbox was shaped on it. mazika, the second, needed four things more:
+
+- **A server that depends on another program has to start without it.** audio-shell, an app or a plugin starts it at any moment, and a server that exits looks broken. Let it serve its page, say what it waits for, and go on by itself. The page should ask again by itself too.
+- **A token for the page in audio-shell**, not only in a window: `app.token` came from this.
+- **A page that opens an empty tab at the press and fills it later** needs `page.open` in a window, since `window.open` returns nothing there.
+- **A path with a `#`**, above.
+
+What the app had to change was small: one route, one header, one way to start, and one file for its page.
 
 ### Taking over from an older plugin
 

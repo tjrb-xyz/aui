@@ -110,6 +110,7 @@ public:
         plugin = formats.createPluginInstance (d, rate, block, error);
         if (plugin == nullptr)
             return fail (error);
+        sounds = ! d.isInstrument;
         plugin->setPlayHead (&head);
         plugin->enableAllBuses();
         plugin->prepareToPlay (rate, block);
@@ -161,6 +162,10 @@ private:
         while (! threadShouldExit())
         {
             audio.clear();
+            // What the track already has, for an effect: a quarter of full scale at 440 Hz.
+            for (int i = 0; sounds && i < block; ++i)
+                for (int ch = 0; ch < 2; ++ch)
+                    audio.setSample (ch, i, 0.25f * (float) std::sin (juce::MathConstants<double>::twoPi * 440.0 * (double) (head.at + i) / rate));
             juce::MidiBuffer midi;
             const auto within = head.at % (juce::int64) rate;
             if (within < block)
@@ -232,6 +237,7 @@ private:
     Head head;
     std::vector<float> heard;
     float peak = 0.0f;
+    bool sounds = false;
     int seconds = 0, note = 36;
     juce::String wav, saveTo;
 };

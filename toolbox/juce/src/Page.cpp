@@ -2,6 +2,7 @@
 #include "Page.h"
 
 #include "AppFiles.h"
+#include "WindowPath.h"
 
 namespace audio_shell
 {

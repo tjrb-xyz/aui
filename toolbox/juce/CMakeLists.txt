@@ -105,6 +105,10 @@ else()
     target_sources(audio_shell_sound INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src/NoSound.cpp)
 endif()
 
+# Not a definition like the others below: CMake drops one that has a # in it, as a page's own routes do.
+file(CONFIGURE OUTPUT app/WindowPath.h CONTENT "#pragma once\n#define APP_WINDOW_PATH \"@APP_WINDOW_PATH@\"\n" @ONLY)
+target_include_directories(audio_shell_app PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/app)
+
 target_compile_definitions(audio_shell_app
     PUBLIC
         JUCE_WEB_BROWSER=1
@@ -118,7 +122,6 @@ target_compile_definitions(audio_shell_app
         APP_ID="${APP_ID}"
         APP_NAME="${APP_NAME}"
         APP_VERSION="${APP_VERSION}"
-        APP_WINDOW_PATH="${APP_WINDOW_PATH}"
         APP_WINDOW_WIDTH=${APP_WINDOW_WIDTH}
         APP_WINDOW_HEIGHT=${APP_WINDOW_HEIGHT}
         APP_IS_INSTRUMENT=$<BOOL:${instrument}>
