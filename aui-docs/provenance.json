@@ -2,6 +2,16 @@
   "$comment": "One row per tracked file: where it came from and its licence (aui-docs/REQUIREMENTS.md §2.4). test/repo.test.mjs checks it. No row may say fork.",
   "files": [
     {
+      "path": ".github/bana.conf",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": ".gitignore",
       "origin": "new",
       "licence": "MIT"
@@ -18,6 +28,11 @@
     },
     {
       "path": "README.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "aui-docs/CI.md",
       "origin": "new",
       "licence": "MIT"
     },
