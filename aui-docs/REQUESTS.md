@@ -4,6 +4,7 @@
 
 | Date | From | Request | Status |
 |---|---|---|---|
+| 2026-12-29 | audio-shell (lilly: "appear either on the left, right or bottom bars, which could be changed in the setting as well as collapsed") | Drawings for the settings and for folding a side bar. | Built: `gear` and `sidebar-simple` in the icon set. |
 | 2026-12-29 | audio-shell (its tabs and its bar) | A drawing for this computer, for a warning, and for closing a tab. | Built: `desktop`, `warning` and `x` join the `icon` part, 58 in all. |
 | 2026-12-27 | lilly (owner), for every project | "I want it always near the product logo" and "even as a small watermark on the icon of each app is better" | Built: the rule in `css/brand.css`, the brand part without its mark for an app whose icon carries it, and `.aui-appbar__icon`. The icons themselves are each app's own. |
 | 2026-12-27 | lilly (owner), for every project | "Can you also add the "tjrb.xyz" logo as well as the wording to all of our projects? it is not a company just an alias / entity." | Built: the `brand` part (the mark and the name, small for an app bar and large for a start screen), a `brand` token in every palette, and the drawing as a file, `dist/tjrb-xyz.svg`. la7za takes it on `claude/project-thread-3cyvlk`. |

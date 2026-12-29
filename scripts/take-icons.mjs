@@ -12,10 +12,10 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const NAMES = [
   "bell", "books", "broom", "cassette-tape", "church", "cloud", "desktop", "dots-six-vertical",
   "download-simple", "drop", "ear", "equalizer", "eraser", "export", "faders", "flame", "folder",
-  "funnel", "gauge", "ghost", "grid-four", "guitar", "headphones", "hourglass", "lightning",
+  "funnel", "gauge", "gear", "ghost", "grid-four", "guitar", "headphones", "hourglass", "lightning",
   "magic-wand", "magnet", "metronome", "microphone", "microphone-stage", "music-notes",
   "paper-plane-tilt", "piano-keys", "playlist", "plus", "puzzle-piece", "radio", "repeat",
-  "rewind", "robot", "scissors", "shuffle", "sliders", "snowflake", "speaker-high", "spiral",
+  "rewind", "robot", "scissors", "shuffle", "sidebar-simple", "sliders", "snowflake", "speaker-high", "spiral",
   "stack", "tag", "user-sound", "vinyl-record", "warning", "wave-sawtooth", "wave-sine", "wave-square",
   "wave-triangle", "waveform", "wind", "x",
 ];

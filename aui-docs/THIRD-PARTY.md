@@ -10,7 +10,7 @@
 | Atkinson Hyperlegible Mono (variable), latin and latin-ext | `@fontsource-variable/atkinson-hyperlegible-mono` 5.3.0 | OFL-1.1 | `fonts/atkinson-hyperlegible-mono/` | npm |
 | Noto Sans Arabic (variable, weight axis), arabic subset: answers for the Arabic range inside every family | `@fontsource-variable/noto-sans-arabic` 5.3.1 | OFL-1.1 | `fonts/noto-sans-arabic/` | npm, `npm pack` |
 | Fluent's bundle, the UMD build (defines `globalThis.FluentBundle`) | `@fluent/bundle` 0.19.1 (Mozilla) | Apache-2.0 | `vendor/fluent-bundle-0.19.1.js`, `vendor/fluent-bundle-LICENSE.txt`; shipped as `dist/fluent-bundle.js` | npm, `npm pack` |
-| Phosphor Icons, the bold and fill drawings of the 58 icons named in `scripts/take-icons.mjs` | `@phosphor-icons/core` 2.1.1 | MIT | `icons/phosphor.json`, `icons/phosphor-LICENSE.txt`; shipped as `dist/icons.css` | npm, `npm pack` |
+| Phosphor Icons, the bold and fill drawings of the 60 icons named in `scripts/take-icons.mjs` | `@phosphor-icons/core` 2.1.1 | MIT | `icons/phosphor.json`, `icons/phosphor-LICENSE.txt`; shipped as `dist/icons.css` | npm, `npm pack` |
 
 `fonts/unicode-ranges.json` holds the latin, latin-ext and arabic ranges from the same packages' `unicode.json`.
 

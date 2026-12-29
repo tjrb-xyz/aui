@@ -33,10 +33,10 @@ aui grows from a UI kit into audio-shell: one window, and one server, for the fa
 
 ## The window
 
-- **The bar** works like a system's own. audio-shell stands at its start. The **daemons** stand at its end, then the Look menu. A daemon is an audio process in the background, such as audio-engine, or sadaf, which dsper controls. Its item shows its name, and a shape or a word when it is not simply running. Its menu holds its state, its small panel, and buttons that open its full views as tabs.
+- **The bar** works like a system's own. audio-shell stands at its start. The **daemons** stand at its end, then the Look menu and the settings. A daemon is an audio process in the background, such as audio-engine, or sadaf, which dsper controls. Its item shows its name, and a shape or a word when it is not simply running. Its menu holds its state, its small panel, and buttons that open its full views in the app bar.
 - **The first run** connects dsper by itself when it answers at 127.0.0.1:8480 (`--dsper`), and opens its setup. Once there is a list of apps, it is the person's: a dsper that was removed stays away.
-- **The tabs** hold the apps' views, with "+" at the end. A tab on this computer shows a computer. A tab on another server names it: `la7za on studio`. The name comes from the address: the first label of a Tailscale or `.local` name, otherwise the whole host.
-- **On another device,** the shell's own computer is a server like any other, so its tabs carry its name. An app that answers only at 127.0.0.1 can't open there, and the page says so.
+- **The app bar** holds the apps' views, with "+" after them. It stands at the left, the right or the bottom, whole or folded to its icons. The settings (the gear) set both, and the button at the bar's end folds it. Each device keeps its own. It starts at the left, and at the bottom of a window 760px wide or less. The view in front is lit. A view on this computer shows a computer. One on another server names it: `la7za on studio`. The name comes from the address: the first label of a Tailscale or `.local` name, otherwise the whole host. Folded, the computer or the server's name stands under the app's drawing. Moving the bar never loads an app again.
+- **On another device,** the shell's own computer is a server like any other, so its views carry its name. An app that answers only at 127.0.0.1 can't open there, and the page says so.
 - **The look** is one for everything: the kit's three skins, light or dark, temperature and contrast. It is set before the first paint and sent to every app. A computer starts in Graphite, a phone or a tablet in Sticker Deck, as in mazika.
 
 ## Rules
@@ -53,7 +53,7 @@ audio-shell is an ecosystem, not one task. Each track moves on its own, and each
 
 | Track | Now | Next | Later |
 |---|---|---|---|
-| **Window** | tabs, "+", daemons, skins | two views side by side; "+" offers the apps it finds on this computer | an app to install, with its icon in the dock |
+| **Window** | app bar, "+", daemons, skins | two views side by side; "+" offers the apps it finds on this computer | an app to install, with its icon in the dock |
 | **Apps** | la7za works as it is; dsper is an app that controls sadaf | mazika takes the contract | one sign-in for every app |
 | **Setup** | one wizard for inputs and outputs, in dsper, opened on the first run and from sadaf's menu | mazika hands its own setup over. It still plays and records without dsper | |
 | **Common UI** | the kit | mazika's and la7za's shared parts move here, one at a time: the app switches to the part, then deletes its own | |

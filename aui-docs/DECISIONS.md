@@ -4,6 +4,14 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 ---
 
+## 2026-12-29 (night)
+
+**[How should the shell and its apps look, and where do the apps stand?]** The owner, after seeing dsper's setup in the shell:
+
+> "You've changed the design language completely I want it to match the la7za and mazika "Ableton-feel" but it should be themable as well. I also want the different apps running in audio shell to appear either on the left, right or bottom bars, which could be changed in the setting as well as collapsed"
+
+So nothing in the shell has a look of its own: every page is drawn with the kit's parts and tokens, as la7za and mazika are, and every skin works. The row of tabs is replaced by an app bar at the left, the right or the bottom, set in the settings and folded to its icons there or with the button at its end. Where it stands is kept on each device. That a narrow window starts with it at the bottom is this session's choice.
+
 ## 2026-12-29 (evening)
 
 **[What do dsper, sadaf and audio-engine become in the shell?]** The owner:

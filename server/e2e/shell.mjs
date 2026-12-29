@@ -114,7 +114,7 @@ try {
   // The app gets the look, and each change of it.
   const tab = (name) => page.locator("#tabs").getByRole("button", { name });
   assert.match(await tab("Open view").textContent(), /On this computer/, "a local tab says so to a screen reader");
-  assert.equal(await tab("Open view").locator('[data-icon="desktop"]').count(), 1, "and shows it");
+  assert.equal(await tab("Open view").locator('.aui-nav__meta [data-icon="desktop"]').count(), 1, "and shows it");
   await tab("Open view").click();
   const app = page.frameLocator('iframe[title="Open: Open view"]');
   await app.locator("#got", { hasText: '"theme":"graphite"' }).waitFor();
@@ -123,8 +123,28 @@ try {
   await app.locator("#got", { hasText: '"theme":"pip"' }).waitFor();
   await page.keyboard.press("Escape");
 
-  // It stays loaded behind another view.
+  // It stays loaded behind another view, and while the app bar moves and folds.
   await app.locator("#n").click();
+  const dock = page.getByRole("complementary", { name: "App bar" });
+  const { width, height } = page.viewportSize();
+  assert.equal((await dock.boundingBox()).x, 0, "at the left until a person picks");
+  await page.getByRole("button", { name: "Settings" }).click();
+  await page.getByRole("radio", { name: "Right" }).click();
+  let box = await dock.boundingBox();
+  assert.equal(box.x + box.width, width);
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.getByRole("radio", { name: "Bottom" }).getAttribute("aria-checked"), "true");
+  box = await dock.boundingBox();
+  assert.equal(box.y + box.height, height);
+  await page.getByRole("radio", { name: "Left" }).click();
+  await page.keyboard.press("Escape");
+  const wide = (await dock.boundingBox()).width;
+  await page.getByRole("button", { name: "Collapse the app bar" }).click();
+  assert.ok((await dock.boundingBox()).width < wide / 2);
+  assert.match(await tab("Open view").textContent(), /On this computer/, "folded, it still says where it is");
+  assert.equal(await app.locator("#n").textContent(), "1", "the app was not loaded again");
+  assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem("audio-shell.dock.v1"))), { side: "left", folded: true });
+  await page.getByRole("button", { name: "Expand the app bar" }).click();
   await tab("Shut view").click();
   await page.getByRole("alert").filter({ hasText: words("{Shut} hasn't answered in this window") }).waitFor({ timeout: 15000 });
   await tab("Open view").click();

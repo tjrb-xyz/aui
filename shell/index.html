@@ -24,11 +24,14 @@
   <div class="aui-appbar__mark"><img class="aui-appbar__icon" src="aui/audio-shell.svg" alt=""><h1 class="aui-appbar__name">audio-shell</h1> <a class="aui-brand" href="https://tjrb.xyz" target="_blank" rel="noopener"><span class="aui-brand__name">tjrb.xyz</span></a></div>
   <nav class="s-daemons" id="daemons" data-l10n-id="shell-daemons"></nav>
   <button class="aui-btn" id="look" type="button"></button>
+  <button class="aui-btn" id="settings" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="settings-menu" data-l10n-id="shell-settings"><span class="aui-icon" data-icon="gear" data-size="small" aria-hidden="true"></span></button>
 </header>
-<div class="s-tabs">
-  <nav class="aui-nav" id="tabs" data-flow="row" data-l10n-id="shell-views"></nav>
-  <button class="aui-btn" id="plus" type="button" data-variant="quiet" data-l10n-id="shell-plus"><span class="aui-icon" data-icon="plus" aria-hidden="true"></span></button>
-</div>
+<div class="s-body">
+  <aside class="s-dock" id="dock" data-l10n-id="shell-dock">
+    <nav class="aui-nav s-dock__apps" id="tabs" data-l10n-id="shell-views"></nav>
+    <button class="aui-nav__item s-dock__plus" id="plus" type="button" data-l10n-id="shell-plus"><span class="aui-icon s-dock__lead" data-icon="plus" data-size="small" aria-hidden="true"></span><span class="aui-nav__name" data-l10n-id="shell-plus-name"></span></button>
+    <button class="aui-btn s-dock__fold" id="fold" type="button" data-variant="quiet" aria-controls="tabs"><span class="aui-icon" data-icon="sidebar-simple" data-size="small" aria-hidden="true"></span></button>
+  </aside>
   <main class="s-stage">
     <div class="aui-banner" id="problem" data-kind="warning" role="alert" hidden></div>
     <section class="aui-view aui-stack s-home" id="home">
@@ -47,5 +50,20 @@
     </section>
     <div class="s-frames" id="frames" hidden></div>
   </main>
+</div>
+<div class="aui-menu s-popover" id="settings-menu" role="dialog" data-l10n-id="shell-settings-menu">
+  <div class="aui-menu__head" id="dock-side-name" data-l10n-id="shell-dock-side"></div>
+  <div class="aui-toolbar"><div class="aui-seg" id="dock-side" role="radiogroup" aria-labelledby="dock-side-name">
+    <button class="aui-seg__option" type="button" role="radio" data-side="left" data-l10n-id="shell-dock-left"></button>
+    <button class="aui-seg__option" type="button" role="radio" data-side="right" data-l10n-id="shell-dock-right"></button>
+    <button class="aui-seg__option" type="button" role="radio" data-side="bottom" data-l10n-id="shell-dock-bottom"></button>
+  </div></div>
+  <div class="s-line"><label class="aui-toggle">
+    <input type="checkbox" role="switch" class="aui-toggle__input" id="dock-folded">
+    <span class="aui-toggle__track" aria-hidden="true"><span class="aui-toggle__thumb"></span></span>
+    <span data-l10n-id="shell-dock-folded"></span>
+  </label></div>
+  <div class="s-line aui-caption" data-l10n-id="shell-dock-kept"></div>
+</div>
 </body>
 </html>

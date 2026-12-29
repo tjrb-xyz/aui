@@ -181,6 +181,11 @@ pub fn read(origin: &Url, answer: &Value) -> Result<Descriptor, String> {
     });
     // A kind from a later contract is shown as an app: its views stay in reach.
     let kind = if answer.get("kind").and_then(Value::as_str) == Some("daemon") { Kind::Daemon } else { Kind::App };
+    let mut provides = ids(answer, "provides", 16);
+    // la7za's own answer came before `provides`.
+    if provides.is_empty() && id == "xyz.tjrb.la7za" {
+        provides.push("library".into());
+    }
     Ok(Descriptor {
         id,
         name,
@@ -189,7 +194,7 @@ pub fn read(origin: &Url, answer: &Value) -> Result<Descriptor, String> {
         version: text(answer, "version", 64),
         summary: text(answer, "summary", 300),
         views,
-        provides: ids(answer, "provides", 16),
+        provides,
         daemons,
         setup,
     })
@@ -218,6 +223,8 @@ mod tests {
         assert_eq!(d.views[0].url, "http://127.0.0.1:7878/?view=library&embed=1");
         assert_eq!((d.views[1].name.as_str(), d.views[1].width), ("panel", Some(340)));
         assert_eq!(d.provides, ["library"]);
+        let older = json!({"contract": 1, "id": "xyz.tjrb.la7za", "name": "la7za"});
+        assert_eq!(read(&origin(), &older).unwrap().provides, ["library"]);
     }
 
     #[test]

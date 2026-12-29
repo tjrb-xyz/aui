@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// The shell's page: a tab for each view of the apps a person connected, the daemons in the top bar,
+// The shell's page: a place in the app bar for each view of the apps a person connected, the daemons in the top bar,
 // and each open view in a frame of its own. An app's page is another program's: it gets the look, and nothing else.
 
 import { where } from "./where.mjs";
@@ -9,7 +9,7 @@ const TOKEN = "audio-shell.token.v1";
 const SILENT_MS = 6000;
 const ASK_MS = 10000;
 const $ = (id) => document.getElementById(id);
-const { auiAppearance, auiControls, auiI18n } = globalThis;
+const { auiAppearance, auiControls, auiI18n, shellDock } = globalThis;
 
 const words = await (await fetch("en.ftl")).text();
 const l10n = auiI18n.createL10n({ locale: "en", resources: { en: [words] }, onError: (e) => console.error(e.sentence, e.cause ?? "") });
@@ -169,25 +169,40 @@ function show(key) {
   problem(away ?? (f?.silent ? silent(f) : null));
 }
 
-// ------------------------------------------------------------------------------------- the tabs
+// ------------------------------------------------------------------------------------- the app bar
 
 const icon = (name) => el("span", { class: "aui-icon", "data-icon": name, "data-size": "small", "aria-hidden": "true" });
+/** What stands for an app or a daemon, by what it provides. */
+const DRAWING = { io: "speaker-high", engine: "waveform", stream: "radio", library: "books", session: "stack" };
+const drawingOf = (provides) => provides.map((p) => DRAWING[p]).find(Boolean) ?? "puzzle-piece";
+function drawing(of) {
+  const node = icon(Array.isArray(of) ? drawingOf(of) : of);
+  node.classList.add("s-dock__lead");
+  return node;
+}
 
 function drawTabs() {
   const focused = document.activeElement?.dataset?.key;
   $("tabs").replaceChildren(
     ...tabs().map(({ app, view, key }) => {
       const { server } = at(app);
-      const item = el("button", { class: "aui-nav__item", type: "button", "data-key": key, title: `${place(app)} · ${app.url.replace(/\/$/, "")}`, onclick: () => show(key) },
-        // On this computer: the computer, with the words for who can't see it. Elsewhere: the server's name.
-        ...(server === null ? [icon("desktop")] : []),
+      const setup = said(app).setup?.view === view.id;
+      const warns = app.app?.status?.state === "warning" && !closes(app, view);
+      // Under a view named as its app is, the place alone: "la7za, On studio", never "la7za, la7za on studio".
+      const under = view.name === app.name ? place(app) : server === null ? app.name : t("shell-on", { app: app.name, server });
+      const item = el("button", { class: "aui-nav__item", type: "button", "data-key": key, onclick: () => show(key) },
+        drawing(setup ? "sliders" : said(app).provides),
         el("span", { class: "aui-nav__name" }, view.name),
-        // Under a view named as its app is, the place alone: "la7za, On studio", never "la7za, la7za on studio".
+        // On this computer: the computer, with the words for who can't see it. Elsewhere: the server's name.
         el("span", { class: "aui-nav__meta" },
-          view.name === app.name ? place(app) : server === null ? app.name : t("shell-on", { app: app.name, server }),
+          ...(server === null ? [icon("desktop")] : []),
+          under,
           ...(view.name !== app.name && server === null ? [el("span", { class: "s-only-read" }, `, ${t("shell-here")}`)] : []),
           ...(app.app ? [] : [` · ${t("shell-away")}`])),
-        ...(app.app?.status?.state === "warning" && !closes(app, view) ? [el("span", { class: "aui-nav__n s-warn" }, icon("warning"), el("span", { class: "s-only-read" }, `, ${t("shell-state-warning")}`))] : []));
+        // The same place when the bar is folded: the words above are read out then, too.
+        el("span", { class: "s-dock__place", "aria-hidden": "true" }, server === null ? icon("desktop") : server),
+        ...(warns ? [el("span", { class: "aui-nav__n s-warn" }, icon("warning"), el("span", { class: "s-only-read" }, `, ${t("shell-state-warning")}`))] : []));
+      item.title = `${view.name}\n${under}${view.name === app.name ? "" : ` · ${place(app)}`} · ${app.url.replace(/\/$/, "")}`;
       if (app.app?.status) item.title += `\n${app.app.status.text}`;
       if (!closes(app, view)) return el("div", { class: "s-tab" }, item);
       const close = el("button", { class: "aui-btn", "data-variant": "quiet", "data-size": "small", type: "button", "aria-label": t("shell-close-tab", { view: `${app.name}: ${view.name}` }), onclick: () => {
@@ -238,15 +253,13 @@ function daemonsNow() {
 const daemons = new Map();
 let openMenu = null;
 
-const DRAWING = { io: "speaker-high", engine: "waveform", stream: "radio", library: "books", session: "stack" };
 const stateWord = (state) => (state === "away" ? t("shell-away") : t(`shell-state-${state}`));
 
 function drawDaemon(d) {
   const { name, state, server } = d;
-  const drawing = d.provides.map((p) => DRAWING[p]).find(Boolean) ?? "puzzle-piece";
   d.button.title = `${name}: ${(state === "away" ? d.app.problem : d.text) || stateWord(state)}`;
   d.button.replaceChildren(
-    icon(drawing),
+    icon(drawingOf(d.provides)),
     server === null ? name : t("shell-on", { app: name, server }),
     // Fine is quiet. Anything else has a shape and a word.
     ...(state === "ok" ? [] : state === "warning" ? [icon("warning")] : [el("span", { class: "aui-tag", "data-kind": "dotted" }, stateWord(state))]),
@@ -284,7 +297,7 @@ function openView(app, v) {
 function openDaemon(d) {
   closeMenu();
   openMenu = d;
-  drawMenu(d);
+  if (d.textBox) drawMenu(d); // the settings have nothing to draw again
   d.menu.dataset.open = "";
   d.button.setAttribute("aria-expanded", "true");
   const r = d.button.getBoundingClientRect();
@@ -347,6 +360,49 @@ function drawDaemons() {
     drawDaemon(Object.assign(d, now));
   }
 }
+
+// --------------------------------------------------------------------------------- the settings
+
+const settings = { button: $("settings"), menu: $("settings-menu") };
+settings.button.addEventListener("click", () => (openMenu === settings ? closeMenu() : openDaemon(settings)));
+
+function drawDock() {
+  const { side, folded } = shellDock.now();
+  for (const o of $("dock-side").children) {
+    o.setAttribute("aria-checked", String(o.dataset.side === side));
+    o.tabIndex = o.dataset.side === side ? 0 : -1;
+  }
+  $("dock-folded").checked = folded;
+  const say = t(folded ? "shell-dock-unfold" : "shell-dock-fold");
+  $("fold").title = say;
+  $("fold").setAttribute("aria-label", say);
+}
+function setDock(change) {
+  try {
+    shellDock.set(change);
+  } catch (e) {
+    problem(t("shell-dock-not-kept"));
+    console.error(e);
+  }
+  drawDock();
+}
+$("dock-side").addEventListener("click", (e) => {
+  const side = e.target.closest("[data-side]")?.dataset.side;
+  if (side) setDock({ side });
+});
+$("dock-side").addEventListener("keydown", (e) => {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (!step) return;
+  e.preventDefault();
+  const all = [...$("dock-side").children];
+  const next = all[(all.indexOf(document.activeElement) + step + all.length) % all.length];
+  setDock({ side: next.dataset.side });
+  next.focus();
+});
+$("dock-folded").addEventListener("change", (e) => setDock({ folded: e.target.checked }));
+$("fold").addEventListener("click", () => setDock({ folded: !shellDock.now().folded }));
+shellDock.narrow.addEventListener("change", drawDock);
+drawDock();
 
 /** An app whose setup waits for a person gets it opened, when nothing else is in front. */
 function offerSetup() {
