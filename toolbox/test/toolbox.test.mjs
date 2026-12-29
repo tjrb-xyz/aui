@@ -120,17 +120,31 @@ function nativePage(href = "http://127.0.0.1:7990/", more = {}) {
   const sent = [];
   let tell;
   const clicks = [];
+  const complaints = [];
+  /** A link as a page has it. One that isn't in the page is heard by no listener. */
+  class Anchor {
+    download = "";
+    isConnected = false;
+    get protocol() { return new URL(this.href).protocol; }
+    get pathname() { return new URL(this.href).pathname; }
+    hasAttribute(name) { return name === "download"; }
+    click() { complaints.push("the browser's own click"); }
+  }
   const context = {
     location: new URL(href),
     addEventListener: (type, f) => type === "click" && clicks.push(f),
-    Element: class {},
+    Element: Anchor,
+    HTMLElement: Anchor,
+    HTMLAnchorElement: Anchor,
+    URL: class extends URL {},
+    Blob, TextEncoder, atob, btoa, fetch: more.fetch, console: { error: (...words) => complaints.push(words.join(" ")) },
     __JUCE__: { backend: { emitEvent: (name, m) => sent.push(JSON.parse(JSON.stringify([name, m]))), addEventListener: (name, f) => name === "host" && (tell = f) } },
   };
   context.window = context;
   vm.createContext(context);
-  const at = { origin: "http://127.0.0.1:7990", key: "k", kind: "plugin", sound: true, token: "", capture: false, ...more };
+  const at = { origin: "http://127.0.0.1:7990", key: "k", kind: "plugin", sound: true, token: "", capture: false };
   vm.runInContext(readFileSync(join(here, "../juce/page/bridge.js"), "utf8").replace("__AT__", JSON.stringify(at)), context);
-  return { win: context, sent, clicks, tell: (m) => tell(m) };
+  return { win: context, sent, clicks, complaints, tell: (m) => tell(m) };
 }
 
 test("in a native window the SDK talks to the window", () => {
@@ -159,7 +173,7 @@ test("a link to another site goes to the person's browser", () => {
   const click = (href, target = "") => {
     let stopped = false;
     const u = new URL(href, p.win.location);
-    const a = Object.assign(new p.win.Element(), { protocol: u.protocol, origin: u.origin, href: u.href, target, hasAttribute: () => false });
+    const a = Object.assign(new p.win.Element(), { origin: u.origin, href: u.href, target, hasAttribute: () => false });
     a.closest = () => a;
     p.clicks.forEach((f) => f({ target: a, defaultPrevented: false, preventDefault: () => (stopped = true) }));
     return stopped;
@@ -168,4 +182,37 @@ test("a link to another site goes to the person's browser", () => {
   assert.equal(click("https://example.com/x"), true);
   assert.deepEqual(p.sent.at(-1)[1].m, { type: "page.open", url: "https://example.com/x" });
   assert.equal(click("mailto:me@example.com"), false);
+});
+
+test("a file to keep goes to the window, which asks where to put it", async () => {
+  const answer = { ok: true, status: 200, headers: new Headers({ "content-disposition": 'attachment; filename="set.mid"' }), blob: async () => new Blob(["mid"]) };
+  const p = nativePage(undefined, { fetch: async (url) => (url.endsWith("/gone") ? { ok: false, status: 404 } : answer) });
+  const { win } = p;
+  const keep = async (href, download = "") => {
+    const a = Object.assign(new win.HTMLAnchorElement(), { href, download });
+    a.click();
+    return a;
+  };
+  const settled = () => new Promise((r) => setTimeout(r, 20));
+  // What pages do: the address is let go of right after the click.
+  const url = win.URL.createObjectURL(new Blob(["beep"]));
+  await keep(url, "beep.wav");
+  win.URL.revokeObjectURL(url);
+  await settled();
+  await keep("data:text/plain;base64,aGk=", "hi.txt");
+  await settled();
+  await keep("data:text/plain,a%20b", "ab.txt");
+  await settled();
+  await keep("http://127.0.0.1:7990/api/midi");
+  await settled();
+  assert.deepEqual(p.sent.map(([, { m }]) => [m.type, m.name, atob(m.data)]), [
+    ["page.save", "beep.wav", "beep"],
+    ["page.save", "hi.txt", "hi"],
+    ["page.save", "ab.txt", "a b"],
+    ["page.save", "set.mid", "mid"],
+  ]);
+  await keep("http://127.0.0.1:7990/gone", "x");
+  await settled();
+  assert.equal(p.sent.length, 4);
+  assert.match(p.complaints.at(-1), /answered 404/);
 });

@@ -23,6 +23,9 @@ public:
     void tell (const juce::var& message) override;
     void drag (const juce::StringArray& files) override;
 
+    /** Asks for another server. */
+    void chooseServer();
+
 private:
     void changeListenerCallback (juce::ChangeBroadcaster*) override;
     void timerCallback() override;
@@ -31,12 +34,15 @@ private:
     void hearWaiting (const juce::var& message);
     void sayServer (const juce::String& problem = {});
     void sayContext();
+    void save (const juce::String& name, const juce::String& base64);
 
     Processor& processor;
     Server& server;
     std::unique_ptr<Page> page;
     juce::String shown; ///< the server and the round the page is of; "" for the waiting page
     bool ready = false; ///< the page listens
+    bool choosing = false; ///< a person picks another server
+    std::unique_ptr<juce::FileChooser> chooser;
     juce::String lastContext;
     juce::uint32 lastBeatAt = 0;
 

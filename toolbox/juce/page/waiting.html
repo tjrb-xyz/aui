@@ -30,6 +30,7 @@
       <div class="aui-toolbar">
         <button class="aui-btn" data-variant="primary">Connect</button>
         <button class="aui-btn" type="button" id="here">Use this computer</button>
+        <button class="aui-btn" type="button" data-variant="quiet" id="back" hidden>Back</button>
       </div>
     </form>
   </details>
@@ -43,9 +44,11 @@
     $("state").textContent = m.text;
     if (document.activeElement !== $("address")) $("address").value = m.address;
     if (m.open) $("elsewhere").open = true;
+    $("back").hidden = !m.back;
   });
   $("form").onsubmit = (e) => { e.preventDefault(); say({ type: "server.use", address: $("address").value, token: $("token").value }); };
   $("here").onclick = () => say({ type: "server.use", address: "", token: "" });
+  $("back").onclick = () => say({ type: "server.back" });
   say({ type: "app.ready", contract: 1, view: "waiting" });
 </script>
 </body>

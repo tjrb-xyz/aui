@@ -767,6 +767,11 @@
       "note": "mazika@65e3488:src/themes (theme data), shared through aui with the owner's OK (DECISIONS 2026-12-12)."
     },
     {
+      "path": "toolbox/GUIDE.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "toolbox/build.mjs",
       "origin": "new",
       "licence": "MIT"

@@ -41,6 +41,55 @@
     send({ type: "page.open", url: a.href });
   });
 
+  // A download has nowhere to go here either: the bytes go to the window, which asks where to keep them.
+  // A page's policy may not let it fetch its own blob: and data: addresses, so those are read directly.
+  const MOST = 256 * 1024 * 1024;
+  const blobs = new Map();
+  const { createObjectURL, revokeObjectURL } = URL;
+  URL.createObjectURL = (of) => {
+    const url = createObjectURL.call(URL, of);
+    if (of instanceof Blob) blobs.set(url, of);
+    return url;
+  };
+  URL.revokeObjectURL = (url) => {
+    blobs.delete(url);
+    revokeObjectURL.call(URL, url);
+  };
+  const inline = (url) => {
+    const at = url.indexOf(",");
+    const text = decodeURIComponent(url.slice(at + 1));
+    return /;base64$/i.test(url.slice(0, at)) ? Uint8Array.from(atob(text), (c) => c.charCodeAt(0)) : new TextEncoder().encode(text);
+  };
+  const saves = (a) => a.hasAttribute("download") && /^(blob|data|https?):$/.test(a.protocol);
+  async function save(a) {
+    let name = a.download, from = blobs.get(a.href); // now: the page may let go of it at once
+    if (a.protocol === "data:") from = new Blob([inline(a.href)]);
+    if (!from) {
+      const answer = await fetch(a.href);
+      if (!answer.ok) throw new Error(`${a.href} answered ${answer.status}`);
+      name ||= /filename="?([^";]+)"?/.exec(answer.headers.get("content-disposition") ?? "")?.[1] || a.pathname.split("/").at(-1);
+      from = await answer.blob();
+    }
+    if (from.size > MOST) throw new Error("the file is too large to save from here");
+    const bytes = new Uint8Array(await from.arrayBuffer());
+    let s = "";
+    for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+    send({ type: "page.save", name: name || "download", data: btoa(s) });
+  }
+  const saving = (a) => save(a).catch((e) => console.error("audio-shell: a file wasn't saved:", e.message));
+  addEventListener("click", (e) => {
+    const a = e.target instanceof Element ? e.target.closest("a[href][download]") : null;
+    if (!a || e.defaultPrevented || !saves(a)) return;
+    e.preventDefault();
+    saving(a);
+  });
+  // A link a script makes and clicks is never in the page, so no listener hears it.
+  const click = HTMLElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (!this.isConnected && saves(this)) saving(this);
+    else click.call(this);
+  };
+
   if (AT.capture) capture();
 
   // In a DAW the page's own sound belongs on the plugin's track, not on the computer's output. Web Audio

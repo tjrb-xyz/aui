@@ -4,6 +4,26 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 ---
 
+## 2026-12-29 (the toolbox)
+
+**[How should la7za's main branch be built as a plugin?]** The owner, in la7za's project:
+
+> "It should show its interface under DAWS (VST) but also under audio-shell. The base build should be for audio-shell but there should be a universal toolchain helping us compile such audio shell apps into VSTs and AUs via JUCE"
+
+> "Same tool chain should be used to build apps, and should be part of the audio-shell toolbox since essentially they all should be audio-shell apps"
+
+> "mazika is another app that should compile with the tool chain"
+
+> "When running under local audio-shell each of these apps would have separate server process running locally which can be shared externally as mentioned previously on aui / audio-shell"
+
+> "Makec step by step documentation of the process with findings so that it could used and tweaked by mazika's agents and team later"
+
+> "This should be under aui"
+
+> "keep private details on each respective repo which it belongs to as additional context for now"
+
+So `toolbox/` makes everything from one `audio-shell.json`, and `toolbox/GUIDE.md` is the documentation. audio-shell runs each packaged app as a process of its own. JUCE is fetched when something is built and is never in this repository.
+
 ## 2026-12-29 (night)
 
 **[How should the shell and its apps look, and where do the apps stand?]** The owner, after seeing dsper's setup in the shell:

@@ -44,7 +44,9 @@ audio-shell looks after audio-engine itself, so nobody connects it by hand. It a
 
 ## 2. Let the shell show you
 
-Send `Content-Security-Policy: frame-ancestors 'self' <origins>` with the shell's address among the origins, such as `http://127.0.0.1:8475`. A person adds it once, in the app's own settings. Without it the browser leaves the window empty.
+Send `Content-Security-Policy: frame-ancestors 'self' <origins>` with the shell's address among the origins, such as `http://127.0.0.1:8475`. Without it the browser leaves the window empty.
+
+When audio-shell starts the app itself, it puts its own addresses in the environment, as `AUDIO_SHELL_ORIGINS`, with spaces between them. Take each that is a plain `scheme://host:port`. An app that audio-shell didn't start allows `http://127.0.0.1:8475`, and a person adds any other address once, in the app's own settings.
 
 ## 3. Talk to the shell
 
@@ -56,3 +58,29 @@ Send `Content-Security-Policy: frame-ancestors 'self' <origins>` with the shell'
 | shell | `{type: "ui.tokens", theme, mode, tint, contrast}` | The look, after `app.ready` and on each change. aui's `applyHostTokens` takes it. |
 
 The frame is sandboxed: scripts, forms, pop-ups and downloads work, and moving the shell's own window does not. Only an app on this computer may ask for the microphone and MIDI, and the browser still asks the person.
+
+## 4. In a window or a plugin of your own
+
+aui's toolbox makes a standalone app, a VST3 and an AU from the same page (`toolbox/GUIDE.md`). There the page is not in a frame. It has `window.audioShell` before its own scripts run, and in a browser or audio-shell it hasn't:
+
+| `window.audioShell` | |
+|---|---|
+| `contract` | `1` |
+| `kind` | `"app"` or `"plugin"` |
+| `sound` | true when the app's own sound is in the window too, and answers `app.sound` |
+| `token` | the token the app's server keeps for its own page, or null |
+| `send(message)` | says something to the window |
+| `listen(hear)` | calls `hear(message)` for each message, and at once with the last of each `host.` kind. Returns a function that ends it |
+
+`connectShell` in `sdk/js/audio-shell.mjs` uses it by itself.
+
+| From | Message | Meaning |
+|---|---|---|
+| page | `{type: "app.ready", app, contract: 1, view}` | The page is up. Nothing is said to it before. |
+| window | `{type: "host.context", app, track, bpm, beatsPerBar, playing, beat}` | What the DAW has: its name, the track's name, the tempo and the place. What it doesn't say is left out. It comes when something changes, at most a few times a second. |
+| both | `{type: "app.sound", body}` | Between the page and the app's own sound. `body` is the app's to choose. |
+| page | `{type: "page.open", url}` | Opens an address in the person's browser. Links to other sites do this by themselves. |
+| page | `{type: "page.save", name, data}` | Asks where to keep a file, given as base64. Links with `download` do this by themselves. |
+| page | `{type: "server.choose"}` | Shows where a person can pick another server for this window. |
+
+Ignore a message you don't know: more will come.

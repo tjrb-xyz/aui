@@ -12,6 +12,12 @@ cargo run --manifest-path server/Cargo.toml -- --engine PATH/TO/audio-engined   
 
 Add `-- --listen 100.x.y.z` (this machine's Tailscale address) to open it from your other devices. An app must allow the shell's address to show it; in la7za that is `host_origins` in `config.toml`, in dsper `--allow-origin`.
 
+**Make an app of a web page:** the toolbox takes a server with a page and one description, `audio-shell.json`, and makes the package audio-shell runs, a standalone app, a VST3 and an AU. [`toolbox/GUIDE.md`](toolbox/GUIDE.md) goes through it step by step, with what was found on the way.
+
+```
+node toolbox/build.mjs toolbox/example --check
+```
+
 **Status:** early. Three skins (Graphite, the default; Sticker Deck; Pip, Sticker Deck with a Lilac accent), seventeen parts that mirror on a right-to-left page, a host-theme helper, a few controls that need a script, catalogs of words in English and Arabic (a draft), and a gallery. A React layer comes when an app asks for it. Requests from the projects: `aui-docs/REQUESTS.md`.
 
 ```

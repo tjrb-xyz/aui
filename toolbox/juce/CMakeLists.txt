@@ -28,6 +28,13 @@ FetchContent_Declare(JUCE
     GIT_TAG 9.0.6
     GIT_SHALLOW TRUE)
 FetchContent_MakeAvailable(JUCE)
+# A tag can be moved, and a shallow fetch can't ask for a commit. So the commit is checked after it.
+if(NOT FETCHCONTENT_SOURCE_DIR_JUCE)
+    execute_process(COMMAND git -C "${juce_SOURCE_DIR}" rev-parse HEAD OUTPUT_VARIABLE juce_commit OUTPUT_STRIP_TRAILING_WHITESPACE)
+    if(NOT juce_commit STREQUAL "654bdbc7a9db0dae90849b44abe91f339e9f0768")
+        message(FATAL_ERROR "JUCE 9.0.6 is not the commit this was made with: ${juce_commit}")
+    endif()
+endif()
 
 set_directory_properties(PROPERTIES
     JUCE_COMPANY_NAME "${APP_MAKER}"

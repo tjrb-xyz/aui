@@ -39,9 +39,9 @@ void Editor::show()
 {
     const auto now = server.getNow();
     const auto at = server.getAddress();
-    const auto want = now.state == Server::State::ready ? at.base + " " + juce::String (now.round) : juce::String();
+    const auto want = now.state == Server::State::ready && ! choosing ? at.base + " " + juce::String (now.round) : juce::String();
     // Its page stays up while the server is away for a moment. The app says so itself.
-    const auto keep = want.isEmpty() && shown.startsWith (at.base + " ");
+    const auto keep = want.isEmpty() && ! choosing && shown.startsWith (at.base + " ");
     if (page == nullptr || (want != shown && ! keep))
     {
         page = nullptr;
@@ -61,13 +61,47 @@ void Editor::changeListenerCallback (juce::ChangeBroadcaster*) { show(); }
 
 void Editor::hear (const juce::var& m)
 {
-    if (m["type"].toString() == "app.ready")
+    const auto type = m["type"].toString();
+    if (type == "app.ready")
     {
         ready = true;
         lastContext.clear();
         sayContext();
     }
+    else if (type == "page.save")
+        save (m["name"].toString(), m["data"].toString());
+    else if (type == "server.choose")
+        juce::MessageManager::callAsync ([self = juce::Component::SafePointer<Editor> (this)]
+        {
+            if (self != nullptr)
+                self->chooseServer();
+        });
     processor.hear (m);
+}
+
+/** The waiting page, by a person's wish: to use another server though this one answers. */
+void Editor::chooseServer()
+{
+    choosing = true;
+    show();
+}
+
+void Editor::save (const juce::String& name, const juce::String& base64)
+{
+    auto bytes = std::make_shared<juce::MemoryOutputStream>();
+    if (! juce::Base64::convertFromBase64 (*bytes, base64))
+        return;
+    const auto safe = juce::File::createLegalFileName (name).trimCharactersAtStart (".").substring (0, 200);
+    const auto home = juce::File::getSpecialLocation (juce::File::userHomeDirectory);
+    const auto folder = home.getChildFile ("Downloads").isDirectory() ? home.getChildFile ("Downloads") : home;
+    chooser = std::make_unique<juce::FileChooser> ("Save " + safe, folder.getChildFile (safe.isEmpty() ? juce::String ("download") : safe));
+    chooser->launchAsync (juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::warnAboutOverwriting,
+                          [bytes] (const juce::FileChooser& c)
+                          {
+                              const auto to = c.getResult();
+                              if (to != juce::File() && ! to.replaceWithData (bytes->getData(), bytes->getDataSize()))
+                                  juce::NativeMessageBox::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, APP_NAME, to.getFullPathName() + " couldn't be written.");
+                          });
 }
 
 void Editor::hearWaiting (const juce::var& m)
@@ -78,14 +112,27 @@ void Editor::hearWaiting (const juce::var& m)
         ready = true;
         sayServer();
     }
+    else if (type == "server.back")
+    {
+        choosing = false;
+        juce::MessageManager::callAsync ([self = juce::Component::SafePointer<Editor> (this)]
+        {
+            if (self != nullptr)
+                self->show();
+        });
+    }
     else if (type == "server.use")
     {
         const auto problem = server.use (m["address"].toString(), m["token"].toString());
         // The page this belongs to may go: not while it is still talking.
         juce::MessageManager::callAsync ([self = juce::Component::SafePointer<Editor> (this), problem]
         {
-            if (self != nullptr)
-                problem.isEmpty() ? self->show() : self->sayServer (problem);
+            if (self == nullptr)
+                return;
+            if (problem.isNotEmpty())
+                return self->sayServer (problem);
+            self->choosing = false;
+            self->show();
         });
     }
 }
@@ -107,7 +154,8 @@ void Editor::sayServer (const juce::String& problem)
     m->setProperty ("name", APP_NAME);
     m->setProperty ("text", problem.isEmpty() ? now.text : problem);
     m->setProperty ("address", at.here ? juce::String() : at.base.dropLastCharacters (1));
-    m->setProperty ("open", ! at.here);
+    m->setProperty ("open", ! at.here || choosing);
+    m->setProperty ("back", choosing);
     page->tell (juce::var (m));
 }
 

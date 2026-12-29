@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // Opens a plugin the way a DAW does, and says what it found:
-//   audio-shell-check PLUGIN [--window SECONDS] [--state FILE] [--save FILE] [--wav FILE] [--note N]
+//   audio-shell-check PLUGIN [--window=SECONDS] [--state=FILE] [--save=FILE] [--wav=FILE] [--note=N]
 // It plays a note, saves and restores the project's state, and with --window keeps the window open so
 // that a person or a script can look at it. It ends with 0 when all of it worked.
 

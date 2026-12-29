@@ -60,7 +60,8 @@ public:
         and silence for an instrument. */
     virtual void process (juce::AudioBuffer<float>& audio, juce::MidiBuffer& midi, const Transport& at) noexcept = 0;
 
-    /** What the project keeps. A change to it needs Host::changed(). */
+    /** What the project keeps. A change to it needs Host::changed(). Both of these may be called on a
+        thread of the DAW's own, while process() runs. */
     virtual juce::ValueTree save() { return {}; }
     virtual void restore (const juce::ValueTree&) {}
 

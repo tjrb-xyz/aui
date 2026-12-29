@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // The standalone app: the plugin's window in a window of its own, on the plugin's own code. One runs at a
 // time, and it runs the app's server for audio-shell, browsers and plugins as long as it is open.
-#include "Processor.h"
+#include "Editor.h"
 
 #include <juce_audio_plugin_client/detail/juce_CreatePluginFilter.h>
 #include <juce_audio_utils/juce_audio_utils.h>
@@ -62,14 +62,11 @@ public:
         setUsingNativeTitleBar (true);
         setContentOwned (inside.get().createEditorAndMakeActive(), true);
         setResizable (true, false);
-        if ((bool) APP_HAS_SOUND)
-        {
-           #if JUCE_MAC
-            setMacMainMenu (this);
-           #else
-            setMenuBar (this);
-           #endif
-        }
+       #if JUCE_MAC
+        setMacMainMenu (this);
+       #else
+        setMenuBar (this);
+       #endif
         if (! restoreWindowStateFromString (settings.getValue ("window")))
             centreWithSize (getWidth(), getHeight());
         setVisible (true);
@@ -93,11 +90,17 @@ public:
 
     void closeButtonPressed() override { juce::JUCEApplicationBase::getInstance()->systemRequestedQuit(); }
 
-    juce::StringArray getMenuBarNames() override { return { "Sound" }; }
+    juce::StringArray getMenuBarNames() override { return { "Window" }; }
     juce::PopupMenu getMenuForIndex (int, const juce::String&) override
     {
         juce::PopupMenu m;
-        m.addItem ("Audio and MIDI...", [this] { inside.showAudio(); });
+        m.addItem ("Use another server...", [this]
+        {
+            if (auto* editor = dynamic_cast<audio_shell::Editor*> (getContentComponent()))
+                editor->chooseServer();
+        });
+        if ((bool) APP_HAS_SOUND)
+            m.addItem ("Audio and MIDI...", [this] { inside.showAudio(); });
         return m;
     }
     void menuItemSelected (int, int) override {}

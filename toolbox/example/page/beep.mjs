@@ -32,3 +32,14 @@ $("page").onclick = () => {
 // The app's own sound, which is in the plugin and in time with the track.
 $("own").hidden = !native?.sound;
 $("own").onclick = () => host.send({ type: "app.sound", body: { play: 69 } });
+
+// A file to keep, as a web page offers one. In a window or a plugin the toolbox asks where to put it.
+$("keep").onclick = () => {
+  const rate = 44100, wav = new DataView(new ArrayBuffer(44 + rate));
+  const words = [0x52494646, 36 + rate, 0x57415645, 0x666d7420, 16, 0x10001, rate, 2 * rate, 0x100002, 0x64617461, rate];
+  words.forEach((w, i) => wav.setUint32(4 * i, w, ![0, 2, 3, 9].includes(i)));
+  for (let i = 0; i < rate / 2; i++) wav.setInt16(44 + 2 * i, 9000 * Math.sin((2 * Math.PI * 440 * i) / rate), true);
+  const url = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+  Object.assign(document.createElement("a"), { href: url, download: "beep.wav" }).click();
+  URL.revokeObjectURL(url);
+};
