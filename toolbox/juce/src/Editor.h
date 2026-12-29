@@ -36,7 +36,7 @@ private:
     void sayContext();
     void save (const juce::String& name, const juce::String& base64);
 
-    Processor& processor;
+    Processor& ours; // as itself: the base class has it as any AudioProcessor
     Server& server;
     std::unique_ptr<Page> page;
     juce::String shown; ///< the server and the round the page is of; "" for the waiting page

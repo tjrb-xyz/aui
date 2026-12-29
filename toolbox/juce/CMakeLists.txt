@@ -152,4 +152,8 @@ if(AUDIO_SHELL_CHECK AND APP_IS_PLUGIN)
     target_link_libraries(audio_shell_check
         PRIVATE juce::juce_audio_processors juce::juce_audio_formats
         PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+    if(APPLE)
+        # Where the window of an AU that has none of its own comes from (AUGenericView). JUCE links it for nobody.
+        target_link_libraries(audio_shell_check PRIVATE "-framework CoreAudioKit")
+    endif()
 endif()

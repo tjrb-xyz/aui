@@ -217,6 +217,7 @@ What was learnt on the way, with the reason, so nobody has to find it again.
 - Link-time optimisation takes most of the time of a build. `--quick` leaves it out, and `ccache` helps with the rest (`CMAKE_CXX_COMPILER_LAUNCHER=ccache`).
 - JUCE puts names into C++ text. Quotes, `$` or letters outside ASCII break that in ways that are hard to read, so the description refuses them with a sentence.
 - **CMake drops a definition that has a `#` in it**, with a warning nobody sees, and the compiler then misses the name. A page whose address is `/#/recorder` found that. The window's path is in a header of its own now (`WindowPath.h`).
+- **A program that opens AUs needs `CoreAudioKit`** on a Mac. JUCE links it into plugins, and not into the programs that host them. The check host asks for it itself.
 - **macOS only knows installed AUs.** Opening one from a build folder fails, though its file is read. The check host registers it for itself first (`AudioComponentRegister`), so nothing has to be installed to test it.
 - `setResizeLimits` resizes the window at once, and that overwrote the size a project had saved. The editor reads the saved size first.
 

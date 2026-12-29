@@ -4,7 +4,7 @@
 namespace audio_shell
 {
 
-Editor::Editor (Processor& p) : AudioProcessorEditor (p), processor (p), server (p.getAppServer())
+Editor::Editor (Processor& p) : AudioProcessorEditor (p), ours (p), server (p.getAppServer())
 {
     const auto size = p.size; // the limits below resize the window, which writes p.size
     setResizable (true, true);
@@ -21,14 +21,14 @@ Editor::~Editor()
 {
     server.windowClosed();
     server.removeChangeListener (this);
-    processor.setWindow (nullptr);
+    ours.setWindow (nullptr);
 }
 
 void Editor::paint (juce::Graphics& g) { g.fillAll (juce::Colour (0xff1e1e1e)); }
 
 void Editor::resized()
 {
-    processor.size = { getWidth(), getHeight() };
+    ours.size = { getWidth(), getHeight() };
     if (page != nullptr)
         page->setBounds (getLocalBounds());
 }
@@ -78,7 +78,7 @@ void Editor::hear (const juce::var& m)
             if (self != nullptr)
                 self->chooseServer();
         });
-    processor.hear (m);
+    ours.hear (m);
 }
 
 /** The waiting page, by a person's wish: to use another server though this one answers. */
@@ -167,14 +167,14 @@ void Editor::sayContext()
 {
     if (! ready || shown.isEmpty() || page == nullptr)
         return;
-    const auto t = processor.getTransport();
-    const auto host = processor.getHostName();
+    const auto t = ours.getTransport();
+    const auto host = ours.getHostName();
     auto* m = new juce::DynamicObject();
     const juce::var message (m);
     m->setProperty ("type", "host.context");
     if (host.isNotEmpty())
         m->setProperty ("app", host);
-    m->setProperty ("track", processor.getTrackName());
+    m->setProperty ("track", ours.getTrackName());
     if (t.bpm > 0.0)
         m->setProperty ("bpm", std::round (t.bpm * 1000.0) / 1000.0);
     if (t.beatsPerBar > 0)
