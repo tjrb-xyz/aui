@@ -8,8 +8,9 @@ aui's checks run on the owner's Mac, not on GitHub's machines. The Mac fetches t
 
 - `node scripts/build.mjs --check`: `dist/` and `aui-docs/PARTS.md` match their sources.
 - `node --test`: every test in `test/`. The browser tests need Playwright and skip themselves without it, so the workflow installs it and fails when any test is skipped.
+- The `server` job: `cargo fmt`, Clippy and the tests in `server/`, then `node server/e2e/shell.mjs`, the shell in a browser.
 
-Both also run by hand in a checkout with Node 22. The browser tests join in when Playwright is on the machine.
+The first two also run by hand in a checkout with Node 22. The browser tests join in when Playwright is on the machine.
 
 ## Rules
 

@@ -1,0 +1,256 @@
+/* SPDX-License-Identifier: MIT */
+/* The shell's own layout. Every control in it is one of aui's parts. */
+.s-app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  margin: 0;
+}
+.s-bar {
+  flex: none;
+}
+/* The daemons stand at the end of the bar, as status items do in a system's own top bar. */
+.s-daemons {
+  display: flex;
+  gap: 2px;
+  min-width: 0;
+  margin-inline-start: auto;
+  overflow-x: auto;
+}
+.s-daemons .aui-btn {
+  flex: none;
+}
+.s-popover {
+  box-sizing: border-box;
+  width: 364px;
+  max-height: calc(100dvh - 64px);
+}
+.s-popover :is(.s-line, .aui-toolbar) {
+  padding: 2px 8px 6px;
+}
+.s-popover iframe {
+  display: block;
+  width: 100%;
+  height: min(420px, 55dvh);
+  margin-bottom: 6px;
+  border: 0;
+}
+/* The app bar: the open apps, at the left, the right or the bottom, whole or folded to its icons.
+   Only its place changes, never the order in the page, so an app's frame is not loaded again. */
+.s-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+[data-dock="right"] .s-body {
+  flex-direction: row-reverse;
+}
+[data-dock="bottom"] .s-body {
+  flex-direction: column-reverse;
+}
+.s-dock {
+  --s-edge: var(--aui-line-divider) solid var(--aui-border-subtle);
+  box-sizing: border-box;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 224px;
+  padding: 6px;
+  background: var(--aui-surface);
+}
+[data-dock="left"] .s-dock {
+  border-right: var(--s-edge);
+}
+[data-dock="right"] .s-dock {
+  border-left: var(--s-edge);
+}
+.s-dock__apps {
+  flex: 0 1 auto;
+  overflow: hidden auto;
+}
+.s-dock__lead {
+  grid-area: lead;
+  margin-inline-end: 10px;
+}
+.s-dock .aui-nav__meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.s-dock .aui-nav__meta > .aui-icon {
+  flex: none;
+}
+.s-dock__place {
+  display: none;
+}
+/* The app in front is lit, as a view's button is in every app. */
+.s-dock .aui-nav__item[aria-current] {
+  border-color: var(--aui-sel-frame);
+  outline: none;
+  background: var(--aui-sel-bg);
+  color: var(--aui-sel-fg);
+}
+.s-dock .aui-nav__item[aria-current] :is(.aui-nav__meta, .aui-nav__n, .s-dock__place) {
+  color: inherit;
+}
+.s-dock .aui-nav__item:focus-visible {
+  outline: 3px solid var(--aui-focus);
+  outline-offset: -3px;
+}
+.s-dock__plus {
+  flex: none;
+}
+.s-dock__fold {
+  flex: none;
+  align-self: flex-end;
+  margin-top: auto;
+}
+[data-dock="right"] .s-dock__fold {
+  align-self: flex-start;
+}
+[data-dock="right"] .s-dock__fold > .aui-icon {
+  transform: scaleX(-1);
+}
+[data-dock="bottom"] .s-dock__fold > .aui-icon {
+  transform: rotate(-90deg);
+}
+.s-warn {
+  margin-inline-start: 8px;
+}
+.s-tab {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+.s-tab > .aui-nav__item {
+  min-width: 0;
+}
+.s-tab > .aui-btn {
+  flex: none;
+}
+
+/* Along the bottom, in one row. */
+[data-dock="bottom"] .s-dock {
+  flex-direction: row;
+  align-items: center;
+  width: auto;
+  border-top: var(--s-edge);
+}
+[data-dock="bottom"] .s-dock__apps {
+  flex-direction: row;
+  overflow: auto hidden;
+}
+[data-dock="bottom"] .s-dock .aui-nav__item {
+  width: auto;
+  max-width: 16em;
+}
+[data-dock="bottom"] .s-dock__fold {
+  align-self: center;
+  margin-top: 0;
+  margin-inline-start: auto;
+}
+
+/* Folded: each app's drawing, over the mark of this computer or its server's name. */
+[data-dock-folded] .s-dock {
+  width: auto;
+}
+[data-dock-folded] .s-dock .aui-nav__item {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  width: 52px;
+  min-height: 44px;
+  padding: 4px 2px;
+}
+[data-dock-folded] .s-dock__lead {
+  margin: 0;
+}
+[data-dock-folded] .s-dock__place {
+  display: block;
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--aui-text-2);
+  font-size: var(--aui-size-caption);
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-dock-folded] .s-dock__place > .aui-icon {
+  display: block;
+  width: 10px;
+  height: 10px;
+}
+[data-dock-folded] .s-dock :is(.aui-nav__name, .aui-nav__meta) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[data-dock-folded] .s-warn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  margin: 0;
+}
+/* A folded view's close button stands under it, or beside it along the bottom. */
+[data-dock-folded]:not([data-dock="bottom"]) .s-tab {
+  flex-direction: column;
+}
+[data-dock-folded] .s-dock__fold {
+  align-self: center;
+}
+.s-stage {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+}
+.s-home {
+  box-sizing: border-box;
+  width: 100%;
+}
+.s-address {
+  flex: 1;
+  min-width: 12em;
+}
+.s-frames {
+  flex: 1;
+  min-height: 0;
+}
+.s-frames > iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.s-app [hidden] {
+  display: none;
+}
+.s-only-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* On a phone the bar stays one row: the icon carries the tjrb.xyz mark, so the name steps aside. */
+@media (max-width: 640px) {
+  .s-bar {
+    flex-wrap: nowrap;
+  }
+  .s-bar .aui-brand,
+  .s-bar .aui-appbar__name {
+    display: none;
+  }
+  .s-bar > .aui-btn {
+    flex: none;
+  }
+}

@@ -70,6 +70,11 @@
       "note": "Written by aui's planning session, 2026-09-29."
     },
     {
+      "path": "aui-docs/SHELL.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "aui-docs/THIRD-PARTY.md",
       "origin": "new",
       "licence": "MIT"
@@ -78,6 +83,18 @@
       "path": "aui-docs/provenance.json",
       "origin": "new",
       "licence": "MIT"
+    },
+    {
+      "path": "brand/audio-shell-small.svg",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "The same icon with fewer shapes, for 32 px and less."
+    },
+    {
+      "path": "brand/audio-shell.svg",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "audio-shell's icon, drawn from the owner's words: a waveform from an input, through the screen, to a speaker."
     },
     {
       "path": "brand/tjrb-xyz.svg",
@@ -180,6 +197,12 @@
       "note": "Written for aui: la7za's drum step grid as a shared part."
     },
     {
+      "path": "css/swatch.css",
+      "origin": "new",
+      "licence": "MIT",
+      "note": "Written for aui: a track colour as a button, and the eight to pick from."
+    },
+    {
       "path": "css/tag.css",
       "origin": "new",
       "licence": "MIT"
@@ -193,12 +216,6 @@
       "path": "css/toggle.css",
       "origin": "new",
       "licence": "MIT"
-    },
-    {
-      "path": "css/swatch.css",
-      "origin": "new",
-      "licence": "MIT",
-      "note": "Written for aui: a track colour as a button, and the eight to pick from."
     },
     {
       "path": "css/wave.css",
@@ -217,6 +234,12 @@
       "origin": "generated",
       "licence": "MIT",
       "note": "Written by scripts/build.mjs."
+    },
+    {
+      "path": "dist/audio-shell.svg",
+      "origin": "generated",
+      "licence": "MIT",
+      "note": "Written by scripts/build.mjs from brand/audio-shell-small.svg."
     },
     {
       "path": "dist/aui.css",
@@ -558,6 +581,111 @@
       "licence": "MIT"
     },
     {
+      "path": "sdk/CONTRACT.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "sdk/js/audio-shell.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/.gitignore",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/Cargo.lock",
+      "origin": "generated",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/Cargo.toml",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/e2e/shell.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/rust-toolchain.toml",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/rustfmt.toml",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/apps.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/descriptor.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/engine.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/http.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/lib.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/main.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/tests/http.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "shell/en.ftl",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "shell/index.html",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "shell/look.js",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "shell/shell.css",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "shell/shell.js",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "shell/where.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "test/appearance.test.mjs",
       "origin": "new",
       "licence": "MIT"
@@ -596,6 +724,11 @@
     },
     {
       "path": "test/repo.test.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "test/where.test.mjs",
       "origin": "new",
       "licence": "MIT"
     },

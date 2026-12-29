@@ -2,6 +2,8 @@
 
 aui is the shared UI kit of the mazika apps: one design language, one set of theme tokens and one set of parts for mazika, la7za, audio-engine's optional UI, synthctrlr and whatever app comes next. It is fresh code under the MIT licence, only inspired by audio-ui; none of the fork's code or text is reused.
 
+**aui is becoming audio-shell** (the owner, 2026-12-29): the kit, plus a shell that connects the apps, with its own server. `aui-docs/SHELL.md` is the architecture and the steps.
+
 ## Authority
 1. The owner's words: `aui-docs/DECISIONS.md` (newest first wins), then mazika's `docs/brief.md` §1 and §1a.
 2. `aui-docs/REQUIREMENTS.md` and `aui-docs/HANDOFF.md`, where DECISIONS does not override them.
@@ -14,6 +16,8 @@ aui is an ongoing thread. A project (mazika, la7za, …) asks for a part or a ch
 - `tokens/` — the themes as data (Graphite, Sticker Deck). `scripts/gen-tokens.mjs` writes `dist/tokens.css` and `dist/tokens.json`. A theme never changes behaviour.
 - `css/` — the parts, framework-free: each part is a documented DOM contract (`aui-docs/PARTS.md`) styled by classes, so a plain HTML app (la7za's web UI) and a React layer render the same DOM. `scripts/build-css.mjs` writes `dist/aui.css`, every rule inside `@layer aui`.
 - `fonts/` — bundled OFL faces, never fetched from a network.
+- `server/` — `audio-shelld` (Rust): the connected apps, the token, the shell's page. It touches no audio; that is audio-engine's.
+- `shell/` — the shell's page, drawn with the kit. `sdk/` — the app contract (`sdk/CONTRACT.md`) and an app's side of it.
 - A React layer on top comes when an app asks for it (Q-08: framework-free first).
 
 ## Rules
@@ -21,7 +25,8 @@ aui is an ongoing thread. A project (mazika, la7za, …) asks for a part or a ch
 - No AudioUI, Cutoff or Tylium names, scope, CSS namespace or branding.
 - Every tracked file has a row in `aui-docs/provenance.json`; every source file carries `SPDX-License-Identifier: MIT`.
 - aui holds no app policy: no take, keep or star words. Apps pass their words in.
-- Presentation only: no audio, MIDI, storage or network.
+- The kit (`tokens/`, `css/`, `js/`) is presentation only: no audio, MIDI, storage or network. Those last two live in `server/` and `shell/`, and audio in neither.
+- The server refuses to answer off this computer and the tailnet without HTTPS, and every API route needs the token.
 - Every colour in a part is a token; generated colours are uppercase `#RRGGBB`; no `light-dark()` or `color-mix()`.
 - Focus is a 3px ring at a 2px offset, never removed. Targets are at least 24px. Every state has a shape or a word, never colour alone.
 - Pin dependencies exactly and record each one's licence in `aui-docs/THIRD-PARTY.md`.
@@ -31,6 +36,9 @@ aui is an ongoing thread. A project (mazika, la7za, …) asks for a part or a ch
 ```
 node scripts/build.mjs        # dist/ and aui-docs/PARTS.md (--check: fail if out of date)
 node --test                   # contrast, generated CSS, cascade layer, names, provenance, headers
+cd server && cargo test && cargo clippy --all-targets -- -D warnings && cargo fmt --check
+cargo run --manifest-path server/Cargo.toml    # the shell: open the link it prints
+node server/e2e/shell.mjs     # the shell in a browser (after cargo build)
 node scripts/shot.mjs         # gallery screenshots (Playwright, preinstalled Chromium)
 ```
 Open `gallery/index.html` after a build to see every part in every theme.

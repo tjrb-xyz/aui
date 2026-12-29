@@ -10,7 +10,7 @@
 | Atkinson Hyperlegible Mono (variable), latin and latin-ext | `@fontsource-variable/atkinson-hyperlegible-mono` 5.3.0 | OFL-1.1 | `fonts/atkinson-hyperlegible-mono/` | npm |
 | Noto Sans Arabic (variable, weight axis), arabic subset: answers for the Arabic range inside every family | `@fontsource-variable/noto-sans-arabic` 5.3.1 | OFL-1.1 | `fonts/noto-sans-arabic/` | npm, `npm pack` |
 | Fluent's bundle, the UMD build (defines `globalThis.FluentBundle`) | `@fluent/bundle` 0.19.1 (Mozilla) | Apache-2.0 | `vendor/fluent-bundle-0.19.1.js`, `vendor/fluent-bundle-LICENSE.txt`; shipped as `dist/fluent-bundle.js` | npm, `npm pack` |
-| Phosphor Icons, the bold and fill drawings of the 55 icons named in `scripts/take-icons.mjs` | `@phosphor-icons/core` 2.1.1 | MIT | `icons/phosphor.json`, `icons/phosphor-LICENSE.txt`; shipped as `dist/icons.css` | npm, `npm pack` |
+| Phosphor Icons, the bold and fill drawings of the 60 icons named in `scripts/take-icons.mjs` | `@phosphor-icons/core` 2.1.1 | MIT | `icons/phosphor.json`, `icons/phosphor-LICENSE.txt`; shipped as `dist/icons.css` | npm, `npm pack` |
 
 `fonts/unicode-ranges.json` holds the latin, latin-ext and arabic ranges from the same packages' `unicode.json`.
 
@@ -18,7 +18,7 @@ SHA-256 of Fluent's bundle, the icons and the Arabic face:
 
 ```text
 08fc26d9b0d7e43c8c96eeb4757a94cc48ce2b4c36b5547ebc415dc7dc94f39c  vendor/fluent-bundle-0.19.1.js
-704bc46ed2292898edd05606004ae77749b314f194899bf705217310a31e906f  icons/phosphor.json
+cef0d28a4c157a7b24e784fab9e292a4054551386e54952a7c13f73c0c0d1216  icons/phosphor.json
 ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669  fonts/noto-sans-arabic/noto-sans-arabic-arabic-wght-normal.woff2
 ```
 
@@ -38,3 +38,20 @@ SHA-256 of the font files:
 An app that ships aui's fonts or icons ships their licence texts with them.
 
 **mazika's themes.** `tokens/graphite.json`, `tokens/sticker-deck.json` and the track identities in `tokens/shared.json` are mazika's theme data (mazika@65e3488, `src/themes/`), shared through aui under MIT with the owner's OK (`DECISIONS.md`, 2026-12-12).
+
+## The server's crates
+
+`audio-shelld` is a program of its own; the kit ships none of this. `server/Cargo.lock` pins every crate it pulls in. These are the ones it names, unmodified, from crates.io:
+
+| Crate | Version | Licence |
+|---|---|---|
+| `axum` | 0.8.9 | MIT |
+| `getrandom` | 0.2.17 | MIT OR Apache-2.0 |
+| `getrandom` | 0.4.4 | MIT OR Apache-2.0 |
+| `include_dir` | 0.7.4 | MIT |
+| `reqwest` | 0.13.5 | MIT OR Apache-2.0 |
+| `serde` | 1.0.228 | MIT OR Apache-2.0 |
+| `serde_json` | 1.0.157 | MIT OR Apache-2.0 |
+| `subtle` | 2.6.1 | BSD-3-Clause |
+| `tokio` | 1.55.1 | MIT |
+| `url` | 2.5.9 | MIT OR Apache-2.0 |

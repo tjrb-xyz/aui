@@ -4,6 +4,48 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 ---
 
+## 2026-12-29 (night)
+
+**[How should the shell and its apps look, and where do the apps stand?]** The owner, after seeing dsper's setup in the shell:
+
+> "You've changed the design language completely I want it to match the la7za and mazika "Ableton-feel" but it should be themable as well. I also want the different apps running in audio shell to appear either on the left, right or bottom bars, which could be changed in the setting as well as collapsed"
+
+So nothing in the shell has a look of its own: every page is drawn with the kit's parts and tokens, as la7za and mazika are, and every skin works. The row of tabs is replaced by an app bar at the left, the right or the bottom, set in the settings and folded to its icons there or with the button at its end. Where it stands is kept on each device. That a narrow window starts with it at the bottom is this session's choice.
+
+## 2026-12-29 (evening)
+
+**[What do dsper, sadaf and audio-engine become in the shell?]** The owner:
+
+> "audio-engine should be part of audio-shell, and sadaf should be installed for additional features (DSP, loopback, device aggregration) but not mandatory"
+
+> "dsper is an audio shell plugin just like mazika or la7za, however, its main purpose is to control sadaf. sadaf unlike the others is daemon. daemons are audio processes running in the background"
+
+So the shell starts audio-engine and keeps it running. It stays a program of its own: this repository is public and MIT, audio-engine's licence isn't chosen, and none of its code is here. An app can name the daemons it controls, and those stand in the top bar. This replaces the earlier reading of dsper itself as a daemon. dsper's setup, where sadaf can be installed or skipped, opens on the first run.
+
+## 2026-12-29 (later)
+
+**[How does the shell's window work?]** The owner, after seeing the first version:
+
+> "The tab names should mention server name if off the local server. If locally should show local icon. SHould have also a "+" to add more apps. daemons like "dsper" should mimic almost like top status menu of an operating system. The audio-shell is rather a whole ecosystem than a single project / task to be done at once."
+
+> "The icon for the audio shell would be a wave form running from input through the screen to an output speaker. I want you to update the design UI to support themes like with la7za and mazika."
+
+So the shell has a bar like a system's own, with the daemons at its end, and a row of tabs with "+" under it. The icon is `brand/audio-shell.svg`, with the tjrb.xyz mark at its lower right as on every app's. The skins are the kit's three, for the shell and every app in it. `SHELL.md` is now a set of tracks, not one list of steps.
+
+## 2026-12-29
+
+**[What should aui become?]** The owner, starting the audio-shell project:
+
+> "I would like to shape aui as a sort of shell for audio apps. Hence, called "audio-shell"."
+
+> "The idea is that we connect to different "audio-shell" apps locally or to other remote supporting servers (hosted la7za, mazika, and more)."
+
+> "This will require to base the UI and basic primitive SDK and API calls into "audio-shell" from mazika and la7za, so that, "audio-shell" holds most of the common basically functionality as well as the shared underlying audio-server. This will expand aui to be a complete shell with server."
+
+> "I would like to keep all the UI work and refactor it into the appropriate places, as well as the inputs / output setup and wizard being a part of dsper and installed as an app / server into audio-shell. audio-shell server can be made to be accessed both locally and remotely (publicly or over Tailnet) with option to stream audio mix and / or individual stems away. This will also be the part that builds on the multiplayer capabilities since its accessed through the shell, locally and / or remotely for sharing session, with option to keep version controlled copy remotely shared between all participants."
+
+So this repository holds the kit and the shell (`SHELL.md`). The kit's own rule, presentation only, still holds for `tokens/`, `css/` and `js/`; the shell's server and page are where network and storage live. Reading "the shared underlying audio-server" as audio-engine, reached over its API, is this session's, not the owner's.
+
 ## 2026-12-27 (later)
 
 **[Where does the tjrb.xyz mark go?]** The owner, in the la7za project, after seeing the first pull requests:
