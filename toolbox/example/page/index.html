@@ -1,0 +1,26 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<html lang="en" data-theme="graphite" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Beep</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="aui.css">
+<style>
+  body { margin: 0; padding: 16px; display: grid; gap: 16px; align-content: start; }
+  h1, p { margin: 0; }
+</style>
+</head>
+<body class="aui-app">
+<h1 class="aui-title-view">Beep</h1>
+<p id="where">In a browser.</p>
+<div class="aui-toolbar">
+  <button class="aui-btn" id="page">Beep from the page</button>
+  <button class="aui-btn" id="own" hidden>Beep from the plugin</button>
+</div>
+<p class="aui-quiet" id="track"></p>
+<p><a href="https://github.com/tjrb-xyz/aui" target="_blank" rel="noreferrer">What this is</a></p>
+<script type="module" src="beep.mjs"></script>
+</body>
+</html>

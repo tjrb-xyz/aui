@@ -9,6 +9,7 @@ use std::sync::Arc;
 use audio_shelld::apps::{Apps, origin};
 use audio_shelld::engine::{Engine, Options};
 use audio_shelld::http::{Shell, router};
+use audio_shelld::run::{self, Runner};
 use axum::response::Redirect;
 use axum::routing::get;
 use axum::{Json, Router};
@@ -40,6 +41,12 @@ fn home(name: &str) -> Home {
     Home(dir)
 }
 
+fn runner(home: &Home, apps: &Arc<Apps>) -> Arc<Runner> {
+    let options =
+        run::Options { on: true, home: home.0.clone(), also: vec![], origins: vec!["http://127.0.0.1:8475".into()], share: None };
+    Runner::start(options, apps.clone()).unwrap()
+}
+
 async fn shell(home: &Home) -> SocketAddr {
     shell_with(home, None, None).await.0
 }
@@ -50,7 +57,9 @@ async fn shell_with(home: &Home, first: Option<SocketAddr>, program: Option<Path
     let first = first.map(|a| origin(&a.to_string()).unwrap());
     let apps = Arc::new(Apps::open(&home.0, first).unwrap());
     let engine = Engine::start(Options { program, start: true, home: Some(home.0.join("engine")) }).unwrap();
-    let app = router(Arc::new(Shell { apps, engine: engine.clone(), token: "secret".into(), hosts: vec![at.to_string()] }));
+    let runner = runner(home, &apps);
+    let app =
+        router(Arc::new(Shell { apps, engine: engine.clone(), runner, token: "secret".into(), hosts: vec![at.to_string()] }));
     tokio::spawn(async move { axum::serve(door, app).await });
     (at, engine)
 }
@@ -224,4 +233,131 @@ async fn the_engine_is_started_and_told_to_stop_and_a_failure_says_why() {
     let (at, _) = shell_with(&home, None, None).await;
     let e = engine_until(at, |e| e["status"]["state"] == "warning").await;
     assert!(e["status"]["text"].as_str().unwrap().contains("--engine PATH"), "{e}");
+}
+
+/// Asks for the whole list until it is as `ok` wants.
+async fn list_until(at: SocketAddr, ok: impl Fn(&Value) -> bool) -> Value {
+    let mut last = Value::Null;
+    for _ in 0..100 {
+        last = call(at, Method::GET, "/api/v1/apps", &[TOKEN], None).await.1;
+        if ok(&last) {
+            return last;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    unreachable!("the list stayed at {last}")
+}
+
+#[cfg(unix)]
+fn package(home: &Home, folder: &str, port: u16, version: &str, program: &str) {
+    use std::os::unix::fs::PermissionsExt;
+    let to = home.0.join("packages").join(folder);
+    std::fs::create_dir_all(to.join("bin")).unwrap();
+    std::fs::write(to.join("bin/serve"), format!("#!/bin/sh\n{program}")).unwrap();
+    std::fs::set_permissions(to.join("bin/serve"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    let about = json!({"audio_shell": 1, "id": "xyz.test.kept", "name": "Kept", "version": version, "summary": "A stand-in.",
+        "server": {"program": "serve", "run": ["serve", "--port", "{port}", "--ui", "{files}/ui"], "share": ["--tailnet", "{address}"], "port": port}});
+    std::fs::write(to.join("audio-shell.json"), about.to_string()).unwrap();
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_packaged_app_is_run_updated_sent_away_and_taken_back() {
+    let home = home("packages");
+    let door = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = door.local_addr().unwrap().port();
+    drop(door);
+    let log = home.0.join("log");
+    let program = format!(
+        "echo \"start $* $AUDIO_SHELL_ORIGINS\" >> {0}\ntrap 'echo stop >> {0}; exit 0' INT\nwhile :; do sleep 0.02; done",
+        log.display()
+    );
+    package(&home, "xyz.test.kept", port, "1", &program);
+    package(&home, "xyz.test.kept.new", port, "1", "exit 1"); // still being copied
+    let (at, engine) = shell_with(&home, None, None).await;
+    let logged = || std::fs::read_to_string(&log).unwrap_or_default();
+
+    // Started, and not there yet.
+    let got = list_until(at, |v| v["apps"][0]["ours"] == true).await;
+    assert_eq!((&got["apps"][0]["problem"], &got["apps"][0]["packaged"]), (&json!("Starting…"), &json!(true)));
+    assert_eq!(got["apps"].as_array().unwrap().len(), 1);
+    // Then it answers. The stand-in for its server is here, since a script can't be one.
+    let door = TcpListener::bind(("127.0.0.1", port)).await.unwrap();
+    tokio::spawn(async move { axum::serve(door, stand_in("xyz.test.kept")).await });
+    let got = list_until(at, |v| v["apps"][0]["app"].is_object()).await;
+    let app = &got["apps"][0];
+    assert_eq!((&app["problem"], &app["url"]), (&Value::Null, &json!(format!("http://127.0.0.1:{port}/"))));
+    let files = home.0.join("packages/xyz.test.kept/files/ui");
+    assert_eq!(logged(), format!("start serve --port {port} --ui {} http://127.0.0.1:8475\n", files.display()));
+
+    // Connected by hand too, it is still one app.
+    let add = json!({"url": format!("127.0.0.1:{port}")});
+    assert_eq!(call(at, Method::POST, "/api/v1/apps", &[TOKEN], Some(add)).await.0, StatusCode::CREATED);
+    assert_eq!(list_until(at, |_| true).await["apps"].as_array().unwrap().len(), 1);
+    assert_eq!(
+        call(at, Method::DELETE, &format!("/api/v1/apps/xyz.test.kept@127.0.0.1:{port}"), &[TOKEN], None).await.0,
+        StatusCode::NO_CONTENT
+    );
+    // Sent away: stopped, still on this computer, and not in use at the next start either.
+    let got = list_until(at, |v| v["unused"][0]["id"] == "xyz.test.kept").await;
+    assert_eq!(got["apps"][0]["packaged"], false, "only the one connected by hand is left");
+    for _ in 0..50 {
+        if logged().ends_with("stop\n") {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    assert!(logged().ends_with("stop\n"), "{}", logged());
+    assert_eq!(
+        std::fs::read_to_string(home.0.join("off.json")).unwrap().replace(char::is_whitespace, ""),
+        r#"["xyz.test.kept"]"#
+    );
+    let back = json!({"id": "xyz.test.kept"});
+    assert_eq!(call(at, Method::POST, "/api/v1/apps", &[TOKEN], Some(back)).await.0, StatusCode::NO_CONTENT);
+    let got = list_until(at, |v| v["apps"][0]["packaged"] == true).await;
+    assert_eq!(got["unused"], json!([]));
+    assert_eq!(
+        call(at, Method::POST, "/api/v1/apps", &[TOKEN], Some(json!({"id": "xyz.test.none"}))).await.0,
+        StatusCode::NOT_FOUND
+    );
+    engine.stop().await;
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_packaged_app_that_ends_says_why_and_a_newer_one_replaces_it() {
+    let home = home("package-fails");
+    let door = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = door.local_addr().unwrap().port();
+    drop(door);
+    package(&home, "xyz.test.kept", port, "1", "echo 'the library is locked' >&2\nexit 3");
+    let (at, _) = shell_with(&home, None, None).await;
+    let got = list_until(at, |v| v["apps"][0]["problem"].as_str().is_some_and(|p| p.contains("the library is locked"))).await;
+    assert_eq!(got["apps"][0]["ours"], false);
+    // An update is the package's folder with newer files in it.
+    let log = home.0.join("log");
+    package(&home, "xyz.test.kept", port, "2", &format!("echo two > {}\nsleep 5", log.display()));
+    list_until(at, |v| v["apps"][0]["ours"] == true).await;
+    for _ in 0..50 {
+        if log.exists() {
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    assert_eq!(std::fs::read_to_string(log).unwrap(), "two\n");
+}
+
+#[tokio::test]
+async fn a_program_that_is_not_the_app_at_its_port_is_named_and_left_alone() {
+    let home = home("package-port");
+    let other = serve(stand_in("xyz.test.other")).await;
+    let to = home.0.join("packages/xyz.test.kept/bin");
+    std::fs::create_dir_all(&to).unwrap();
+    std::fs::write(to.join("serve"), "").unwrap();
+    let about = json!({"audio_shell": 1, "id": "xyz.test.kept", "name": "Kept", "server": {"program": "serve", "run": [], "port": other.port()}});
+    std::fs::write(home.0.join("packages/xyz.test.kept/audio-shell.json"), about.to_string()).unwrap();
+    let (at, _) = shell_with(&home, None, None).await;
+    let got = list_until(at, |v| v["apps"][0]["problem"].as_str().is_some_and(|p| p.contains("is at port"))).await;
+    assert_eq!(got["apps"][0]["problem"], format!("xyz.test.other is at port {}, which Kept needs.", other.port()));
+    assert_eq!(got["apps"][0]["ours"], false);
 }

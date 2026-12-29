@@ -12,6 +12,7 @@ use tokio::sync::Mutex;
 use url::{Host, Url};
 
 use crate::descriptor::{self, Descriptor};
+use crate::run::Running;
 
 const TIMEOUT: Duration = Duration::from_secs(4);
 const MAX_ANSWER: usize = 256 * 1024;
@@ -27,9 +28,16 @@ pub struct Entry {
 
 impl Entry {
     /// Names this app at this address, `id@host:port`: one app may be connected from several servers.
-    fn key(&self) -> String {
+    pub(crate) fn key(&self) -> String {
         let at = Url::parse(&self.url).ok().and_then(|u| Some(format!("{}:{}", u.host_str()?, u.port_or_known_default()?)));
         format!("{}@{}", self.id, at.as_deref().unwrap_or(&self.url))
+    }
+
+    /// The other one is on this computer, at the same port.
+    fn is_at_the_port_of(&self, other: &Self) -> bool {
+        let port = |e: &Self| Url::parse(&e.url).ok().map(|u| (u.port_or_known_default(), place(&u)));
+        let (Some((mine, _)), Some((its, at))) = (port(self), port(other)) else { return false };
+        mine == its && at == Place::ThisComputer
     }
 }
 
@@ -52,6 +60,10 @@ pub struct Shown {
     pub place: Place,
     /// False for plain http outside this computer and the tailnet: others on the way can read it.
     pub private: bool,
+    /// It is on this computer in a package, and the shell keeps it running.
+    pub packaged: bool,
+    /// The shell started the one that runs now.
+    pub ours: bool,
     pub app: Option<Descriptor>,
     /// Why `app` is missing, as a sentence.
     pub problem: Option<String>,
@@ -170,6 +182,15 @@ impl Apps {
         Err(format!("{origin} answers, but it doesn't say it is an audio-shell app."))
     }
 
+    /// What answers at a port of this computer: None when nothing does.
+    pub(crate) async fn at_port(&self, port: u16) -> Option<Result<Descriptor, String>> {
+        let url = origin(&format!("127.0.0.1:{port}")).ok()?;
+        // A program that listens but is slow to answer is there all the same.
+        let at = std::net::SocketAddr::from((std::net::Ipv4Addr::LOCALHOST, port));
+        tokio::time::timeout(TIMEOUT, tokio::net::TcpStream::connect(at)).await.ok()?.ok()?;
+        Some(self.ask(&url).await)
+    }
+
     async fn show(&self, e: Entry) -> Shown {
         let key = e.key();
         let (place, private, asked) = match Url::parse(&e.url) {
@@ -187,20 +208,40 @@ impl Apps {
             Ok(d) => (Some(d), None),
             Err(why) => (None, Some(why)),
         };
-        Shown { key, name: app.as_ref().map_or(e.name, |d| d.name.clone()), id: e.id, url: e.url, place, private, app, problem }
+        Shown {
+            key,
+            name: app.as_ref().map_or(e.name, |d| d.name.clone()),
+            id: e.id,
+            url: e.url,
+            place,
+            private,
+            packaged: false,
+            ours: false,
+            app,
+            problem,
+        }
     }
 
-    /// Every app, each asked now, side by side.
-    pub async fn all(self: &std::sync::Arc<Self>) -> Vec<Shown> {
+    /// Every app, each asked now, side by side: the ones the shell runs, then the connected ones.
+    pub async fn all(self: &std::sync::Arc<Self>, running: Vec<Running>) -> Vec<Shown> {
         self.look_for_the_first().await;
-        let list = self.list.lock().await.clone();
-        let asks: Vec<_> = list
-            .into_iter()
-            .map(|e| {
-                let apps = self.clone();
-                tokio::spawn(async move { apps.show(e).await })
-            })
-            .collect();
+        let mut list = self.list.lock().await.clone();
+        // One that was connected by hand before the shell ran it is the same app.
+        list.retain(|e| !running.iter().any(|r| r.entry.id == e.id && r.entry.is_at_the_port_of(e)));
+        let mut asks = Vec::new();
+        for r in running {
+            let apps = self.clone();
+            asks.push(tokio::spawn(async move {
+                let shown = apps.show(r.entry).await;
+                // The runner knows more about why than "nothing answered".
+                let problem = if shown.app.is_none() { r.problem.or(shown.problem) } else { None };
+                Shown { packaged: true, ours: r.ours, problem, ..shown }
+            }));
+        }
+        for e in list {
+            let apps = self.clone();
+            asks.push(tokio::spawn(async move { apps.show(e).await }));
+        }
         let mut out = Vec::with_capacity(asks.len());
         for a in asks {
             match a.await {

@@ -18,6 +18,7 @@ use subtle::ConstantTimeEq;
 use crate::apps::{Apps, Refusal};
 use crate::descriptor::CONTRACT;
 use crate::engine::Engine;
+use crate::run::Runner;
 
 static PAGE: Dir = include_dir!("$CARGO_MANIFEST_DIR/../shell");
 static KIT: Dir = include_dir!("$CARGO_MANIFEST_DIR/../dist");
@@ -25,6 +26,7 @@ static KIT: Dir = include_dir!("$CARGO_MANIFEST_DIR/../dist");
 pub struct Shell {
     pub apps: Arc<Apps>,
     pub engine: Arc<Engine>,
+    pub runner: Arc<Runner>,
     pub token: String,
     /// The `host:port` values a request may name, in lower case.
     pub hosts: Vec<String>,
@@ -100,27 +102,50 @@ async fn well_known() -> impl IntoResponse {
     Json(json!({"api": "audio-shell", "contract": CONTRACT, "version": env!("CARGO_PKG_VERSION")}))
 }
 
-async fn apps(State(s): State<Arc<Shell>>) -> impl IntoResponse {
-    Json(json!({"apps": s.apps.all().await, "engine": s.engine.now()}))
+/// A person on another device: the shell's own computer is not theirs, so 127.0.0.1 isn't either.
+fn is_away(head: &HeaderMap) -> bool {
+    let host = head.get(header::HOST).and_then(|h| h.to_str().ok()).unwrap_or_default().to_ascii_lowercase();
+    !(host.starts_with("127.0.0.1:") || host.starts_with("localhost:"))
 }
 
+async fn apps(State(s): State<Arc<Shell>>, head: HeaderMap) -> impl IntoResponse {
+    let apps = s.apps.all(s.runner.running(is_away(&head))).await;
+    Json(json!({"apps": apps, "unused": s.runner.unused(), "engine": s.engine.now()}))
+}
+
+/// An app at an address, or one on this computer that was sent away before.
 #[derive(Deserialize)]
-struct Add {
-    url: String,
+#[serde(rename_all = "lowercase")]
+enum Add {
+    Url(String),
+    Id(String),
 }
 
 async fn add(State(s): State<Arc<Shell>>, body: Result<Json<Add>, JsonRejection>) -> Response {
-    let Ok(Json(body)) = body else {
-        return refuse(StatusCode::BAD_REQUEST, "Send the app's address as {\"url\": \"…\"}.");
+    let added = match body {
+        Ok(Json(Add::Url(url))) => s.apps.add(&url).await,
+        Ok(Json(Add::Id(id))) => {
+            return match s.runner.take_back(&id) {
+                Ok(()) => StatusCode::NO_CONTENT.into_response(),
+                Err(r) => r.into_response(),
+            };
+        }
+        Err(_) => return refuse(StatusCode::BAD_REQUEST, "Send the app's address as {\"url\": \"…\"}."),
     };
-    match s.apps.add(&body.url).await {
+    match added {
         Ok(e) => (StatusCode::CREATED, Json(e)).into_response(),
         Err(r) => r.into_response(),
     }
 }
 
-async fn remove(State(s): State<Arc<Shell>>, Path(key): Path<String>) -> Response {
-    match s.apps.remove(&key).await {
+async fn remove(State(s): State<Arc<Shell>>, Path(key): Path<String>, head: HeaderMap) -> Response {
+    // One the shell runs is stopped and stays on this computer. A connected one is forgotten.
+    let packaged = s.runner.running(is_away(&head)).into_iter().find(|r| r.entry.key() == key);
+    let done = match packaged {
+        Some(r) => s.runner.send_away(&r.entry.id),
+        None => s.apps.remove(&key).await,
+    };
+    match done {
         Ok(()) => StatusCode::NO_CONTENT.into_response(),
         Err(r) => r.into_response(),
     }

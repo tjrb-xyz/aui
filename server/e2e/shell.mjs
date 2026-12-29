@@ -1,16 +1,18 @@
 // SPDX-License-Identifier: MIT
-// The shell in a browser, against the real audio-shelld (cargo build first) and stand-ins: an
-// app built on sdk/js, one that refuses to be framed, a daemon, and an app whose setup waits and that
+// The shell in a browser, against the real audio-shelld (cargo build first), the toolbox's example as a
+// package it runs, and stand-ins: an app built on sdk/js, one that refuses to be framed, a daemon, and an app whose setup waits and that
 // controls a daemon, as dsper does sadaf. Run: node server/e2e/shell.mjs
 // Needs Playwright, as the kit's browser tests do.
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { makePackage } from "../../toolbox/build.mjs";
+import { load } from "../../toolbox/manifest.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -56,6 +58,18 @@ const first = await standIn("xyz.test.first", "First", true, {
 });
 mkdirSync(join(home, "engine"));
 writeFileSync(join(home, "engine", "engine.json"), JSON.stringify({ port: 1 })); // nobody answers there
+// The toolbox's example, packaged at a port that is free here.
+const beepPort = await new Promise((r) => {
+  const s = createServer().listen(0, "127.0.0.1", () => {
+    const { port } = s.address();
+    s.close(() => r(port));
+  });
+});
+execFileSync(process.execPath, [join(root, "toolbox/example/prepare.mjs")]);
+const example = join(root, "toolbox/example");
+const beep = load(example).app;
+beep.server.port = beepPort;
+
 const shell = spawn(join(root, "server", "target", "debug", "audio-shelld"), ["--port", "0", "--home", home, "--no-engine", "--engine-home", join(home, "engine"), "--dsper", first.at], { stdio: ["ignore", "pipe", "inherit"] });
 let browser;
 try {
@@ -186,13 +200,35 @@ try {
   await ready(3, 3);
   assert.equal(await tab("Open view").count(), 1);
 
+  // A package put in its folder is an app of its own server, which audio-shell runs. Nobody connects it.
+  makePackage(beep, example, join(home, "packages", beep.id));
+  await page.getByRole("button", { name: "Add an app" }).click();
+  const row = page.getByRole("listitem").filter({ hasText: "Beep" });
+  await row.getByText("Run by audio-shell").waitFor({ timeout: 20000 });
+  await row.getByText("Ready").waitFor({ timeout: 20000 });
+  await tab("Beep").click();
+  const beeps = page.frameLocator('iframe[title="Beep: Beep"]');
+  await beeps.getByText("In audio-shell.").waitFor();
+  await beeps.locator('html[data-theme="pip"]').waitFor();
+  const answers = () => fetch(`http://127.0.0.1:${beepPort}/`).then((r) => r.ok, () => false);
+  assert.ok(await answers());
+  await page.getByRole("button", { name: "Add an app" }).click();
+  await page.getByRole("button", { name: "Stop: Beep" }).click();
+  await row.getByText("Not in use").waitFor();
+  for (let i = 0; i < 50 && (await answers()); i++) await new Promise((r) => setTimeout(r, 100));
+  assert.equal(await answers(), false, "its server is stopped");
+  assert.equal(await tab("Beep").count(), 0);
+  await page.getByRole("button", { name: "Use: Beep" }).click();
+  await row.getByText("Ready").waitFor({ timeout: 20000 });
+  assert.ok(await answers());
+
   // An app that stops is shown as away, and can be removed.
   shut.server.closeAllConnections();
   await new Promise((r) => shut.server.close(r));
   await page.getByRole("button", { name: "Add an app" }).click();
-  await ready(2, 3);
+  await ready(3, 4);
   await page.getByRole("button", { name: "Remove: Shut" }).click();
-  await ready(2, 2);
+  await ready(3, 3);
   assert.deepEqual(errors, []);
   console.log("ok: the shell in a browser");
 } finally {

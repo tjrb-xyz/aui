@@ -70,6 +70,8 @@ const opened = new Set();
 const known = new Map();
 let current = null;
 let apps = [];
+/** Apps on this computer that a person sent away: audio-shell runs one again when it is taken back. */
+let unused = [];
 /** audio-engine as the server minds it. */
 let engine = null;
 /** Setups this page opened by itself: once each, so a person who leaves one is left alone. */
@@ -418,8 +420,10 @@ function offerSetup() {
 
 // ------------------------------------------------------------------------------------- the list
 
+const rowButton = (word, of, onclick) => el("button", { class: "aui-btn", "data-size": "small", type: "button", "aria-label": `${t(word)}: ${of}`, onclick }, t(word));
+
 function drawApps() {
-  $("none").hidden = apps.length > 0;
+  $("none").hidden = apps.length + unused.length > 0;
   $("apps").replaceChildren(
     ...apps.map((a) => {
       const about = [place(a), a.url.replace(/\/$/, ""), a.app?.version].filter(Boolean).join(" · ");
@@ -430,9 +434,19 @@ function drawApps() {
           el("div", { class: "aui-row__meta" }, a.problem ?? (a.app.status?.state === "warning" ? a.app.status.text : a.app.summary) ?? "")),
         el("div", { class: "aui-row__end" },
           ...(a.private ? [] : [el("span", { class: "aui-tag", "data-kind": "hazard" }, t("shell-not-private"))]),
+          ...(a.packaged ? [el("span", { class: "aui-tag" }, t(a.ours ? "shell-run-here" : "shell-installed"))] : []),
           a.app ? el("span", { class: "aui-tag", "data-kind": "ok" }, t("shell-ready")) : el("span", { class: "aui-tag", "data-kind": "dotted" }, t("shell-away")),
-          el("button", { class: "aui-btn", "data-size": "small", type: "button", "aria-label": `${t("shell-remove")}: ${a.name}, ${place(a)}`, onclick: () => remove(a) }, t("shell-remove"))));
+          rowButton(a.packaged ? "shell-stop" : "shell-remove", `${a.name}, ${place(a)}`, () => remove(a))));
     }),
+    ...unused.map((a) =>
+      el("div", { class: "aui-row", role: "listitem", "data-wrap": true },
+        el("div", { class: "aui-row__main" },
+          el("div", { class: "aui-row__title" }, a.name),
+          el("div", { class: "aui-row__meta" }, t("shell-here")),
+          el("div", { class: "aui-row__meta" }, a.summary ?? "")),
+        el("div", { class: "aui-row__end" },
+          el("span", { class: "aui-tag", "data-kind": "dotted" }, t("shell-not-in-use")),
+          rowButton("shell-use", a.name, () => use(a))))),
   );
   $("status").textContent = apps.length ? t("shell-count", { ready: apps.filter((a) => a.app).length, all: apps.length }) : "";
 }
@@ -443,7 +457,7 @@ async function refresh() {
   // Nothing new: leave the page, and the focus in it, alone.
   if (JSON.stringify(got) === drawn) return;
   drawn = JSON.stringify(got);
-  ({ apps, engine } = got);
+  ({ apps, unused, engine } = got);
   for (const a of apps) if (a.app) known.set(a.key, a.app);
   for (const key of [...frames.keys()]) if (!apps.some((a) => key.startsWith(`${a.key}/`))) closeFrame(key);
   drawTabs();
@@ -457,6 +471,15 @@ async function remove(app) {
   try {
     await call("DELETE", `api/v1/apps/${encodeURIComponent(app.key)}`);
     known.delete(app.key);
+    await refresh();
+  } catch (e) {
+    problem(e.message);
+  }
+}
+
+async function use(app) {
+  try {
+    await call("POST", "api/v1/apps", { id: app.id });
     await refresh();
   } catch (e) {
     problem(e.message);

@@ -10,6 +10,7 @@ use std::sync::Arc;
 use audio_shelld::apps::{Apps, is_tailnet, origin};
 use audio_shelld::engine::{self, Engine};
 use audio_shelld::http::{Shell, router};
+use audio_shelld::run::{self, Runner};
 use tokio::net::TcpListener;
 
 const HELP: &str = "audio-shelld: the apps you connected, in one window
@@ -22,7 +23,11 @@ const HELP: &str = "audio-shelld: the apps you connected, in one window
                      PATH. audio-shell uses an engine that already runs, and starts one otherwise
   --no-engine        never start audio-engine
   --engine-home DIR  audio-engine's own folder, when it isn't the usual one
-  --dsper HOST:PORT  where to look for dsper on the first run (127.0.0.1:8480)";
+  --dsper HOST:PORT  where to look for dsper on the first run (127.0.0.1:8480)
+  --no-apps          don't run the apps on this computer: only use the ones that run already
+
+Apps made with aui's toolbox are in HOME/packages, one folder each, or inside applications on a Mac. Each runs
+as a server of its own. With --listen, each is also shared at that address, with its own token.";
 
 struct Options {
     port: u16,
@@ -31,18 +36,24 @@ struct Options {
     home: PathBuf,
     engine: engine::Options,
     dsper: String,
+    apps: bool,
 }
 
 fn options(mut args: impl Iterator<Item = String>) -> Result<Option<Options>, String> {
     let (mut port, mut listen, mut names, mut home) = (8475, None, Vec::new(), None);
     let (mut program, mut start_engine, mut engine_home) = (None, true, None);
     let mut dsper = "127.0.0.1:8480".to_owned();
+    let mut apps = true;
     while let Some(flag) = args.next() {
         if flag == "--help" || flag == "-h" {
             return Ok(None);
         }
         if flag == "--no-engine" {
             start_engine = false;
+            continue;
+        }
+        if flag == "--no-apps" {
+            apps = false;
             continue;
         }
         let known = ["--port", "--listen", "--allow-host", "--home", "--engine", "--engine-home", "--dsper"];
@@ -88,7 +99,7 @@ fn options(mut args: impl Iterator<Item = String>) -> Result<Option<Options>, St
         start: start_engine,
         home: engine_home.or_else(engine::default_home),
     };
-    Ok(Some(Options { port, listen, names, home, engine, dsper }))
+    Ok(Some(Options { port, listen, names, home, engine, dsper, apps }))
 }
 
 /// The token in `home`, made on the first start, readable by its owner alone.
@@ -131,7 +142,11 @@ async fn run(o: Options) -> Result<(), String> {
     // A name may come with a port of its own, or with none behind `tailscale serve`.
     hosts.extend(o.names.iter().flat_map(|n| [n.clone(), format!("{n}:{port}")]));
     let engine = Engine::start(o.engine)?;
-    let shell = router(Arc::new(Shell { apps, engine: engine.clone(), token: token.clone(), hosts }));
+    let mut origins: Vec<String> = hosts.iter().filter(|h| h.contains(':')).map(|h| format!("http://{h}")).collect();
+    origins.extend(o.names.iter().map(|n| format!("https://{n}")));
+    let also = run::applications();
+    let runner = Runner::start(run::Options { on: o.apps, home: o.home, also, origins, share: o.listen }, apps.clone())?;
+    let shell = router(Arc::new(Shell { apps, engine: engine.clone(), runner: runner.clone(), token: token.clone(), hosts }));
     for (_, at) in &doors {
         println!("audio-shell on http://{at}/#token={token}");
     }
@@ -144,7 +159,7 @@ async fn run(o: Options) -> Result<(), String> {
         done = serving.join_next() => Err(format!("audio-shell stopped answering: {done:?}")),
         stop = told_to_stop() => stop.map_err(|e| e.to_string()),
     };
-    engine.stop().await;
+    tokio::join!(engine.stop(), runner.stop());
     done
 }
 

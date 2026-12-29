@@ -3,6 +3,8 @@
 //! shows them. It touches no audio: that is audio-engine's (aui-docs/SHELL.md).
 
 pub mod apps;
+mod child;
 pub mod descriptor;
 pub mod engine;
 pub mod http;
+pub mod run;
