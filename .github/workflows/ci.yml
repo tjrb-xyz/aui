@@ -1,61 +1,40 @@
-name: CI
+# SPDX-License-Identifier: MIT
+name: ci
 
+# aui's checks: dist/ is up to date, and the tests pass. The browser tests need
+# Playwright, which is installed beside the checkout, never in it.
+#
+# GitHub runs nothing by itself: the only trigger is workflow_dispatch. The
+# owner's Mac builds each push in a Linux container (aui-docs/CI.md). The steps
+# are plain GitHub Actions, so the same file also runs on a GitHub runner,
+# started by hand.
 on:
-    push:
-        branches: [main, develop]
-    pull_request:
-        branches: [main, develop]
+  workflow_dispatch:
 
 permissions:
-    contents: read
-    actions: write
-
-concurrency:
-    group: ${{ github.workflow }}-${{ github.ref }}
-    cancel-in-progress: true
-
-env:
-    CI: true
-    NEXT_TELEMETRY_DISABLED: 1
+  contents: read
 
 jobs:
-    quality:
-        name: Quality (Node ${{ matrix.node-version }} / React ${{ matrix.react-version }})
-        runs-on: ubuntu-latest
-        strategy:
-            fail-fast: false
-            matrix:
-                node-version: [18, 20]
-                react-version: [18, 19]
-        steps:
-            - name: Checkout
-              uses: actions/checkout@v4
-
-            - name: Setup pnpm
-              uses: pnpm/action-setup@v4
-
-            - name: Setup Node.js ${{ matrix.node-version }}
-              uses: actions/setup-node@v4
-              with:
-                  node-version: ${{ matrix.node-version }}
-                  cache: "pnpm"
-
-            - name: Cache Turbo build artifacts
-              uses: actions/cache@v4
-              with:
-                  path: .turbo
-                  key:
-                      ${{ runner.os }}-turbo-${{ matrix.node-version }}-react${{ matrix.react-version }}-${{
-                      hashFiles('**/pnpm-lock.yaml', 'turbo.json') }}
-                  restore-keys: |
-                      ${{ runner.os }}-turbo-${{ matrix.node-version }}-react${{ matrix.react-version }}-
-
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
-
-            - name: Upgrade to React 19
-              if: matrix.react-version == 19
-              run: pnpm update -r react@19 react-dom@19 @types/react@19 @types/react-dom@19
-
-            - name: Run quality pipeline (typecheck, build, lint, test)
-              run: pnpm turbo run typecheck build lint test --cache-dir=.turbo --continue --no-daemon
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: dist/ and PARTS.md are up to date
+        run: node scripts/build.mjs --check
+      # Pinned: aui-docs/THIRD-PARTY.md. The tests find it through NODE_PATH.
+      - name: Playwright and its Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/playwright" --no-save --no-audit --no-fund playwright@1.63.0
+          "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps --only-shell chromium
+          echo "NODE_PATH=$RUNNER_TEMP/playwright/node_modules" >> "$GITHUB_ENV"
+      # The browser tests skip themselves where Chromium does not start. Here
+      # that is a failure, or a green build could hide them.
+      - name: Tests, none skipped
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap | tee "$RUNNER_TEMP/tests.tap"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/tests.tap" || { echo "::error::some tests were skipped"; exit 1; }

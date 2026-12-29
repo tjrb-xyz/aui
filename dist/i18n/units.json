@@ -1,0 +1,22 @@
+{
+  "$comment": "SPDX-License-Identifier: MIT. How a value is worded, by unit: the first rule that fits wins (no 'below', or the value is under it). The number is value x times, rounded half away from zero to 'decimals' places, with U+2212 for minus and '+' above zero when 'sign' is set; it reaches the message as { $value }. Every app and language uses these units by name. aui-docs/I18N.md.",
+  "time": [
+    { "below": 1, "message": "unit-ms", "times": 1000 },
+    { "message": "unit-s", "decimals": 2 }
+  ],
+  "frequency": [
+    { "below": 1000, "message": "unit-hz" },
+    { "message": "unit-khz", "times": 0.001, "decimals": 1 }
+  ],
+  "rate": [{ "message": "unit-hz", "decimals": 1 }],
+  "percent": [{ "message": "unit-percent", "times": 100 }],
+  "q": [{ "message": "unit-q", "decimals": 2 }],
+  "amount-octaves": [
+    { "below": 0.05, "message": "unit-off" },
+    { "message": "unit-octaves", "decimals": 1, "sign": true }
+  ],
+  "octaves": [{ "message": "unit-octaves", "sign": true }],
+  "semitones": [{ "message": "unit-semitones", "decimals": 1, "sign": true }],
+  "cents": [{ "message": "unit-cents" }],
+  "cents-signed": [{ "message": "unit-cents", "sign": true }]
+}

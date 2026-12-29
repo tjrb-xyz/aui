@@ -1,0 +1,22 @@
+{
+  "$comment": "Pip: the synth's look in the mazika family. It is Sticker Deck with a Lilac accent family (buttons, arcs, the active tab), and changes nothing else. Ported from mazika@65e3488 (src/themes/pip/tokens.pip.json and manifest.json, ux-spec §9) as data, with the owner's OK (aui-docs/DECISIONS.md, 2026-12-12). mazika names it \"Pip (synth)\" because there it is the synth client's theme; aui offers it to every app.",
+  "id": "pip",
+  "name": "Pip",
+  "extends": "mazika",
+  "modes": {
+    "light": {
+      "accent": "#6A3DB8",
+      "accent-hover": "#5B32A0",
+      "on-accent": "#FFFFFF",
+      "arc": "#6A3DB8",
+      "on-arc": "#FFFFFF"
+    },
+    "dark": {
+      "accent": "#C3A6FF",
+      "accent-hover": "#D0B8FF",
+      "on-accent": "#12162A",
+      "arc": "#C3A6FF",
+      "on-arc": "#12162A"
+    }
+  }
+}

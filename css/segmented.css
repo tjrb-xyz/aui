@@ -1,0 +1,60 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Segmented control and tabs: every option is shown; never a cycling button.
+ *   <div class="aui-seg" role="radiogroup" aria-label="View">
+ *     <button class="aui-seg__option" role="radio" aria-checked="true">Library</button> …
+ *   </div>
+ * Tabs use role="tablist" / role="tab" with aria-selected instead; both look the same.
+ *   data-size  small (20px options) | large (36px)
+ */
+.aui-seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 1px;
+  border: var(--aui-line-control) solid var(--aui-border-strong);
+  border-radius: var(--aui-btn-radius);
+  background: var(--aui-surface-sunken);
+  vertical-align: middle;
+}
+.aui-seg__option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: calc(var(--aui-btn-height) - 4px);
+  min-width: 24px;
+  padding: 0 var(--aui-btn-pad);
+  border: 2px solid transparent;
+  border-radius: var(--aui-btn-radius);
+  background: transparent;
+  color: var(--aui-text-1);
+  font: var(--aui-weight-semibold) var(--aui-size-dense) / 1 var(--aui-font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.aui-seg__option:hover:not([aria-checked="true"]):not([aria-selected="true"]) {
+  background: var(--aui-surface-raised);
+}
+.aui-seg__option:is([aria-checked="true"], [aria-selected="true"]) {
+  border-color: var(--aui-sel-frame);
+  background: var(--aui-sel-bg);
+  color: var(--aui-sel-fg);
+  box-shadow: var(--aui-sel-shadow);
+  cursor: default;
+}
+.aui-seg__option[aria-disabled="true"] {
+  border: var(--aui-line-control) dashed var(--aui-icon-disabled);
+  cursor: not-allowed;
+}
+.aui-seg[data-size="small"] .aui-seg__option {
+  min-height: 20px;
+  padding: 0 8px;
+  font-size: var(--aui-size-caption);
+}
+.aui-seg[data-size="large"] .aui-seg__option {
+  min-height: 36px;
+  padding: 0 16px;
+  font-size: var(--aui-size-body);
+}

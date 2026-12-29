@@ -1,0 +1,62 @@
+/* SPDX-License-Identifier: MIT */
+/*
+ * Panel: a surface that holds one job.
+ *   <section class="aui-panel">
+ *     <header class="aui-panel__head"><h2 class="aui-title-panel">Chords</h2> <span class="aui-caption">…</span></header>
+ *     …
+ *   </section>
+ *   data-tone  raised (a nested panel) | sunken (a well: a waveform, a grid, a roll)
+ * Toolbar: <div class="aui-toolbar"> lays out a row of controls, wrapping; data-gap="tight".
+ * Stack: <div class="aui-stack"> spaces its children vertically.
+ */
+.aui-panel {
+  padding: 12px 14px;
+  border: var(--aui-line-divider) solid var(--aui-border-subtle);
+  border-radius: var(--aui-radius-lg);
+  background: var(--aui-surface);
+  color: var(--aui-text-1);
+}
+.aui-panel[data-tone="raised"] {
+  background: var(--aui-surface-raised);
+}
+.aui-panel[data-tone="sunken"] {
+  background: var(--aui-surface-sunken);
+}
+.aui-panel[aria-current="true"],
+.aui-panel[data-selected] {
+  outline: var(--aui-line-outline) solid var(--aui-outline);
+  outline-offset: -1px;
+  box-shadow: var(--aui-sel-shadow);
+}
+.aui-panel__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+}
+.aui-panel__head > .aui-spacer {
+  flex: 1;
+}
+.aui-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.aui-toolbar[data-gap="tight"] {
+  gap: 4px;
+}
+.aui-spacer {
+  flex: 1;
+}
+.aui-stack > * + * {
+  margin-top: 12px;
+}
+.aui-divider {
+  height: 0;
+  margin: 12px 0;
+  border: 0;
+  border-top: var(--aui-line-divider) solid var(--aui-border-subtle);
+}
