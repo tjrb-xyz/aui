@@ -67,6 +67,8 @@ pub struct Setup {
     /// It waits for a person: the shell opens it.
     pub needed: bool,
     pub view: String,
+    /// Where its devices are picked without that setup.
+    pub devices: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -177,7 +179,8 @@ pub fn read(origin: &Url, answer: &Value) -> Result<Descriptor, String> {
     }
     let setup = answer.get("setup").and_then(|v| {
         let view = text(v, "view", 64).filter(|id| has(id))?;
-        Some(Setup { needed: v.get("needed") == Some(&Value::Bool(true)), view })
+        let devices = text(v, "devices", 64).filter(|id| has(id));
+        Some(Setup { needed: v.get("needed") == Some(&Value::Bool(true)), view, devices })
     });
     // A kind from a later contract is shown as an app: its views stay in reach.
     let kind = if answer.get("kind").and_then(Value::as_str) == Some("daemon") { Kind::Daemon } else { Kind::App };
@@ -261,12 +264,12 @@ mod tests {
         };
         let d = with(
             json!({"daemons": [{"id": "sadaf", "status": {"state": "off", "text": "Not installed."}, "views": ["setup", "gone"]}],
-                            "setup": {"needed": true, "view": "setup"}}),
+                            "setup": {"needed": true, "view": "setup", "devices": "main"}}),
         )
         .unwrap();
         assert_eq!((d.kind, d.daemons[0].name.as_str(), &d.daemons[0].views), (Kind::App, "sadaf", &vec!["setup".to_string()]));
         assert_eq!(d.daemons[0].status.as_ref().unwrap().state, Health::Off);
-        assert_eq!(d.setup, Some(Setup { needed: true, view: "setup".into() }));
+        assert_eq!(d.setup, Some(Setup { needed: true, view: "setup".into(), devices: Some("main".into()) }));
         // A setup at a view it doesn't have is none.
         assert_eq!(with(json!({"setup": {"needed": true, "view": "gone"}})).unwrap().setup, None);
         assert!(with(json!({"daemons": [{"id": "x"}, {"id": "x"}]})).is_err());

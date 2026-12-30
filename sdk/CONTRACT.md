@@ -34,7 +34,7 @@ Answer `GET /.well-known/audio-shell-app` with JSON, without a token:
 - `width`: the view is narrow. The first one a daemon has is its panel, in its menu. An app's is made to stand beside another app's view, and has no place yet.
 - `kind`: `app` (the default) or `daemon`. An app's views stand in the app bar. A daemon is an audio process in the background: it stands in the top bar, and its full views open from its menu, in the app bar until they are closed.
 - `daemons`: the daemons this app controls, at most 8, as dsper controls sadaf. Each has an `id`, and can have a `name`, `summary`, `status`, `provides` and `views`: ids of the app's own views, for its panel and its menu.
-- `setup`: the view that sets the app up. It is not in the app bar until it is opened. While `needed` is true, audio-shell opens it once by itself when nothing else is in front.
+- `setup`: the view that sets the app up. It is not in the app bar until it is opened. While `needed` is true, audio-shell opens it once by itself when nothing else is in front. The app that provides `io` on this computer (dsper) is different: its setup opens only when the person chose sadaf in audio-shell's sound setup. Its `setup` can also name `devices`, the view where a device is picked without that setup.
 - `status`, for an app or a daemon: `{"state": "ok" | "warning" | "off", "text": "One sentence."}`. audio-shell asks about every 10 s while its page is in view.
 - `provides`: what other apps may use it for: `library`, `io` (inputs and outputs), `engine`, `stream`, `session`. An app's drawing in the app bar, and a daemon's in the top bar, come from it.
 - Put nothing private in the answer. Anyone who reaches the address can read it.

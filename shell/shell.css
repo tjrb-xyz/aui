@@ -216,6 +216,27 @@
   box-sizing: border-box;
   width: 100%;
 }
+.s-sound {
+  max-width: 640px;
+  margin-inline: auto;
+}
+.s-sound p {
+  margin: 0;
+}
+.s-sound h2:focus {
+  outline: none;
+}
+.s-sound .aui-row {
+  padding-block: 12px;
+}
+.s-steps {
+  margin: 0;
+  padding: 0;
+}
+.s-words {
+  font-size: var(--aui-size-view);
+  font-weight: var(--aui-weight-semibold);
+}
 .s-address {
   flex: 1;
   min-width: 12em;

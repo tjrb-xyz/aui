@@ -12,6 +12,14 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 So audio-engine lies beside audio-shelld and starts with it. dsper is a package of kind `app`, sadaf one of kind `driver`, and dsper names sadaf in `with`: installing dsper brings both. The reading here, not confirmed by the owner: installing sadaf's package only puts its files in place, and the driver goes onto the Mac when the person picks sadaf in the sound setup.
 
+## 2026-12-30 (the first run)
+
+**[What does the first run ask about sound?]** The owner:
+
+> "on the initial wizard, user should be asked if they want to use DSPER or simply use the current audio device. If a user wants to use DSPER, they could either install sadaf to help them set their inputs and outputs for aggregation or simply use another loopback / physical device. If a user decides to use sadaf, audio-shell should take care of the installation process of sadaf and then show its initial sadaf wizard for setting up inputs outputs. Otherwise if another loopback or physical device is chosen the setup is skipped, but could always be restarted / edited from audio-shells settings"
+
+So the first question is audio-shell's own, and it is kept for the computer. dsper's setup opens only when sadaf is chosen. This session's reading: "another device" opens dsper at Interfaces, where the device is picked. The driver is installed through audio-engine, whose own page asks the person to allow it.
+
 ## 2026-12-29 (the toolbox)
 
 **[How should la7za's main branch be built as a plugin?]** The owner, in la7za's project:
