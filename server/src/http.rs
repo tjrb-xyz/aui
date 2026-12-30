@@ -8,7 +8,7 @@ use axum::extract::{DefaultBodyLimit, Path, Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, Uri, header};
 use axum::middleware::{Next, from_fn_with_state};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{delete, get};
+use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use include_dir::{Dir, include_dir};
 use serde::Deserialize;
@@ -18,6 +18,7 @@ use subtle::ConstantTimeEq;
 use crate::apps::{Apps, Refusal};
 use crate::descriptor::CONTRACT;
 use crate::engine::Engine;
+use crate::packages::Packages;
 use crate::run::Runner;
 
 static PAGE: Dir = include_dir!("$CARGO_MANIFEST_DIR/../shell");
@@ -27,6 +28,7 @@ pub struct Shell {
     pub apps: Arc<Apps>,
     pub engine: Arc<Engine>,
     pub runner: Arc<Runner>,
+    pub packages: Arc<Packages>,
     pub token: String,
     /// The `host:port` values a request may name, in lower case.
     pub hosts: Vec<String>,
@@ -52,6 +54,7 @@ pub fn router(shell: Arc<Shell>) -> Router {
     let api = Router::new()
         .route("/api/v1/apps", get(apps).post(add))
         .route("/api/v1/apps/{key}", delete(remove))
+        .route("/api/v1/packages/{id}", post(install).delete(uninstall))
         .layer(from_fn_with_state(shell.clone(), token));
     Router::new()
         .merge(api)
@@ -110,7 +113,7 @@ fn is_away(head: &HeaderMap) -> bool {
 
 async fn apps(State(s): State<Arc<Shell>>, head: HeaderMap) -> impl IntoResponse {
     let apps = s.apps.all(s.runner.running(is_away(&head))).await;
-    Json(json!({"apps": apps, "unused": s.runner.unused(), "engine": s.engine.now()}))
+    Json(json!({"apps": apps, "unused": s.runner.unused(), "packages": s.packages.all(), "engine": s.engine.now()}))
 }
 
 /// An app at an address, or one on this computer that was sent away before.
@@ -134,6 +137,33 @@ async fn add(State(s): State<Arc<Shell>>, body: Result<Json<Add>, JsonRejection>
     };
     match added {
         Ok(e) => (StatusCode::CREATED, Json(e)).into_response(),
+        Err(r) => r.into_response(),
+    }
+}
+
+/// Installs a package audio-shell came with, by its id, and those that come with it. The list says how it goes.
+async fn install(State(s): State<Arc<Shell>>, Path(id): Path<String>) -> Response {
+    match s.packages.install(&id) {
+        Ok(ids) => {
+            for id in &ids {
+                if let Err(r) = s.runner.want(id) {
+                    return r.into_response();
+                }
+            }
+            (StatusCode::ACCEPTED, Json(json!({"installing": ids}))).into_response()
+        }
+        Err(Refusal::Unknown) => refuse(StatusCode::NOT_FOUND, "This audio-shell doesn't carry that package."),
+        Err(r) => r.into_response(),
+    }
+}
+
+async fn uninstall(State(s): State<Arc<Shell>>, Path(id): Path<String>) -> Response {
+    match s.packages.remove(&id) {
+        Ok(()) => {
+            s.runner.forget(&id);
+            StatusCode::NO_CONTENT.into_response()
+        }
+        Err(Refusal::Unknown) => refuse(StatusCode::NOT_FOUND, "That package isn't installed."),
         Err(r) => r.into_response(),
     }
 }

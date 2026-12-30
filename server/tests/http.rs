@@ -9,6 +9,7 @@ use std::sync::Arc;
 use audio_shelld::apps::{Apps, origin};
 use audio_shelld::engine::{Engine, Options};
 use audio_shelld::http::{Shell, router};
+use audio_shelld::packages::Packages;
 use audio_shelld::run::{self, Runner};
 use axum::response::Redirect;
 use axum::routing::get;
@@ -56,10 +57,23 @@ async fn shell_with(home: &Home, first: Option<SocketAddr>, program: Option<Path
     let at = door.local_addr().unwrap();
     let first = first.map(|a| origin(&a.to_string()).unwrap());
     let apps = Arc::new(Apps::open(&home.0, first).unwrap());
-    let engine = Engine::start(Options { program, start: true, home: Some(home.0.join("engine")) }).unwrap();
+    let engine = Engine::start(Options {
+        program,
+        start: true,
+        home: Some(home.0.join("engine")),
+        driver: Some(home.0.join("packages/driver")),
+    })
+    .unwrap();
     let runner = runner(home, &apps);
-    let app =
-        router(Arc::new(Shell { apps, engine: engine.clone(), runner, token: "secret".into(), hosts: vec![at.to_string()] }));
+    let packages = Packages::new(home.0.join("shelf"), &home.0);
+    let app = router(Arc::new(Shell {
+        apps,
+        engine: engine.clone(),
+        runner,
+        packages,
+        token: "secret".into(),
+        hosts: vec![at.to_string()],
+    }));
     tokio::spawn(async move { axum::serve(door, app).await });
     (at, engine)
 }
@@ -223,6 +237,7 @@ async fn the_engine_is_started_and_told_to_stop_and_a_failure_says_why() {
     engine.stop().await;
     let args = std::fs::read_to_string(told).unwrap();
     assert!(args.starts_with("serve --home "), "{args}");
+    assert!(args.trim_end().ends_with(&format!("--driver-dir {}", home.0.join("packages/driver").display())), "{args}");
 
     let bad = script("bad", "echo 'audio-engined: the port is taken' >&2\nexit 3");
     let (at, engine) = shell_with(&home, None, Some(bad)).await;
@@ -362,6 +377,88 @@ async fn a_program_that_is_not_the_app_at_its_port_is_named_and_left_alone() {
     assert_eq!(got["apps"][0]["ours"], false);
 }
 
+/// A package on the shelf, with a program that only waits.
+#[cfg(unix)]
+fn shelved(home: &Home, id: &str, about: Value) {
+    use std::os::unix::fs::PermissionsExt;
+    let to = home.0.join("shelf").join(id);
+    std::fs::create_dir_all(to.join("bin")).unwrap();
+    std::fs::create_dir_all(to.join("files/deep")).unwrap();
+    std::fs::write(to.join("files/deep/a"), "a").unwrap();
+    std::fs::write(to.join("bin/serve"), "#!/bin/sh\nwhile :; do sleep 0.02; done").unwrap();
+    std::fs::set_permissions(to.join("bin/serve"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    let mut all = json!({"audio_shell": 1, "id": id, "name": id, "version": "1"});
+    all.as_object_mut().unwrap().extend(about.as_object().unwrap().clone());
+    std::fs::write(to.join("audio-shell.json"), all.to_string()).unwrap();
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn a_package_is_installed_with_the_one_that_comes_with_it_updated_and_removed() {
+    let home = home("install");
+    let door = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = door.local_addr().unwrap().port();
+    drop(door);
+    let app = |version: &str| {
+        json!({"version": version, "with": ["xyz.test.driver", "xyz.test.elsewhere"],
+        "server": {"program": "serve", "run": [], "port": port}})
+    };
+    shelved(&home, "xyz.test.app", app("1"));
+    shelved(&home, "xyz.test.driver", json!({"kind": "driver"}));
+    std::fs::write(home.0.join("off.json"), r#"["xyz.test.app"]"#).unwrap(); // sent away once, and wanted now
+    let (at, _) = shell_with(&home, None, None).await;
+    let states = |v: &Value| {
+        let all = v["packages"].as_array().unwrap().iter();
+        all.map(|p| p["state"].as_str().unwrap().to_owned()).collect::<Vec<_>>().join(" ")
+    };
+    let got = list_until(at, |_| true).await;
+    assert_eq!(states(&got), "offered offered");
+    assert_eq!(got["packages"][0]["missing"], json!(["xyz.test.elsewhere"]));
+    assert_eq!(got["packages"][1]["kind"], "driver");
+    assert_eq!(got["apps"], json!([]), "what is only offered doesn't run");
+
+    let one = "/api/v1/packages/xyz.test.app";
+    assert_eq!(call(at, Method::POST, one, &[], None).await.0, StatusCode::UNAUTHORIZED);
+    let (code, said) = call(at, Method::POST, one, &[TOKEN], None).await;
+    assert_eq!((code, said), (StatusCode::ACCEPTED, json!({"installing": ["xyz.test.driver", "xyz.test.app"]})));
+    let got = list_until(at, |v| states(v) == "installed installed" && v["apps"][0]["ours"] == true).await;
+    assert_eq!(got["apps"].as_array().unwrap().len(), 1, "a driver is not an app");
+    assert_eq!(std::fs::read_to_string(home.0.join("packages/xyz.test.driver/files/deep/a")).unwrap(), "a");
+
+    // audio-shell came with a newer one. Its companion is as it was, and is left alone.
+    shelved(&home, "xyz.test.app", app("2"));
+    let got = list_until(at, |v| v["packages"][0]["update"] == true).await;
+    assert_eq!((&got["packages"][0]["version"], &got["packages"][1]["update"]), (&json!("1"), &json!(false)));
+    let said = call(at, Method::POST, one, &[TOKEN], None).await.1;
+    assert_eq!(said, json!({"installing": ["xyz.test.app"]}));
+    list_until(at, |v| v["packages"][0]["version"] == "2" && states(v) == "installed installed").await;
+
+    assert_eq!(call(at, Method::DELETE, one, &[TOKEN], None).await.0, StatusCode::NO_CONTENT);
+    let got = list_until(at, |v| v["apps"] == json!([])).await;
+    assert_eq!(states(&got), "offered installed", "the driver is its own package");
+    assert_eq!(call(at, Method::DELETE, one, &[TOKEN], None).await.0, StatusCode::NOT_FOUND);
+    let left: Vec<_> = std::fs::read_dir(home.0.join("packages")).unwrap().map(|f| f.unwrap().file_name()).collect();
+    assert_eq!(left, ["xyz.test.driver"], "nothing half done stays");
+}
+
+#[cfg(unix)]
+#[tokio::test]
+async fn only_whole_packages_from_the_shelf_are_installed() {
+    let home = home("install-refused");
+    shelved(&home, "xyz.test.linked", json!({"kind": "driver"}));
+    std::os::unix::fs::symlink("/etc/hosts", home.0.join("shelf/xyz.test.linked/files/hosts")).unwrap();
+    shelved(&home, "xyz.test.named", json!({"id": "xyz.test.other", "kind": "driver"}));
+    let at = shell(&home).await;
+    for id in ["xyz.test.named", "xyz.test.other", "..%2Fshelf%2Fxyz.test.linked", "%2Fetc"] {
+        let code = call(at, Method::POST, &format!("/api/v1/packages/{id}"), &[TOKEN], None).await.0;
+        assert_eq!(code, StatusCode::NOT_FOUND, "{id}");
+    }
+    assert_eq!(call(at, Method::POST, "/api/v1/packages/xyz.test.linked", &[TOKEN], None).await.0, StatusCode::ACCEPTED);
+    let got = list_until(at, |v| v["packages"][0]["state"] == "failed").await;
+    assert!(got["packages"][0]["problem"].as_str().unwrap().contains("neither a file nor a folder"), "{got}");
+    assert_eq!(std::fs::read_dir(home.0.join("packages")).unwrap().count(), 0);
+}
+
 /// A person on another device reaches the shell by another name, and is given no app's token.
 #[tokio::test]
 async fn the_token_of_an_apps_own_page_is_for_a_person_here() {
@@ -390,10 +487,17 @@ async fn the_token_of_an_apps_own_page_is_for_a_person_here() {
     let door = TcpListener::bind("127.0.0.1:0").await.unwrap();
     let at = door.local_addr().unwrap();
     let apps = Arc::new(Apps::open(&home.0, None).unwrap());
-    let engine = Engine::start(Options { program: None, start: true, home: Some(home.0.join("engine")) }).unwrap();
+    let engine = Engine::start(Options {
+        program: None,
+        start: true,
+        home: Some(home.0.join("engine")),
+        driver: Some(home.0.join("packages/driver")),
+    })
+    .unwrap();
     let runner = runner(&home, &apps);
     let hosts = vec![at.to_string(), "studio.ts.net".into()];
-    let app = router(Arc::new(Shell { apps, engine, runner, token: "secret".into(), hosts }));
+    let packages = Packages::new(home.0.join("shelf"), &home.0);
+    let app = router(Arc::new(Shell { apps, engine, runner, packages, token: "secret".into(), hosts }));
     tokio::spawn(async move { axum::serve(door, app).await });
 
     let got = list_until(at, |v| v["apps"][0]["app"].is_object()).await;

@@ -48,6 +48,18 @@ Send `Content-Security-Policy: frame-ancestors 'self' <origins>` with the shell'
 
 When audio-shell starts the app itself, it puts its own addresses in the environment, as `AUDIO_SHELL_ORIGINS`, with spaces between them. Take each that is a plain `scheme://host:port`. An app that audio-shell didn't start allows `http://127.0.0.1:8475`, and a person adds any other address once, in the app's own settings.
 
+### Packages
+
+The page's own calls, for a wizard that needs an app that isn't there yet. All need audio-shell's token.
+
+| Call | Answer |
+|---|---|
+| `GET /api/v1/apps` | also has `packages: [{id, name, summary, version, kind, with, missing, state, carried, update, problem}]`. `kind` is `app` or `driver`. `state` is `offered`, `installing`, `installed` or `failed` (then `problem` is a sentence). `missing` are those of `with` this audio-shell doesn't carry |
+| `POST /api/v1/packages/{id}` | `202 {installing: [ids]}`: the package and the ones in its `with`. The list says how it goes. `404`: not carried here. `409`: another install is going |
+| `DELETE /api/v1/packages/{id}` | `204`. What the app kept stays |
+
+An app that was installed is started within about two seconds, and then stands in `apps`.
+
 ## 3. Talk to the shell
 
 `sdk/js/audio-shell.mjs` does this part. The messages are plain objects sent with `postMessage`, each only to the other's origin.

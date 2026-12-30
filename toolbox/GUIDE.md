@@ -125,7 +125,10 @@ This repository is public. What is private to an app (its licences, ids, release
 | `id` | The app's id, the same one its server says |
 | `name`, `maker`, `summary` | As people and DAWs see them |
 | `website` | Optional, `https://` |
-| `icon` | A square `.png` in the app's folder, 512 px or more |
+| `icon` | A square `.png` in the app's folder, 512 px or more. The app and the plugins need it, the package doesn't |
+| `kind` | Leave it out for an app. `driver` is audio-engine's driver as a package: files only, no `server`, `window` or `plugin` |
+| `with` | Optional: ids of packages that audio-shell installs together with this one |
+| `driver.build`, `driver.files` | For a `driver`: commands that build it, and the files audio-engine looks for, as `{"NAME": "path"}` |
 | `version` | Three numbers, or `{"file": "Cargo.toml"}` / `{"file": "package.json"}` so it stands in one place |
 | `server.build` | Commands that build the server, each a list of words. They run in the app's folder, without a shell |
 | `server.program` | Where the program is after that. It has to start by itself, with nothing beside it that isn't in `server.files` |
@@ -133,7 +136,7 @@ This repository is public. What is private to an app (its licences, ids, release
 | `server.run` | The words that start it. `{port}` is its port and `{files}` its files. **It must listen on `127.0.0.1` alone** |
 | `server.share` | Words added when it is shared: `{address}` is each address to answer at too |
 | `server.port` | Its usual port. Each app has its own |
-| `server.token_file` | Optional: where it keeps the token its own page needs, from `{data}` or `{config}` |
+| `server.token_file` | Optional: where it keeps the token its own page needs, from `{data}` or `{config}`, or from `{home}` for a program that uses the same place on every system |
 | `window` | `path` on the server, and the `width` and `height` it opens with |
 | `plugin` | Leave it out and there is no VST3 or AU |
 | `plugin.kind` | `instrument` or `effect` |
@@ -156,6 +159,8 @@ When there is none, the window says so and offers to use a server on another com
 
 **Sharing.** An app answers only on this computer. When audio-shell is started with `--listen`, it gives the apps that have `server.share` its Tailscale address as well, and the app's own token rules decide who gets in. audio-shell never opens an app to any other network. Being reachable gives no right to listen: hearing a mix, hearing stems and editing are to be separate grants (`aui-docs/SHELL.md`).
 
+**The shelf.** A package in the `packages` folder beside `audio-shelld` is offered on the "Add an app" page, with an Install button. `scripts/bundle.mjs` puts them there. The toolbox writes a `build` into each package, made from its files, so audio-shell sees that another build came and offers an update.
+
 **Updating.** Replace the package's folder in one move (`--install` does). audio-shell sees that the program changed and starts the new one. A window loads the page again when the server is back.
 
 **The page's own sound** in a plugin goes to the track: Web Audio, `<audio>` and `<video>`. In the app it plays as in a browser. Frames of other sites (a video service's player) can't be reached, and play on the computer's own output.
@@ -168,6 +173,7 @@ When there is none, the window says so and offers to use a server on another com
 | what the page can ask of the window | `juce/page/bridge.js` (its side), `juce/src/Editor.cpp` `hear()` (the window's), `sdk/CONTRACT.md` §4 |
 | how the page's sound reaches the track | `capture()` in `bridge.js`, `juce/src/PageSound.cpp` |
 | finding, starting and stopping the server | `juce/src/Server.cpp` for windows and plugins, `server/src/run.rs` for audio-shell. **Change both** |
+| installing, updating and removing a package | `server/src/packages.rs` |
 | what an app's sound can do | `juce/src/Sound.h`, `Processor.cpp` |
 | the app's window and its menu | `juce/src/App.cpp` |
 | the page shown without a server | `juce/page/waiting.html` |

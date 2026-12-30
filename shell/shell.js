@@ -73,6 +73,8 @@ let current = null;
 let apps = [];
 /** Apps on this computer that a person sent away: audio-shell runs one again when it is taken back. */
 let unused = [];
+/** What audio-shell came with or has installed, and how each stands. */
+let packages = [];
 /** audio-engine as the server minds it. */
 let engine = null;
 /** Setups this page opened by itself: once each, so a person who leaves one is left alone. */
@@ -459,18 +461,50 @@ function drawApps() {
   $("status").textContent = apps.length ? t("shell-count", { ready: apps.filter((a) => a.app).length, all: apps.length }) : "";
 }
 
+const packageTag = { offered: ["shell-offered", "dotted"], installing: ["shell-installing", "dotted"], installed: ["shell-installed", "ok"], failed: ["shell-failed", "hazard"] };
+
+function drawPackages() {
+  $("packages-panel").hidden = packages.length === 0;
+  const named = (ids) => ids.map((id) => packages.find((p) => p.id === id)?.name ?? id).join(", ");
+  const going = packages.some((p) => p.state === "installing");
+  $("packages").replaceChildren(
+    ...packages.map((p) => {
+      const has = p.with.filter((id) => !p.missing.includes(id));
+      const more = [
+        has.length ? t("shell-with", { names: named(has) }) : null,
+        p.missing.length ? t("shell-without", { names: named(p.missing) }) : null,
+        p.kind === "driver" && p.state === "installed" ? t("shell-driver-here") : null,
+      ].filter(Boolean).join(" ");
+      const [word, kind] = packageTag[p.state];
+      const act = { offered: "shell-install", failed: "shell-try-again", installed: p.update ? "shell-update" : null }[p.state];
+      const buttons = [
+        ...(act && p.carried ? [rowButton(act, p.name, () => change("POST", p))] : []),
+        ...(p.state === "installed" && p.carried ? [rowButton("shell-remove", p.name, () => change("DELETE", p))] : []),
+      ];
+      for (const b of buttons) b.disabled = going;
+      return el("div", { class: "aui-row", role: "listitem", "data-wrap": true },
+        el("div", { class: "aui-row__main" },
+          el("div", { class: "aui-row__title" }, p.name),
+          el("div", { class: "aui-row__meta" }, p.problem ?? [p.version, p.summary].filter(Boolean).join(" · ")),
+          ...(more ? [el("div", { class: "aui-row__meta" }, more)] : [])),
+        el("div", { class: "aui-row__end" }, el("span", { class: "aui-tag", "data-kind": kind }, t(word)), ...buttons));
+    }),
+  );
+}
+
 let drawn = null;
 async function refresh() {
   const got = await call("GET", "api/v1/apps");
   // Nothing new: leave the page, and the focus in it, alone.
   if (JSON.stringify(got) === drawn) return;
   drawn = JSON.stringify(got);
-  ({ apps, unused, engine } = got);
+  ({ apps, unused, packages, engine } = got);
   for (const a of apps) if (a.app) known.set(a.key, a.app);
   for (const key of [...frames.keys()]) if (!apps.some((a) => key.startsWith(`${a.key}/`))) closeFrame(key);
   drawTabs();
   drawDaemons();
   drawApps();
+  drawPackages();
   show(current);
   offerSetup();
 }
@@ -489,6 +523,23 @@ async function use(app) {
   try {
     await call("POST", "api/v1/apps", { id: app.id });
     await refresh();
+  } catch (e) {
+    problem(e.message);
+  }
+}
+
+/** Installs a package or takes it off this computer, and follows it until it is done. */
+async function change(method, p) {
+  try {
+    await call(method, `api/v1/packages/${encodeURIComponent(p.id)}`);
+    await refresh();
+    // Until everything is in place, and a little longer for the app itself: audio-shell starts it within seconds.
+    const going = () => packages.some((x) => x.state === "installing");
+    const waits = () => method === "POST" && p.kind === "app" && !apps.some((a) => a.id === p.id && a.app);
+    for (let i = 0; going() || (i < 40 && waits()); i++) {
+      await new Promise((r) => setTimeout(r, 300));
+      await refresh();
+    }
   } catch (e) {
     problem(e.message);
   }

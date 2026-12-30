@@ -4,6 +4,14 @@ Each entry is the owner's answer, verbatim and dated, with the question in brack
 
 ---
 
+## 2026-12-30 (packages)
+
+**[What is part of audio-shell, and what is installed into it?]** The owner:
+
+> "I want this process to be modular, where dsper is a package, and audio-engine is a part of audio-shell, while, sadaf is another package, installed together with dsper."
+
+So audio-engine lies beside audio-shelld and starts with it. dsper is a package of kind `app`, sadaf one of kind `driver`, and dsper names sadaf in `with`: installing dsper brings both. The reading here, not confirmed by the owner: installing sadaf's package only puts its files in place, and the driver goes onto the Mac when the person picks sadaf in the sound setup.
+
 ## 2026-12-29 (the toolbox)
 
 **[How should la7za's main branch be built as a plugin?]** The owner, in la7za's project:

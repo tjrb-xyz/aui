@@ -1,6 +1,6 @@
 # audio-shell: the architecture
 
-**Status:** ongoing, 2026-12-29. The window, the server, audio-engine's upkeep, the app contract, the toolbox and running packaged apps are built (`server/`, `shell/`, `sdk/`, `toolbox/`). The rest is a plan. The owner's words are in `DECISIONS.md`, 2026-12-29.
+**Status:** ongoing, 2026-12-30. The window, the server, audio-engine's upkeep, the app contract, the toolbox, and installing and running packages are built (`server/`, `shell/`, `sdk/`, `toolbox/`). The rest is a plan. The owner's words are in `DECISIONS.md`, 2026-12-29.
 
 aui grows from a UI kit into audio-shell: one window, and one server, for the family's audio apps.
 
@@ -30,6 +30,22 @@ aui grows from a UI kit into audio-shell: one window, and one server, for the fa
 
 **The shared audio server is audio-engine.** It already has devices, sessions, recordings, tokens and a handshake. A second one here would compete for the same devices. It is part of audio-shell: the shell uses the one that already runs, or starts `audio-engined`, starts it again when it ends, and stops only one it started. It looks beside `audio-shelld`, then on the PATH, or takes `--engine PATH`. It stays a separate program: the shell links none of its code, and no sound passes through the shell.
 
+**Everything else is a package.** audio-shell comes with a shelf, the `packages` folder beside `audio-shelld` (or `--packages DIR`), and installs from it on the "Add an app" page. Installing copies a package's folder to `~/.config/audio-shell/packages`.
+
+| | What it is | After it is installed |
+|---|---|---|
+| **audio-engine** | part of audio-shell, beside `audio-shelld` | always there |
+| **dsper** | a package, kind `app`, `with` sadaf | the shell runs it, and gives its page its token |
+| **sadaf** | a package, kind `driver` | its files lie where audio-engine looks for them (`--driver-dir`). The sound setup puts the driver on the Mac when a person picks it |
+
+- A package names the ones that are installed with it (`with`). One that this audio-shell doesn't carry, such as a Mac's driver on Linux, is said and holds up nothing.
+- A request names a package by its id. It can't bring a program or a path, so whoever holds the token chooses only among what came with audio-shell.
+- Another build on the shelf is offered as an update. Nothing is updated by itself.
+- Removing dsper leaves sadaf, and removing sadaf's package leaves a driver that was set up. What an app kept stays.
+- An engine that ran before audio-shell keeps the driver folder it was started with, and one built in its own checkout uses the driver built there.
+
+`node scripts/bundle.mjs --audio-engine CHECKOUT --package FOLDER…` puts it all in one folder. Whether that folder may be given to others depends on audio-engine's and each package's licence, not on aui's.
+
 **Apps stay apart.** Each runs as its own process, at its own origin, under its own licence. The shell runs the apps on this computer that are packaged for it (`~/.config/audio-shell/packages`, or inside an application), as it does audio-engine: it uses one that already answers, starts one otherwise, starts it again when it ends or was updated, and stops only what it started. An app can be sent away and taken back in the settings. One that stops takes nothing else down, and a page can't read another app's tokens.
 
 ## The window
@@ -58,7 +74,7 @@ audio-shell is an ecosystem, not one task. Each track moves on its own, and each
 | **Apps** | la7za works as it is; dsper is an app that controls sadaf; one description makes a package, an app, a VST3 and an AU (`toolbox/GUIDE.md`) | mazika takes the contract and the toolbox; the Mac builds are tried in a DAW | one sign-in for every app |
 | **Setup** | one wizard for inputs and outputs, in dsper, opened on the first run and from sadaf's menu | mazika hands its own setup over. It still plays and records without dsper | |
 | **Common UI** | the kit | mazika's and la7za's shared parts move here, one at a time: the app switches to the part, then deletes its own | |
-| **Running things** | the shell starts audio-engine and the packaged apps, each its own process, and keeps them running | audio-engine is packaged the same way | one download with everything in it |
+| **Running things** | the shell starts audio-engine and the packaged apps, each its own process, and keeps them running | the first-run wizard installs dsper by itself when it is picked | one download with everything in it |
 | **Remote** | this computer, and its Tailscale address, for the shell and the apps it runs | HTTPS, and an invitation for each person with its own grants | a public address |
 | **Streams** | | a browser's way to hear, which saqa doesn't have yet | a session's mix or chosen stems, through saqa |
 | **Sharing** | | mazika's session protocol becomes the shell's; one host orders the edits | a versioned copy: the ordered edits plus audio named by its hash, on a server the participants choose |

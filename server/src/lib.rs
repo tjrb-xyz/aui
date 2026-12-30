@@ -7,4 +7,5 @@ mod child;
 pub mod descriptor;
 pub mod engine;
 pub mod http;
+pub mod packages;
 pub mod run;

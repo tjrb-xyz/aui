@@ -75,7 +75,7 @@ const data = join(home, "data");
 mkdirSync(join(data, "beep"), { recursive: true });
 writeFileSync(join(data, "beep", "token"), "beep's own\n");
 
-const shell = spawn(join(root, "server", "target", "debug", "audio-shelld"), ["--port", "0", "--home", home, "--no-engine", "--engine-home", join(home, "engine"), "--dsper", first.at],
+const shell = spawn(join(root, "server", "target", "debug", "audio-shelld"), ["--port", "0", "--home", home, "--no-engine", "--engine-home", join(home, "engine"), "--dsper", first.at, "--packages", join(home, "shelf")],
   { stdio: ["ignore", "pipe", "inherit"], env: { ...process.env, XDG_DATA_HOME: data } });
 let browser;
 try {
@@ -209,10 +209,18 @@ try {
   await ready(3, 3);
   assert.equal(await tab("Open view").count(), 1);
 
-  // A package put in its folder is an app of its own server, which audio-shell runs. Nobody connects it.
-  makePackage(beep, example, join(home, "packages", beep.id));
+  // audio-shell came with two packages. Installing the app brings the driver along, and audio-shell runs the app's
+  // own server. Nobody connects it.
+  const driver2 = { audio_shell: 1, id: "xyz.test.driver", name: "Pipes", version: "0.1.0", summary: "A stand-in driver.", icon: "icon.png", kind: "driver", driver: { files: { BUILD: "audio-shell.json" } } };
+  makePackage(driver2, example, join(home, "shelf", driver2.id));
+  makePackage({ ...beep, with: [driver2.id, "xyz.test.mac"] }, example, join(home, "shelf", beep.id));
   await page.getByRole("button", { name: "Add an app" }).click();
-  const row = page.getByRole("listitem").filter({ hasText: "Beep" });
+  const shelf = page.locator("#packages").getByRole("listitem");
+  await shelf.filter({ hasText: words("Comes with {Pipes}. Without {xyz.test.mac}") }).getByText("Not installed").waitFor();
+  await page.getByRole("button", { name: "Install: Beep" }).click();
+  await shelf.filter({ hasText: "The sound setup puts the driver" }).getByText("Installed", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: /^Install:/ }).count(), 0, "one press installs both");
+  const row = page.locator("#apps").getByRole("listitem").filter({ hasText: "Beep" });
   await row.getByText("Run by audio-shell").waitFor({ timeout: 20000 });
   await row.getByText("Ready").waitFor({ timeout: 20000 });
   await tab("Beep").click();
@@ -236,14 +244,20 @@ try {
   await page.getByRole("button", { name: "Use: Beep" }).click();
   await row.getByText("Ready").waitFor({ timeout: 20000 });
   assert.ok(await answers());
+  // Off this computer again, and still to be had.
+  await page.getByRole("button", { name: "Remove: Beep" }).click();
+  await page.getByRole("button", { name: "Install: Beep" }).waitFor();
+  for (let i = 0; i < 80 && (await answers()); i++) await new Promise((r) => setTimeout(r, 100));
+  assert.equal(await answers(), false, "its server is stopped too");
+  await row.waitFor({ state: "detached" });
 
   // An app that stops is shown as away, and can be removed.
   shut.server.closeAllConnections();
   await new Promise((r) => shut.server.close(r));
   await page.getByRole("button", { name: "Add an app" }).click();
-  await ready(3, 4);
+  await ready(2, 3);
   await page.getByRole("button", { name: "Remove: Shut" }).click();
-  await ready(3, 3);
+  await ready(2, 2);
   assert.deepEqual(errors, []);
   console.log("ok: the shell in a browser");
 } finally {

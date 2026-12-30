@@ -64,6 +64,8 @@ test("formats: every one an app and a system have, or the ones asked for", () =>
   assert.deepEqual(formats(app, undefined, false), ["shell", "app", "vst3"]);
   assert.deepEqual(formats({ ...app, plugin: undefined }, undefined, true), ["shell", "app"]);
   assert.deepEqual(formats(app, "vst3, shell", false), ["vst3", "shell"]);
+  assert.deepEqual(formats({ ...app, icon: undefined }, undefined, true), ["shell"]);
+  assert.throws(() => formats({ ...app, icon: undefined }, "app", true), /no "icon"/);
   assert.throws(() => formats(app, "au", false), /made on a Mac/);
   assert.throws(() => formats(app, "vst2", true), /not a format/);
   assert.throws(() => formats({ ...app, plugin: undefined }, "vst3", true), /no "plugin" part/);
@@ -83,12 +85,43 @@ test("a package holds the server, its files and its description, and is swapped 
     assert.equal(statSync(join(made, "bin/serve")).mode & 0o111, 0o111);
     assert.ok(existsSync(join(made, "files/page/index.html")) && existsSync(join(made, "icon.png")));
     assert.equal(JSON.parse(readFileSync(join(made, "audio-shell.json"), "utf8")).server.program, "serve");
+    const build = () => JSON.parse(readFileSync(join(made, "audio-shell.json"), "utf8")).build;
+    const first = build();
+    makePackage(app, join(dir, "src"), made);
+    assert.equal(build(), first, "the same files are the same build");
+    writeFileSync(join(dir, "src/ui/index.html"), "<b>");
+    makePackage(app, join(dir, "src"), made);
+    assert.notEqual(build(), first);
     const to = join(dir, "packages", app.id);
     put(made, to);
     writeFileSync(join(to, "old"), "");
     put(made, to);
     assert.equal(existsSync(join(to, "old")), false);
     assert.throws(() => makePackage({ ...app, server: { ...app.server, program: "gone" } }, join(dir, "src"), made), /"server.build" has to make it/);
+  } finally {
+    rmSync(dir, { recursive: true });
+  }
+});
+
+test("a driver is a package of files, and nothing is run from it", () => {
+  const { server, window, plugin, ...rest } = words();
+  const about = { ...rest, kind: "driver", driver: { files: { "it.driver": "it", BUILD: "stamp" } } };
+  const { app, problems } = read(about, example);
+  assert.deepEqual(problems, []);
+  assert.deepEqual(formats(app, undefined, true), ["shell"]);
+  assert.throws(() => formats(app, "vst3", true), /only made for audio-shell/);
+  assert.match(read({ ...about, server }, example).problems.join(" "), /A driver has no server/);
+  assert.match(read({ ...about, driver: { files: { "../it": "it" } } }, example).problems.join(" "), /driver\.files/);
+  assert.match(read({ ...words(), with: ["../x"] }, example).problems.join(" "), /with has to be/);
+  const dir = mkdtempSync(join(tmpdir(), "toolbox-"));
+  try {
+    mkdirSync(join(dir, "it"));
+    for (const f of ["it/x", "stamp", "icon.png"]) writeFileSync(join(dir, f), f);
+    makePackage(app, dir, join(dir, "made"));
+    assert.ok(existsSync(join(dir, "made/files/it.driver/x")) && existsSync(join(dir, "made/files/BUILD")));
+    assert.equal(existsSync(join(dir, "made/bin")), false);
+    const said = JSON.parse(readFileSync(join(dir, "made/audio-shell.json"), "utf8"));
+    assert.deepEqual([said.kind, "server" in said], ["driver", false]);
   } finally {
     rmSync(dir, { recursive: true });
   }

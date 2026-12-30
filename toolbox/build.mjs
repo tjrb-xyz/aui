@@ -7,9 +7,10 @@
 //                          [--juce DIR] [--sign IDENTITY] [--install] [--check] [--quick]
 
 import { spawnSync } from "node:child_process";
-import { chmodSync, closeSync, cpSync, existsSync, mkdirSync, openSync, readdirSync, readSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { chmodSync, closeSync, cpSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 
@@ -31,11 +32,13 @@ function run(words, cwd) {
 
 /** The formats to make: those asked for, or every one this system and this app have. */
 export function formats(app, asked, onMac = mac) {
-  const can = FORMATS.filter((f) => (f !== "au" || onMac) && (app.plugin || !["vst3", "au"].includes(f)));
+  const can = app.kind === "driver" || !app.icon ? ["shell"] : FORMATS.filter((f) => (f !== "au" || onMac) && (app.plugin || !["vst3", "au"].includes(f)));
   if (!asked) return can;
   const want = [...new Set(asked.split(",").map((f) => f.trim()))];
   for (const f of want) {
     if (!FORMATS.includes(f)) throw new Stop(`"${f}" is not a format. There are ${FORMATS.join(", ")}.`);
+    if (app.kind === "driver" && f !== "shell") throw new Stop(`${app.name} is a driver: it is only made for audio-shell.`);
+    if (!app.icon && f !== "shell") throw new Stop(`${app.name} has no "icon" in its ${FILE}, which its ${f} needs.`);
     if (!app.plugin && !can.includes(f)) throw new Stop(`${app.name} has no "plugin" part in its ${FILE}, so it has no ${f}.`);
     if (!can.includes(f)) throw new Stop("An AU is made on a Mac.");
   }
@@ -44,21 +47,37 @@ export function formats(app, asked, onMac = mac) {
 
 /** The folder audio-shell runs, and which the standalone app carries. */
 export function makePackage(app, folder, to) {
-  const program = join(folder, app.server.program + exe);
-  if (!existsSync(program)) throw new Stop(`${program} is not there. "server.build" has to make it.`);
-  rmSync(to, { recursive: true, force: true });
-  mkdirSync(join(to, "bin"), { recursive: true });
   const about = packaged(app);
-  about.server.program += exe;
-  cpSync(program, join(to, "bin", about.server.program), { dereference: true });
-  chmodSync(join(to, "bin", about.server.program), 0o755);
-  for (const [name, from] of Object.entries(app.server.files ?? {})) {
+  const driver = app.kind === "driver";
+  const part = driver ? "driver" : "server";
+  const missing = (path) => new Stop(`${path} is not there. "${part}.build" has to make it.`);
+  const program = driver ? null : join(folder, app.server.program + exe);
+  if (program && !existsSync(program)) throw missing(program);
+  rmSync(to, { recursive: true, force: true });
+  mkdirSync(to, { recursive: true });
+  if (program) {
+    mkdirSync(join(to, "bin"));
+    about.server.program += exe;
+    cpSync(program, join(to, "bin", about.server.program), { dereference: true });
+    chmodSync(join(to, "bin", about.server.program), 0o755);
+  }
+  for (const [name, from] of Object.entries(app[part].files ?? {})) {
     const source = join(folder, from);
-    if (!existsSync(source)) throw new Stop(`${source} is not there. "server.build" has to make it.`);
+    if (!existsSync(source)) throw missing(source);
     cpSync(source, join(to, "files", name), { recursive: true, dereference: true });
   }
-  cpSync(join(folder, app.icon), join(to, "icon.png"), { dereference: true });
+  if (app.icon) cpSync(join(folder, app.icon), join(to, "icon.png"), { dereference: true });
+  // The same version can be built twice. audio-shell offers an update when this differs.
+  about.build = digest(to);
   writeFileSync(join(to, FILE), JSON.stringify(about, null, 2) + "\n");
+}
+
+/** Names what is in a folder: the same files give the same twelve letters. */
+function digest(folder) {
+  const sum = createHash("sha256");
+  const files = readdirSync(folder, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name));
+  for (const f of files.sort()) sum.update(`${relative(folder, f)}\0${statSync(f).size}\0`).update(readFileSync(f));
+  return sum.digest("hex").slice(0, 12);
 }
 
 /** The app, as set() lines for toolbox/juce/CMakeLists.txt. */
@@ -213,7 +232,7 @@ function main() {
 
   const made = {};
   if (want.includes("shell") || want.includes("app")) {
-    if (!o["no-server-build"]) for (const words of app.server.build ?? []) run(words, folder);
+    if (!o["no-server-build"]) for (const words of app[app.kind === "driver" ? "driver" : "server"].build ?? []) run(words, folder);
     makePackage(app, folder, join(out, app.id));
     made.shell = join(out, app.id);
   }
