@@ -9,8 +9,9 @@ use std::sync::Arc;
 use audio_shelld::apps::{Apps, origin};
 use audio_shelld::engine::{Engine, Options};
 use audio_shelld::http::{Shell, router};
+use audio_shelld::sound::Sound;
 use axum::response::Redirect;
-use axum::routing::get;
+use axum::routing::{delete, get, post};
 use axum::{Json, Router};
 use reqwest::{Client, Method, StatusCode};
 use serde_json::{Value, json};
@@ -50,7 +51,9 @@ async fn shell_with(home: &Home, first: Option<SocketAddr>, program: Option<Path
     let first = first.map(|a| origin(&a.to_string()).unwrap());
     let apps = Arc::new(Apps::open(&home.0, first).unwrap());
     let engine = Engine::start(Options { program, start: true, home: Some(home.0.join("engine")) }).unwrap();
-    let app = router(Arc::new(Shell { apps, engine: engine.clone(), token: "secret".into(), hosts: vec![at.to_string()] }));
+    let sound = Sound::open(&home.0, None, engine.clone()).unwrap();
+    let app =
+        router(Arc::new(Shell { apps, engine: engine.clone(), sound, token: "secret".into(), hosts: vec![at.to_string()] }));
     tokio::spawn(async move { axum::serve(door, app).await });
     (at, engine)
 }
@@ -224,4 +227,132 @@ async fn the_engine_is_started_and_told_to_stop_and_a_failure_says_why() {
     let (at, _) = shell_with(&home, None, None).await;
     let e = engine_until(at, |e| e["status"]["state"] == "warning").await;
     assert!(e["status"]["text"].as_str().unwrap().contains("--engine PATH"), "{e}");
+}
+
+/// Asks until the sound setup is as `ok` wants.
+async fn sound_until(at: SocketAddr, ok: impl Fn(&Value) -> bool) -> Value {
+    let mut last = Value::Null;
+    for _ in 0..100 {
+        last = call(at, Method::GET, "/api/v1/apps", &[TOKEN], None).await.1["sound"].take();
+        if ok(&last) {
+            return last;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    unreachable!("the sound setup stayed at {last}")
+}
+
+/// audio-engine's part in an install: `answer` is what its page gets from the person, `ends` how the job ends.
+/// The list holds what was asked with the right token.
+async fn engine_stand_in(answer: &'static str, ends: Value) -> (SocketAddr, Arc<std::sync::Mutex<Vec<&'static str>>>) {
+    let asked = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let door = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let at = door.local_addr().unwrap();
+    let note = move |asked: &Arc<std::sync::Mutex<Vec<_>>>, head: &axum::http::HeaderMap, what| {
+        assert_eq!(head["authorization"], "Bearer right");
+        asked.lock().unwrap().push(what);
+    };
+    let (put, look, cancel, back) = (asked.clone(), asked.clone(), asked.clone(), asked.clone());
+    let app = Router::new()
+        .route("/.well-known/audio-engine", get(|| async { Json(json!({"api": "audio-engine", "version": "9"})) }))
+        .route(
+            "/api/v1/connect",
+            post(move |Json(ask): Json<Value>| async move {
+                assert_eq!(ask["asks"], json!(["driver:edit"]), "one right, and no more");
+                Json(json!({"id": "r1", "secret": "s", "words": ["calm", "river"], "link": format!("http://{at}/connect/r1")}))
+            }),
+        )
+        .route("/api/v1/connect/r1/token", post(move || async move { Json(json!({"state": answer, "token": "right"})) }))
+        .route(
+            "/api/v1/driver/install",
+            post(move |h| async move {
+                note(&put, &h, "install");
+                Json(json!({}))
+            }),
+        )
+        .route(
+            "/api/v1/driver/cancel",
+            post(move |h| async move {
+                note(&cancel, &h, "cancel");
+                Json(json!({}))
+            }),
+        )
+        .route(
+            "/api/v1/driver",
+            get(move |h| async move {
+                note(&look, &h, "look");
+                let looks = look.lock().unwrap().iter().filter(|w| **w == "look").count();
+                Json(json!({"job": if looks < 3 { json!({"state": "running", "step": "copying"}) } else { ends }}))
+            }),
+        )
+        .route(
+            "/api/v1/tokens/self",
+            delete(move |h| async move {
+                note(&back, &h, "give back");
+                Json(json!({}))
+            }),
+        );
+    tokio::spawn(async move { axum::serve(door, app).await });
+    (at, asked)
+}
+
+#[tokio::test]
+async fn the_choice_for_sound_is_kept() {
+    let home = home("sound");
+    let at = shell(&home).await;
+    let got = sound_until(at, |_| true).await;
+    assert_eq!((&got["choice"], &got["install"]["stage"]), (&Value::Null, &json!("none")));
+    let put = |choice| call(at, Method::PUT, "/api/v1/sound", &[TOKEN], Some(json!({"choice": choice})));
+    assert_eq!(put("elsewhere").await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(call(at, Method::PUT, "/api/v1/sound", &[], Some(json!({"choice": "device"}))).await.0, StatusCode::UNAUTHORIZED);
+    assert_eq!(put("device").await.0, StatusCode::NO_CONTENT);
+    assert_eq!(sound_until(shell(&home).await, |_| true).await["choice"], "device");
+    // With no engine there is nobody to install sadaf, and the choice stays.
+    let (status, why) = call(at, Method::POST, "/api/v1/sound/sadaf", &[TOKEN], None).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert!(why["error"].as_str().unwrap().contains("isn't running"), "{why}");
+    assert_eq!(sound_until(at, |_| true).await["choice"], "device");
+}
+
+async fn install_with(home: &Home, answer: &'static str, ends: Value) -> (SocketAddr, Arc<std::sync::Mutex<Vec<&'static str>>>) {
+    let (engine, asked) = engine_stand_in(answer, ends).await;
+    wrote_port(home, engine);
+    let at = shell(home).await;
+    engine_until(at, |e| e["status"]["state"] == "ok").await;
+    let (status, got) = call(at, Method::POST, "/api/v1/sound/sadaf", &[TOKEN], None).await;
+    assert_eq!(status, StatusCode::ACCEPTED);
+    assert_eq!(got["install"]["words"], json!(["calm", "river"]));
+    assert_eq!(got["install"]["link"], format!("http://{engine}/connect/r1"));
+    (at, asked)
+}
+
+#[tokio::test]
+async fn sadaf_is_installed_with_one_right_that_is_given_back() {
+    let home = home("sadaf");
+    let (at, asked) = install_with(&home, "allowed", json!({"state": "done"})).await;
+    assert_eq!(sound_until(at, |s| s["install"]["step"] == "copying").await["choice"], Value::Null, "not before it is in");
+    let got = sound_until(at, |s| s["install"]["stage"] == "done").await;
+    assert_eq!((&got["choice"], &got["install"]["link"]), (&json!("sadaf"), &Value::Null));
+    assert_eq!(*asked.lock().unwrap(), ["install", "look", "look", "look", "give back"]);
+}
+
+#[tokio::test]
+async fn an_install_that_is_not_allowed_fails_or_is_cancelled_changes_no_choice() {
+    let denied = home("sadaf-denied");
+    let (at, asked) = install_with(&denied, "denied", Value::Null).await;
+    assert_eq!(sound_until(at, |s| s["install"]["stage"] == "denied").await["choice"], Value::Null);
+    assert!(asked.lock().unwrap().is_empty());
+
+    let failed = home("sadaf-failed");
+    let error = json!({"state": "failed", "error": {"sentence": "sadaf wasn't installed.", "hint": "Try again."}});
+    let (at, asked) = install_with(&failed, "allowed", error).await;
+    let got = sound_until(at, |s| s["install"]["stage"] == "failed").await;
+    assert_eq!((&got["choice"], &got["install"]["problem"]), (&Value::Null, &json!("sadaf wasn't installed. Try again.")));
+    assert_eq!(asked.lock().unwrap().last(), Some(&"give back"));
+
+    let left = home("sadaf-cancelled");
+    let (at, asked) = install_with(&left, "pending", Value::Null).await;
+    assert_eq!(call(at, Method::DELETE, "/api/v1/sound/sadaf", &[TOKEN], None).await.0, StatusCode::NO_CONTENT);
+    assert_eq!(sound_until(at, |s| s["install"]["stage"] == "cancelled").await["choice"], Value::Null);
+    assert!(asked.lock().unwrap().is_empty());
 }

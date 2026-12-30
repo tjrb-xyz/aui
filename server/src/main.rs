@@ -10,6 +10,7 @@ use std::sync::Arc;
 use audio_shelld::apps::{Apps, is_tailnet, origin};
 use audio_shelld::engine::{self, Engine};
 use audio_shelld::http::{Shell, router};
+use audio_shelld::sound::Sound;
 use tokio::net::TcpListener;
 
 const HELP: &str = "audio-shelld: the apps you connected, in one window
@@ -17,7 +18,7 @@ const HELP: &str = "audio-shelld: the apps you connected, in one window
   --port PORT        8475 by default
   --listen IP        also answer at this machine's Tailscale address (100.x.y.z), for your other devices
   --allow-host NAME  another name people reach it by, such as studio.tail1234.ts.net (repeatable)
-  --home DIR         where the token and the list of apps are kept (~/.config/audio-shell)
+  --home DIR         where the token, the list of apps and the choice for sound are kept (~/.config/audio-shell)
   --engine PATH      audio-engine's program, audio-engined. Without it, the one beside audio-shelld or on the
                      PATH. audio-shell uses an engine that already runs, and starts one otherwise
   --no-engine        never start audio-engine
@@ -117,7 +118,8 @@ fn token(home: &Path) -> Result<String, String> {
 async fn run(o: Options) -> Result<(), String> {
     std::fs::create_dir_all(&o.home).map_err(|e| format!("{} can't be made: {e}.", o.home.display()))?;
     let token = token(&o.home)?;
-    let apps = Arc::new(Apps::open(&o.home, Some(origin(&o.dsper)?))?);
+    let dsper = origin(&o.dsper)?;
+    let apps = Arc::new(Apps::open(&o.home, Some(dsper.clone()))?);
     let mut doors = Vec::new();
     let mut port = o.port;
     for ip in std::iter::once(IpAddr::V4(Ipv4Addr::LOCALHOST)).chain(o.listen) {
@@ -131,7 +133,8 @@ async fn run(o: Options) -> Result<(), String> {
     // A name may come with a port of its own, or with none behind `tailscale serve`.
     hosts.extend(o.names.iter().flat_map(|n| [n.clone(), format!("{n}:{port}")]));
     let engine = Engine::start(o.engine)?;
-    let shell = router(Arc::new(Shell { apps, engine: engine.clone(), token: token.clone(), hosts }));
+    let sound = Sound::open(&o.home, Some(&dsper), engine.clone())?;
+    let shell = router(Arc::new(Shell { apps, engine: engine.clone(), sound, token: token.clone(), hosts }));
     for (_, at) in &doors {
         println!("audio-shell on http://{at}/#token={token}");
     }

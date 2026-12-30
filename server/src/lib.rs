@@ -6,3 +6,4 @@ pub mod apps;
 pub mod descriptor;
 pub mod engine;
 pub mod http;
+pub mod sound;

@@ -72,6 +72,10 @@ let current = null;
 let apps = [];
 /** audio-engine as the server minds it. */
 let engine = null;
+/** What this computer's sound was set to, and sadaf's install, as the server says. */
+let sound = null;
+/** The sound setup's step while it is in front: "start", "away", "source" or "install". */
+let step = null;
 /** Setups this page opened by itself: once each, so a person who leaves one is left alone. */
 const offered = new Set();
 
@@ -82,7 +86,7 @@ const keyOf = (a, v) => `${a.key}/${v.id}`;
 /** A view with a width stands beside something: in a daemon's menu, or by another app's view. */
 const full = (a) => (said(a)?.views ?? []).filter((v) => v.width === null);
 /** These open when asked for, and close again. */
-const closes = (a, v) => isDaemon(a) || said(a).setup?.view === v.id;
+const closes = (a, v) => isDaemon(a) || [said(a).setup?.view, said(a).setup?.devices].includes(v.id);
 const tabs = () => apps.flatMap((app) => full(app).map((view) => ({ app, view, key: keyOf(app, view) }))).filter((x) => !closes(x.app, x.view) || opened.has(x.key));
 const place = (a) => (at(a).server === null ? t("shell-here") : t("shell-on-server", { server: at(a).server }));
 
@@ -151,19 +155,27 @@ function closeFrame(key) {
 
 const silent = (f) => t("shell-silent", { app: f.app.name, origin: location.origin });
 
+/** Where a person goes by themselves: that leaves the sound setup. */
+function go(key) {
+  step = null;
+  show(key);
+}
+
 function show(key) {
   const tab = tabs().find((x) => x.key === key);
   current = tab ? key : null;
   const away = tab && !at(tab.app).reach ? t("shell-only-there", { app: tab.app.name, server: at(tab.app).server }) : null;
   if (tab && !away && !frames.has(key)) openFrame(tab.app, tab.view, $("frames"));
-  $("home").hidden = current !== null;
+  if (current !== null) step = null;
+  $("home").hidden = current !== null || step !== null;
+  $("sound").hidden = step === null;
   $("frames").hidden = current === null;
   for (const f of $("frames").children) f.hidden = f !== frames.get(key)?.node;
   for (const item of document.querySelectorAll("#tabs [data-key]")) {
     if (item.dataset.key === current) item.setAttribute("aria-current", "true");
     else item.removeAttribute("aria-current");
   }
-  if (current === null) $("plus").setAttribute("aria-current", "page");
+  if (current === null && step === null) $("plus").setAttribute("aria-current", "page");
   else $("plus").removeAttribute("aria-current");
   const f = frames.get(current);
   problem(away ?? (f?.silent ? silent(f) : null));
@@ -187,10 +199,10 @@ function drawTabs() {
     ...tabs().map(({ app, view, key }) => {
       const { server } = at(app);
       const setup = said(app).setup?.view === view.id;
-      const warns = app.app?.status?.state === "warning" && !closes(app, view);
+      const warns = (app.app?.status?.state === "warning" || waits(app)) && !closes(app, view);
       // Under a view named as its app is, the place alone: "la7za, On studio", never "la7za, la7za on studio".
       const under = view.name === app.name ? place(app) : server === null ? app.name : t("shell-on", { app: app.name, server });
-      const item = el("button", { class: "aui-nav__item", type: "button", "data-key": key, onclick: () => show(key) },
+      const item = el("button", { class: "aui-nav__item", type: "button", "data-key": key, onclick: () => go(key) },
         drawing(setup ? "sliders" : said(app).provides),
         el("span", { class: "aui-nav__name" }, view.name),
         // On this computer: the computer, with the words for who can't see it. Elsewhere: the server's name.
@@ -291,7 +303,7 @@ function drawMenu(d) {
 function openView(app, v) {
   opened.add(keyOf(app, v));
   drawTabs();
-  show(keyOf(app, v));
+  go(keyOf(app, v));
 }
 
 function openDaemon(d) {
@@ -404,12 +416,205 @@ $("fold").addEventListener("click", () => setDock({ folded: !shellDock.now().fol
 shellDock.narrow.addEventListener("change", drawDock);
 drawDock();
 
+// ------------------------------------------------------------------------------- the sound setup
+
+const here = () => at({ url: location.origin }).server === null;
+/** dsper: the app for this computer's inputs and outputs, which has a setup of its own. */
+const setsSound = (a) => !!said(a)?.setup && said(a).provides.includes("io");
+const dsper = () => apps.find((a) => a.place === "this-computer" && setsSound(a));
+/** An app's setup waits for a person. dsper's does only once sadaf was chosen. */
+const waits = (a) => !!a.app?.setup?.needed && (a !== dsper() || sound.choice === "sadaf");
+const sadafHere = () => dsper()?.app?.daemons.some((d) => d.id === "sadaf" && d.status?.state === "ok");
+const viewOf = (app, id) => said(app).views.find((v) => v.id === id);
+
+function goTo(next) {
+  current = null;
+  step = next;
+  drawSound();
+  show(null);
+  $("sound-title").focus();
+}
+
+/** Runs what a button does: one press at a time, and a refusal is said. */
+const press = (f) => async (e) => {
+  const button = e.currentTarget;
+  button.disabled = true;
+  try {
+    await f();
+  } catch (err) {
+    problem(err.message);
+  } finally {
+    button.disabled = false;
+  }
+};
+
+async function choose(choice) {
+  await call("PUT", "api/v1/sound", { choice });
+  sound.choice = choice;
+  drawn = null;
+  drawTabs();
+  drawSettings();
+}
+
+/** dsper's own setup for the inputs and outputs, or where it picks its device. */
+function openSetup() {
+  const app = dsper();
+  if (!app?.app) return goTo("away");
+  const { view, devices } = said(app).setup;
+  const id = sound.choice === "sadaf" ? view : devices;
+  offered.add(app.key);
+  openView(app, viewOf(app, id) ?? full(app)[0]);
+}
+
+const pressed = (words, onclick, more) => el("button", { class: "aui-btn", type: "button", onclick, ...more }, words);
+const option = (drawn, title, about, button) =>
+  el("div", { class: "aui-row", role: "listitem", "data-wrap": true }, icon(drawn),
+    el("div", { class: "aui-row__main" }, el("div", { class: "aui-row__title" }, title), el("div", { class: "aui-row__meta" }, about)),
+    el("div", { class: "aui-row__end" }, button));
+const options = (...rows) => el("div", { class: "aui-list", role: "list" }, ...rows);
+
+const INSTALL_STEPS = ["starting", "asking", "copying", "restarting", "reading"];
+
+async function install() {
+  // A tab opened after an answer would be blocked, so it opens now and goes to audio-engine's page after.
+  const tab = window.open("about:blank", "_blank");
+  if (tab) tab.opener = null;
+  try {
+    sound.install = (await call("POST", "api/v1/sound/sadaf")).install;
+    if (sound.install.link && tab) tab.location.href = sound.install.link;
+    else tab?.close();
+  } catch (e) {
+    tab?.close();
+    throw e;
+  }
+  problem(null);
+  drawSound();
+  watchInstall();
+}
+
+let watching = false;
+/** Follows the install closely, until it ends. */
+async function watchInstall() {
+  if (watching) return;
+  watching = true;
+  while (["asking", "installing"].includes(sound.install.stage)) {
+    await new Promise((r) => setTimeout(r, 700));
+    await lookAgain();
+  }
+  watching = false;
+}
+
+const STEPS = {
+  start: () => ({
+    title: t("shell-sound-title"),
+    lead: t("shell-sound-lead"),
+    body: [options(
+      option("desktop", t("shell-sound-current"), t("shell-sound-current-about"),
+        pressed(t("shell-sound-current-button"), press(async () => {
+          await choose("current");
+          go(null);
+        }))),
+      option("equalizer", t("shell-sound-dsper"), t("shell-sound-dsper-about"),
+        pressed(t("shell-sound-dsper-button"), press(async () => {
+          await refresh(); // whether sadaf is there already, as of now
+          goTo(dsper()?.app ? "source" : "away");
+        }))))],
+    foot: [pressed(t("shell-sound-later"), () => go(null), { "data-variant": "quiet" })],
+  }),
+  away: () => ({
+    title: t("shell-sound-away-title"),
+    lead: t("shell-sound-away-lead"),
+    body: [el("p", { class: "aui-caption" }, t("shell-sound-away-at", { address: dsper()?.url ?? sound.dsper }))],
+    foot: [back("start"), pressed(t("shell-sound-look"), press(async () => {
+      if (!dsper()) await call("POST", "api/v1/apps", { url: sound.dsper });
+      await refresh();
+      if (step === "away" && dsper()?.app) goTo("source");
+      else if (step === "away") throw new Error(dsper()?.problem ?? t("shell-sound-away-lead"));
+      problem(null);
+    }), { "data-variant": "primary" })],
+  }),
+  source: () => ({
+    title: t("shell-sound-source-title"),
+    lead: t("shell-sound-source-lead"),
+    body: [options(
+      sadafHere()
+        ? option("stack", t("shell-sound-sadaf"), t("shell-sound-sadaf-here"), pressed(t("shell-sound-sadaf-use"), press(async () => {
+          await choose("sadaf");
+          openSetup();
+        })))
+        : option("stack", t("shell-sound-sadaf"), t("shell-sound-sadaf-about"), pressed(t("shell-sound-sadaf-button"), () => goTo("install"))),
+      option("headphones", t("shell-sound-device"), t("shell-sound-device-about"), pressed(t("shell-sound-device-button"), press(async () => {
+        await choose("device");
+        openSetup();
+      }))))],
+    foot: [back("start")],
+  }),
+  install: () => {
+    const { stage, words, link, step: at, problem: why } = sound.install;
+    const title = t("shell-sound-install-title");
+    if (!here()) return { title, lead: t("shell-sound-install-there", { server: where(location.origin, location.hostname).server }), body: [], foot: [back("source")] };
+    const lead = t("shell-sound-install-lead");
+    const cancel = pressed(t("shell-sound-cancel"), press(async () => {
+      await call("DELETE", "api/v1/sound/sadaf");
+      await refresh();
+    }), { "data-variant": "quiet" });
+    if (stage === "asking") {
+      return { title, lead, body: [
+        el("p", { role: "status" }, t("shell-sound-asking")),
+        el("p", { class: "s-words" }, words.join(" ")),
+      ], foot: [cancel, ...(link ? [el("a", { class: "aui-btn", "data-variant": "primary", href: link, target: "_blank", rel: "noopener" }, t("shell-sound-open-page"))] : [])] };
+    }
+    if (stage === "installing") {
+      const now = Math.max(0, INSTALL_STEPS.indexOf(at));
+      return { title, lead, body: [el("ol", { class: "aui-list s-steps" }, ...INSTALL_STEPS.map((s, i) =>
+        el("li", { class: "aui-row", "aria-current": i === now ? "step" : undefined },
+          el("span", { class: "aui-row__num" }, String(i + 1)),
+          el("div", { class: "aui-row__main" }, t(`shell-sound-step-${s}`)),
+          ...(i > now ? [] : [el("span", { class: "aui-tag", "data-kind": i === now ? "fill" : "ok" }, t(i === now ? "shell-sound-step-now" : "shell-sound-step-done"))]))))],
+      foot: now < 2 ? [cancel] : [] };
+    }
+    const ended = stage === "denied" ? t("shell-sound-denied") : stage === "cancelled" ? t("shell-sound-cancelled") : why;
+    return { title, lead, body: ended ? [el("p", { role: "status" }, ended)] : [],
+      foot: [back("source"), pressed(t(ended ? "shell-sound-install-retry" : "shell-sound-install-button"), press(install), { "data-variant": "primary" })] };
+  },
+};
+const back = (to) => pressed(t("shell-sound-back"), () => goTo(to), { "data-variant": "quiet" });
+
+function drawSound() {
+  if (step === null) return;
+  const { title, lead, body, foot } = STEPS[step]();
+  $("sound-title").textContent = title;
+  $("sound-lead").textContent = lead;
+  $("sound-body").replaceChildren(...body);
+  $("sound-foot").replaceChildren(...foot);
+}
+
+function drawSettings() {
+  const { choice } = sound;
+  $("sound-now").textContent = t(`shell-sound-now-${choice ?? "none"}`);
+  $("sound-edit").hidden = !choice || choice === "current";
+  $("sound-edit").textContent = t(choice === "device" ? "shell-sound-edit-device" : "shell-sound-edit");
+}
+$("sound-edit").addEventListener("click", () => {
+  closeMenu();
+  openSetup();
+});
+$("sound-again").addEventListener("click", () => {
+  closeMenu();
+  goTo("start");
+});
+
 /** An app whose setup waits for a person gets it opened, when nothing else is in front. */
 function offerSetup() {
-  if (current !== null || document.activeElement === $("address")) return;
+  if (current !== null || step !== null || document.activeElement === $("address")) return;
+  // This computer's own sound comes first, once, and only for a person at this computer.
+  if (!sound.choice && !offered.has("sound") && here()) {
+    offered.add("sound");
+    return goTo(["asking", "installing"].includes(sound.install.stage) ? "install" : "start");
+  }
   for (const app of apps) {
     const setup = app.app?.setup;
-    const view = setup?.needed && !offered.has(app.key) && at(app).reach && app.app.views.find((v) => v.id === setup.view);
+    const view = waits(app) && !offered.has(app.key) && at(app).reach && app.app.views.find((v) => v.id === setup.view);
     if (!view) continue;
     offered.add(app.key);
     return openView(app, view);
@@ -443,14 +648,20 @@ async function refresh() {
   // Nothing new: leave the page, and the focus in it, alone.
   if (JSON.stringify(got) === drawn) return;
   drawn = JSON.stringify(got);
-  ({ apps, engine } = got);
+  const before = sound?.install;
+  ({ apps, engine, sound } = got);
   for (const a of apps) if (a.app) known.set(a.key, a.app);
   for (const key of [...frames.keys()]) if (!apps.some((a) => key.startsWith(`${a.key}/`))) closeFrame(key);
   drawTabs();
   drawDaemons();
   drawApps();
+  drawSettings();
+  // The install ended well in front of the person: dsper's wizard for the inputs and outputs is next.
+  if (step === "install" && before?.stage !== "done" && sound.install.stage === "done") return openSetup();
+  if (JSON.stringify(before) !== JSON.stringify(sound.install)) drawSound();
   show(current);
   offerSetup();
+  if (["asking", "installing"].includes(sound.install.stage)) watchInstall();
 }
 
 async function remove(app) {
@@ -489,7 +700,7 @@ async function lookAgain() {
   }
 }
 $("plus").addEventListener("click", () => {
-  show(null);
+  go(null);
   $("address").focus();
   lookAgain();
 });
