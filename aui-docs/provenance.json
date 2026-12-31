@@ -566,6 +566,11 @@
       "licence": "MIT"
     },
     {
+      "path": "scripts/bundle.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "scripts/gen-tokens.mjs",
       "origin": "new",
       "licence": "MIT"
@@ -656,7 +661,17 @@
       "licence": "MIT"
     },
     {
+      "path": "server/src/packages.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "server/src/run.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/sound.rs",
       "origin": "new",
       "licence": "MIT"
     },

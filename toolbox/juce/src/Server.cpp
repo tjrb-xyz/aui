@@ -31,6 +31,9 @@ namespace
     /** {data} and {config} in a description: where a program keeps its files on this system. */
     juce::File place (const juce::String& name)
     {
+        if (name == "home")
+            return home();
+
        #if JUCE_MAC
         juce::ignoreUnused (name);
         return home().getChildFile ("Library/Application Support");

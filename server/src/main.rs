@@ -10,7 +10,9 @@ use std::sync::Arc;
 use audio_shelld::apps::{Apps, is_tailnet, origin};
 use audio_shelld::engine::{self, Engine};
 use audio_shelld::http::{Shell, router};
+use audio_shelld::packages::{self, Packages};
 use audio_shelld::run::{self, Runner};
+use audio_shelld::sound::Sound;
 use tokio::net::TcpListener;
 
 const HELP: &str = "audio-shelld: the apps you connected, in one window
@@ -18,12 +20,13 @@ const HELP: &str = "audio-shelld: the apps you connected, in one window
   --port PORT        8475 by default
   --listen IP        also answer at this machine's Tailscale address (100.x.y.z), for your other devices
   --allow-host NAME  another name people reach it by, such as studio.tail1234.ts.net (repeatable)
-  --home DIR         where the token and the list of apps are kept (~/.config/audio-shell)
+  --home DIR         where the token, the list of apps and the choice for sound are kept (~/.config/audio-shell)
   --engine PATH      audio-engine's program, audio-engined. Without it, the one beside audio-shelld or on the
                      PATH. audio-shell uses an engine that already runs, and starts one otherwise
   --no-engine        never start audio-engine
   --engine-home DIR  audio-engine's own folder, when it isn't the usual one
   --dsper HOST:PORT  where to look for dsper on the first run (127.0.0.1:8480)
+  --packages DIR     the packages it can install, a folder each: otherwise `packages` beside audio-shelld
   --no-apps          don't run the apps on this computer: only use the ones that run already
 
 Apps made with aui's toolbox are in HOME/packages, one folder each, or inside applications on a Mac. Each runs
@@ -37,13 +40,14 @@ struct Options {
     engine: engine::Options,
     dsper: String,
     apps: bool,
+    shelf: PathBuf,
 }
 
 fn options(mut args: impl Iterator<Item = String>) -> Result<Option<Options>, String> {
     let (mut port, mut listen, mut names, mut home) = (8475, None, Vec::new(), None);
     let (mut program, mut start_engine, mut engine_home) = (None, true, None);
     let mut dsper = "127.0.0.1:8480".to_owned();
-    let mut apps = true;
+    let (mut apps, mut shelf) = (true, None);
     while let Some(flag) = args.next() {
         if flag == "--help" || flag == "-h" {
             return Ok(None);
@@ -56,7 +60,7 @@ fn options(mut args: impl Iterator<Item = String>) -> Result<Option<Options>, St
             apps = false;
             continue;
         }
-        let known = ["--port", "--listen", "--allow-host", "--home", "--engine", "--engine-home", "--dsper"];
+        let known = ["--port", "--listen", "--allow-host", "--home", "--engine", "--engine-home", "--dsper", "--packages"];
         if !known.contains(&flag.as_str()) {
             return Err(format!("{flag} is not a flag audio-shelld knows. See --help."));
         }
@@ -83,23 +87,29 @@ fn options(mut args: impl Iterator<Item = String>) -> Result<Option<Options>, St
             }
             "--engine-home" => engine_home = Some(PathBuf::from(value)),
             "--dsper" => dsper = value,
+            "--packages" => shelf = Some(PathBuf::from(value)),
             _ => home = Some(PathBuf::from(value)),
         }
     }
     let home = match home {
         Some(h) => h,
         None => std::env::var_os("XDG_CONFIG_HOME")
+            .filter(|v| !v.is_empty())
             .map(PathBuf::from)
             .or_else(|| std::env::var_os("HOME").map(|h| Path::new(&h).join(".config")))
             .ok_or("Neither HOME nor XDG_CONFIG_HOME is set. Give --home DIR.")?
             .join("audio-shell"),
     };
+    // The programs it starts are told of folders in it, and may run in another place.
+    let home = std::path::absolute(&home).map_err(|e| format!("{} is no usable folder: {e}.", home.display()))?;
+    let shelf = shelf.unwrap_or_else(packages::shelf);
     let engine = engine::Options {
         program: program.or_else(engine::find),
         start: start_engine,
         home: engine_home.or_else(engine::default_home),
+        driver: Some(home.join("packages").join(packages::SADAF).join("files")),
     };
-    Ok(Some(Options { port, listen, names, home, engine, dsper, apps }))
+    Ok(Some(Options { port, listen, names, home, engine, dsper, apps, shelf }))
 }
 
 /// The token in `home`, made on the first start, readable by its owner alone.
@@ -128,7 +138,8 @@ fn token(home: &Path) -> Result<String, String> {
 async fn run(o: Options) -> Result<(), String> {
     std::fs::create_dir_all(&o.home).map_err(|e| format!("{} can't be made: {e}.", o.home.display()))?;
     let token = token(&o.home)?;
-    let apps = Arc::new(Apps::open(&o.home, Some(origin(&o.dsper)?))?);
+    let dsper = origin(&o.dsper)?;
+    let apps = Arc::new(Apps::open(&o.home, Some(dsper.clone()))?);
     let mut doors = Vec::new();
     let mut port = o.port;
     for ip in std::iter::once(IpAddr::V4(Ipv4Addr::LOCALHOST)).chain(o.listen) {
@@ -142,11 +153,21 @@ async fn run(o: Options) -> Result<(), String> {
     // A name may come with a port of its own, or with none behind `tailscale serve`.
     hosts.extend(o.names.iter().flat_map(|n| [n.clone(), format!("{n}:{port}")]));
     let engine = Engine::start(o.engine)?;
+    let sound = Sound::open(&o.home, Some(&dsper), engine.clone())?;
     let mut origins: Vec<String> = hosts.iter().filter(|h| h.contains(':')).map(|h| format!("http://{h}")).collect();
     origins.extend(o.names.iter().map(|n| format!("https://{n}")));
     let also = run::applications();
+    let packages = Packages::new(o.shelf, &o.home);
     let runner = Runner::start(run::Options { on: o.apps, home: o.home, also, origins, share: o.listen }, apps.clone())?;
-    let shell = router(Arc::new(Shell { apps, engine: engine.clone(), runner: runner.clone(), token: token.clone(), hosts }));
+    let shell = router(Arc::new(Shell {
+        apps,
+        engine: engine.clone(),
+        runner: runner.clone(),
+        packages,
+        sound,
+        token: token.clone(),
+        hosts,
+    }));
     for (_, at) in &doors {
         println!("audio-shell on http://{at}/#token={token}");
     }

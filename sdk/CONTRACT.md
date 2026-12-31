@@ -34,7 +34,7 @@ Answer `GET /.well-known/audio-shell-app` with JSON, without a token:
 - `width`: the view is narrow. The first one a daemon has is its panel, in its menu. An app's is made to stand beside another app's view, and has no place yet.
 - `kind`: `app` (the default) or `daemon`. An app's views stand in the app bar. A daemon is an audio process in the background: it stands in the top bar, and its full views open from its menu, in the app bar until they are closed.
 - `daemons`: the daemons this app controls, at most 8, as dsper controls sadaf. Each has an `id`, and can have a `name`, `summary`, `status`, `provides` and `views`: ids of the app's own views, for its panel and its menu.
-- `setup`: the view that sets the app up. It is not in the app bar until it is opened. While `needed` is true, audio-shell opens it once by itself when nothing else is in front.
+- `setup`: the view that sets the app up. It is not in the app bar until it is opened. While `needed` is true, audio-shell opens it once by itself when nothing else is in front. The app that provides `io` on this computer (dsper) is different: its setup opens only when the person chose sadaf in audio-shell's sound setup. Its `setup` can also name `devices`, the view where a device is picked without that setup.
 - `status`, for an app or a daemon: `{"state": "ok" | "warning" | "off", "text": "One sentence."}`. audio-shell asks about every 10 s while its page is in view.
 - `provides`: what other apps may use it for: `library`, `io` (inputs and outputs), `engine`, `stream`, `session`. An app's drawing in the app bar, and a daemon's in the top bar, come from it.
 - Put nothing private in the answer. Anyone who reaches the address can read it.
@@ -47,6 +47,18 @@ audio-shell looks after audio-engine itself, so nobody connects it by hand. It a
 Send `Content-Security-Policy: frame-ancestors 'self' <origins>` with the shell's address among the origins, such as `http://127.0.0.1:8475`. Without it the browser leaves the window empty.
 
 When audio-shell starts the app itself, it puts its own addresses in the environment, as `AUDIO_SHELL_ORIGINS`, with spaces between them. Take each that is a plain `scheme://host:port`. An app that audio-shell didn't start allows `http://127.0.0.1:8475`, and a person adds any other address once, in the app's own settings.
+
+### Packages
+
+The page's own calls, for a wizard that needs an app that isn't there yet. All need audio-shell's token.
+
+| Call | Answer |
+|---|---|
+| `GET /api/v1/apps` | also has `packages: [{id, name, summary, version, kind, with, missing, state, carried, update, problem}]`. `kind` is `app` or `driver`. `state` is `offered`, `installing`, `installed` or `failed` (then `problem` is a sentence). `missing` are those of `with` this audio-shell doesn't carry |
+| `POST /api/v1/packages/{id}` | `202 {installing: [ids]}`: the package and the ones in its `with`. The list says how it goes. `404`: not carried here. `409`: another install is going |
+| `DELETE /api/v1/packages/{id}` | `204`. What the app kept stays |
+
+An app that was installed is started within about two seconds, and then stands in `apps`.
 
 ## 3. Talk to the shell
 

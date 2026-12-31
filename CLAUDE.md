@@ -16,7 +16,7 @@ aui is an ongoing thread. A project (mazika, la7za, …) asks for a part or a ch
 - `tokens/` — the themes as data (Graphite, Sticker Deck). `scripts/gen-tokens.mjs` writes `dist/tokens.css` and `dist/tokens.json`. A theme never changes behaviour.
 - `css/` — the parts, framework-free: each part is a documented DOM contract (`aui-docs/PARTS.md`) styled by classes, so a plain HTML app (la7za's web UI) and a React layer render the same DOM. `scripts/build-css.mjs` writes `dist/aui.css`, every rule inside `@layer aui`.
 - `fonts/` — bundled OFL faces, never fetched from a network.
-- `server/` — `audio-shelld` (Rust): the connected apps, the token, the shell's page. It touches no audio; that is audio-engine's.
+- `server/` — `audio-shelld` (Rust): the connected apps, the packages it installs and runs, the token, the shell's page. It touches no audio; that is audio-engine's.
 - `shell/` — the shell's page, drawn with the kit. `sdk/` — the app contract (`sdk/CONTRACT.md`) and an app's side of it.
 - `toolbox/` — makes an app from its page and one `audio-shell.json`: the package the shell runs, the standalone app, the VST3 and the AU, with JUCE. `toolbox/GUIDE.md` is the documentation, step by step, with what was found. Read its Findings before you change anything there.
 - A React layer on top comes when an app asks for it (Q-08: framework-free first).
@@ -42,6 +42,7 @@ cd server && cargo test && cargo clippy --all-targets -- -D warnings && cargo fm
 cargo run --manifest-path server/Cargo.toml    # the shell: open the link it prints
 node server/e2e/shell.mjs     # the shell in a browser (after cargo build)
 node toolbox/build.mjs toolbox/example --quick --check    # the example as a package, an app and plugins (needs CMake)
+node scripts/bundle.mjs --audio-engine PATH --package FOLDER   # audio-shell in one folder: the shell, audio-engine, its packages
 node scripts/shot.mjs         # gallery screenshots (Playwright, preinstalled Chromium)
 ```
 Open `gallery/index.html` after a build to see every part in every theme.

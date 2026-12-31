@@ -8,7 +8,7 @@ use axum::extract::{DefaultBodyLimit, Path, Request, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, Uri, header};
 use axum::middleware::{Next, from_fn_with_state};
 use axum::response::{IntoResponse, Response};
-use axum::routing::{delete, get};
+use axum::routing::{delete, get, post, put};
 use axum::{Json, Router};
 use include_dir::{Dir, include_dir};
 use serde::Deserialize;
@@ -18,7 +18,9 @@ use subtle::ConstantTimeEq;
 use crate::apps::{Apps, Refusal};
 use crate::descriptor::CONTRACT;
 use crate::engine::Engine;
+use crate::packages::Packages;
 use crate::run::Runner;
+use crate::sound::{Choice, Sound};
 
 static PAGE: Dir = include_dir!("$CARGO_MANIFEST_DIR/../shell");
 static KIT: Dir = include_dir!("$CARGO_MANIFEST_DIR/../dist");
@@ -27,6 +29,8 @@ pub struct Shell {
     pub apps: Arc<Apps>,
     pub engine: Arc<Engine>,
     pub runner: Arc<Runner>,
+    pub packages: Arc<Packages>,
+    pub sound: Arc<Sound>,
     pub token: String,
     /// The `host:port` values a request may name, in lower case.
     pub hosts: Vec<String>,
@@ -52,6 +56,9 @@ pub fn router(shell: Arc<Shell>) -> Router {
     let api = Router::new()
         .route("/api/v1/apps", get(apps).post(add))
         .route("/api/v1/apps/{key}", delete(remove))
+        .route("/api/v1/packages/{id}", post(put_in).delete(take_out))
+        .route("/api/v1/sound", put(choose))
+        .route("/api/v1/sound/sadaf", post(install).delete(cancel))
         .layer(from_fn_with_state(shell.clone(), token));
     Router::new()
         .merge(api)
@@ -110,7 +117,9 @@ fn is_away(head: &HeaderMap) -> bool {
 
 async fn apps(State(s): State<Arc<Shell>>, head: HeaderMap) -> impl IntoResponse {
     let apps = s.apps.all(s.runner.running(is_away(&head))).await;
-    Json(json!({"apps": apps, "unused": s.runner.unused(), "engine": s.engine.now()}))
+    Json(
+        json!({"apps": apps, "unused": s.runner.unused(), "packages": s.packages.all(), "engine": s.engine.now(), "sound": s.sound.now()}),
+    )
 }
 
 /// An app at an address, or one on this computer that was sent away before.
@@ -138,6 +147,33 @@ async fn add(State(s): State<Arc<Shell>>, body: Result<Json<Add>, JsonRejection>
     }
 }
 
+/// Installs a package audio-shell came with, by its id, and those that come with it. The list says how it goes.
+async fn put_in(State(s): State<Arc<Shell>>, Path(id): Path<String>) -> Response {
+    match s.packages.install(&id) {
+        Ok(ids) => {
+            for id in &ids {
+                if let Err(r) = s.runner.want(id) {
+                    return r.into_response();
+                }
+            }
+            (StatusCode::ACCEPTED, Json(json!({"installing": ids}))).into_response()
+        }
+        Err(Refusal::Unknown) => refuse(StatusCode::NOT_FOUND, "This audio-shell doesn't carry that package."),
+        Err(r) => r.into_response(),
+    }
+}
+
+async fn take_out(State(s): State<Arc<Shell>>, Path(id): Path<String>) -> Response {
+    match s.packages.remove(&id) {
+        Ok(()) => {
+            s.runner.forget(&id);
+            StatusCode::NO_CONTENT.into_response()
+        }
+        Err(Refusal::Unknown) => refuse(StatusCode::NOT_FOUND, "That package isn't installed."),
+        Err(r) => r.into_response(),
+    }
+}
+
 async fn remove(State(s): State<Arc<Shell>>, Path(key): Path<String>, head: HeaderMap) -> Response {
     // One the shell runs is stopped and stays on this computer. A connected one is forgotten.
     let packaged = s.runner.running(is_away(&head)).into_iter().find(|r| r.entry.key() == key);
@@ -149,6 +185,33 @@ async fn remove(State(s): State<Arc<Shell>>, Path(key): Path<String>, head: Head
         Ok(()) => StatusCode::NO_CONTENT.into_response(),
         Err(r) => r.into_response(),
     }
+}
+
+#[derive(Deserialize)]
+struct Chosen {
+    choice: Choice,
+}
+
+async fn choose(State(s): State<Arc<Shell>>, body: Result<Json<Chosen>, JsonRejection>) -> Response {
+    let Ok(Json(body)) = body else {
+        return refuse(StatusCode::BAD_REQUEST, "Send {\"choice\": \"current\"}, \"device\" or \"sadaf\".");
+    };
+    match s.sound.choose(body.choice) {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Err(r) => r.into_response(),
+    }
+}
+
+async fn install(State(s): State<Arc<Shell>>) -> Response {
+    match s.sound.install().await {
+        Ok(()) => (StatusCode::ACCEPTED, Json(json!({"install": s.sound.now().install}))).into_response(),
+        Err(r) => r.into_response(),
+    }
+}
+
+async fn cancel(State(s): State<Arc<Shell>>) -> StatusCode {
+    s.sound.cancel();
+    StatusCode::NO_CONTENT
 }
 
 /// The page, and the kit under `/aui/`. Both are built into the program.

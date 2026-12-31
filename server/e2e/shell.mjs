@@ -52,10 +52,31 @@ const daemonSays = { kind: "daemon", provides: ["io"], status: { state: "warning
 const daemon = await standIn("xyz.test.daemon", "Daemon", true, daemonSays);
 const twin = await standIn("xyz.test.open", "Open", true);
 const first = await standIn("xyz.test.first", "First", true, {
-  views: [{ id: "main", name: "First view", url: "/view" }, { id: "setup", name: "First setup", url: "/view?setup" }, { id: "side", name: "First panel", url: "/view?side", width: 340 }],
-  daemons: [{ id: "driver", name: "Driver", provides: ["io"], status: { state: "off", text: "Not installed." }, views: ["side", "setup"] }],
-  setup: { needed: true, view: "setup" },
+  provides: ["io"],
+  views: [{ id: "main", name: "First view", url: "/view" }, { id: "setup", name: "First setup", url: "/view?setup" }, { id: "devices", name: "First devices", url: "/view?devices" }, { id: "side", name: "First panel", url: "/view?side", width: 340 }],
+  daemons: [{ id: "sadaf", name: "Driver", provides: ["io"], status: { state: "off", text: "Not installed." }, views: ["side", "setup"] }],
+  setup: { needed: true, view: "setup", devices: "devices" },
 });
+/** audio-engine's part in installing sadaf: its page with Allow, and a change that takes a moment. */
+let allowed = false;
+let looks = 0;
+const engine = createServer((req, res) => {
+  const at = `http://${req.headers.host}`;
+  if (req.url === "/connect/r1") {
+    res.setHeader("content-type", "text/html");
+    return res.end(`<!doctype html>calm river <button onclick="fetch('/allow', { method: 'POST' })">Allow</button>`);
+  }
+  if (req.url === "/allow") allowed = true;
+  const answer = {
+    "/.well-known/audio-engine": () => ({ api: "audio-engine", version: "9" }),
+    "/api/v1/connect": () => ({ id: "r1", secret: "s", words: ["calm", "river"], link: `${at}/connect/r1` }),
+    "/api/v1/connect/r1/token": () => (allowed ? { state: "allowed", token: "right" } : { state: "pending" }),
+    "/api/v1/driver": () => ({ job: { state: ++looks < 5 ? "running" : "done", step: "copying" } }),
+  }[req.url];
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify(answer?.() ?? {}));
+});
+await new Promise((r) => engine.listen(0, "127.0.0.1", r));
 mkdirSync(join(home, "engine"));
 writeFileSync(join(home, "engine", "engine.json"), JSON.stringify({ port: 1 })); // nobody answers there
 // The toolbox's example, packaged at a port that is free here.
@@ -75,7 +96,7 @@ const data = join(home, "data");
 mkdirSync(join(data, "beep"), { recursive: true });
 writeFileSync(join(data, "beep", "token"), "beep's own\n");
 
-const shell = spawn(join(root, "server", "target", "debug", "audio-shelld"), ["--port", "0", "--home", home, "--no-engine", "--engine-home", join(home, "engine"), "--dsper", first.at],
+const shell = spawn(join(root, "server", "target", "debug", "audio-shelld"), ["--port", "0", "--home", home, "--no-engine", "--engine-home", join(home, "engine"), "--dsper", first.at, "--packages", join(home, "shelf")],
   { stdio: ["ignore", "pipe", "inherit"], env: { ...process.env, XDG_DATA_HOME: data } });
 let browser;
 try {
@@ -99,8 +120,54 @@ try {
 
   await page.goto("about:blank");
   await page.goto(link);
-  // The first run: the app at dsper's address is connected, and its waiting setup is in front.
+  // The first run asks about sound before anything else, though the app at dsper's address has a setup that waits.
   const bar = page.getByRole("navigation", { name: "Daemons" });
+  const heading = (name) => page.getByRole("heading", { name });
+  const press = (name) => page.getByRole("button", { name, exact: true }).click();
+  await heading("How do you want to use sound?").waitFor();
+  assert.ok(await page.locator("#sound-title").evaluate((n) => n === document.activeElement), "a step is read out");
+  assert.equal(await page.locator("iframe").count(), 0);
+  // The current device: nothing to set up, now or after a reload.
+  await press("Use current device");
+  await page.getByLabel("The app's address").waitFor();
+  await page.reload();
+  await page.getByText("ready", { exact: false }).first().waitFor();
+  assert.equal(await page.locator("#sound").isVisible(), false);
+  assert.equal(await page.locator("iframe").count(), 0, "dsper's setup isn't offered to who doesn't use it");
+  assert.equal(await page.locator("#tabs .s-warn").count(), 0);
+  // Again from the settings, with another device: dsper opens where it is picked, and its setup is skipped.
+  const again = async () => {
+    await press("Settings");
+    await press("Set up again");
+    await press("Use dsper");
+    await heading("What should dsper work with?").waitFor();
+  };
+  await again();
+  await press("Use another device");
+  await page.frameLocator('iframe[title="First: First devices"]').locator("#got", { hasText: '"theme"' }).waitFor();
+  await page.getByRole("button", { name: /^Close/ }).click();
+  await press("Settings");
+  await page.getByText("Using dsper with a device you chose.").waitFor();
+  await press("Choose the device");
+  await page.getByRole("button", { name: /^Close/ }).click();
+  // audio-engine stands in the bar, minded by the shell. Without it, sadaf can't be installed, and the page says so.
+  await bar.getByRole("button", { name: "audio-engine" }).click();
+  await page.getByRole("dialog", { name: "audio-engine" }).getByText("Not running.").waitFor();
+  await page.keyboard.press("Escape");
+  await again();
+  await press("Install sadaf");
+  await press("Install");
+  await page.getByRole("alert").filter({ hasText: "isn't running yet" }).waitFor();
+  writeFileSync(join(home, "engine", "engine.json"), JSON.stringify({ port: engine.address().port }));
+  await bar.getByRole("button", { name: "audio-engine" }).click();
+  await page.getByRole("dialog", { name: "audio-engine" }).getByText("audio-engine: Running").waitFor({ timeout: 15000 });
+  await page.keyboard.press("Escape");
+  // The person allows it on audio-engine's own page. Then dsper's setup for the inputs and outputs comes by itself.
+  const [theirs] = await Promise.all([page.waitForEvent("popup"), press("Install")]);
+  await page.getByText("calm river").waitFor();
+  await theirs.getByRole("button", { name: "Allow" }).click();
+  await theirs.close();
+  await page.locator('[aria-current="step"]', { hasText: "Copying sadaf" }).waitFor();
   await page.frameLocator('iframe[title="First: First setup"]').locator("#got", { hasText: '"theme"' }).waitFor();
   const driver = bar.getByRole("button", { name: "Driver" });
   assert.match(await driver.textContent(), /Off/);
@@ -110,12 +177,21 @@ try {
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /^Close/ }).click();
   assert.equal(await page.locator("#tabs [data-key]").count(), 1, "the setup's tab closes, the app's stays");
-  // audio-engine stands there too, minded by the shell.
-  await bar.getByRole("button", { name: "audio-engine" }).click();
-  await page.getByRole("dialog", { name: "audio-engine" }).getByText("Not running.").waitFor();
-  await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Remove: First" }).click();
   await page.getByText("No apps yet.").waitFor();
+  // dsper isn't on this computer. While audio-shell carries it, the wizard installs it, and names what comes along.
+  const carried = join(home, "shelf", "xyz.tjrb.dsper");
+  makePackage({ ...beep, id: "xyz.tjrb.dsper", name: "dsper" }, example, carried);
+  await press("Settings");
+  await press("Set up again");
+  await press("Use dsper");
+  await heading("Install dsper").waitFor();
+  await page.locator("#sound").getByText("Not installed").waitFor();
+  rmSync(carried, { recursive: true });
+  await press("Back");
+  await press("Use dsper");
+  await heading("Start dsper").waitFor();
+  await page.getByRole("button", { name: "Add an app" }).click();
   assert.equal(await driver.count(), 0);
   assert.equal(new URL(page.url()).hash, "", "the token leaves the address bar");
 
@@ -209,10 +285,18 @@ try {
   await ready(3, 3);
   assert.equal(await tab("Open view").count(), 1);
 
-  // A package put in its folder is an app of its own server, which audio-shell runs. Nobody connects it.
-  makePackage(beep, example, join(home, "packages", beep.id));
+  // audio-shell came with two packages. Installing the app brings the driver along, and audio-shell runs the app's
+  // own server. Nobody connects it.
+  const driver2 = { audio_shell: 1, id: "xyz.test.driver", name: "Pipes", version: "0.1.0", summary: "A stand-in driver.", icon: "icon.png", kind: "driver", driver: { files: { BUILD: "audio-shell.json" } } };
+  makePackage(driver2, example, join(home, "shelf", driver2.id));
+  makePackage({ ...beep, with: [driver2.id, "xyz.test.mac"] }, example, join(home, "shelf", beep.id));
   await page.getByRole("button", { name: "Add an app" }).click();
-  const row = page.getByRole("listitem").filter({ hasText: "Beep" });
+  const shelf = page.locator("#packages").getByRole("listitem");
+  await shelf.filter({ hasText: words("Comes with {Pipes}. Without {xyz.test.mac}") }).getByText("Not installed").waitFor();
+  await page.getByRole("button", { name: "Install: Beep" }).click();
+  await shelf.filter({ hasText: "The sound setup puts the driver" }).getByText("Installed", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: /^Install:/ }).count(), 0, "one press installs both");
+  const row = page.locator("#apps").getByRole("listitem").filter({ hasText: "Beep" });
   await row.getByText("Run by audio-shell").waitFor({ timeout: 20000 });
   await row.getByText("Ready").waitFor({ timeout: 20000 });
   await tab("Beep").click();
@@ -236,14 +320,20 @@ try {
   await page.getByRole("button", { name: "Use: Beep" }).click();
   await row.getByText("Ready").waitFor({ timeout: 20000 });
   assert.ok(await answers());
+  // Off this computer again, and still to be had.
+  await page.getByRole("button", { name: "Remove: Beep" }).click();
+  await page.getByRole("button", { name: "Install: Beep" }).waitFor();
+  for (let i = 0; i < 80 && (await answers()); i++) await new Promise((r) => setTimeout(r, 100));
+  assert.equal(await answers(), false, "its server is stopped too");
+  await row.waitFor({ state: "detached" });
 
   // An app that stops is shown as away, and can be removed.
   shut.server.closeAllConnections();
   await new Promise((r) => shut.server.close(r));
   await page.getByRole("button", { name: "Add an app" }).click();
-  await ready(3, 4);
+  await ready(2, 3);
   await page.getByRole("button", { name: "Remove: Shut" }).click();
-  await ready(3, 3);
+  await ready(2, 2);
   assert.deepEqual(errors, []);
   console.log("ok: the shell in a browser");
 } finally {
@@ -251,6 +341,8 @@ try {
   shell.kill();
   open.server.closeAllConnections();
   open.server.close();
+  engine.closeAllConnections();
+  engine.close();
   shut.server.close();
   for (const x of [daemon, twin, first]) {
     x.server.closeAllConnections();

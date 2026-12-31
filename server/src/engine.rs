@@ -39,6 +39,8 @@ pub struct Options {
     pub start: bool,
     /// The folder where it writes down its port.
     pub home: Option<PathBuf>,
+    /// Where the driver's package is once it is installed. It may come later: the engine looks each time it is asked.
+    pub driver: Option<PathBuf>,
 }
 
 /// Its own rule for its folder: `$AE_HOME`, else Application Support on a Mac, else the XDG data folder.
@@ -122,11 +124,19 @@ async fn ask(client: &reqwest::Client, home: Option<&Path>) -> Option<(String, O
     (v.get("api")?.as_str()? == "audio-engine").then_some((url, version))
 }
 
-fn run(program: &Path, home: Option<&Path>) -> Result<Ours, String> {
+/// One built in its own checkout has the driver that was built with it (audio-engine's scripts/build-driver.sh).
+fn has_its_own_driver(program: &Path) -> bool {
+    program.parent().and_then(Path::parent).is_some_and(|d| d.join("sadaf-driver/BUILD").is_file())
+}
+
+fn run(program: &Path, home: Option<&Path>, driver: Option<&Path>) -> Result<Ours, String> {
     let mut command = Command::new(program);
     command.arg("serve");
     if let Some(h) = home {
         command.arg("--home").arg(h);
+    }
+    if let Some(d) = driver.filter(|_| !has_its_own_driver(program)) {
+        command.arg("--driver-dir").arg(d);
     }
     Ours::start(command, "") // it writes its own name before each line
 }
@@ -156,7 +166,7 @@ async fn keep(engine: Arc<Engine>, options: Options, client: reqwest::Client, mu
                 && Instant::now() >= again_at
                 && let Some(p) = &options.program
             {
-                match run(p, home) {
+                match run(p, home, options.driver.as_deref()) {
                     Ok(o) => ours = Some(o),
                     Err(e) => {
                         failed = Some(e);

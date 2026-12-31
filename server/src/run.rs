@@ -18,11 +18,10 @@ use tokio::task::JoinSet;
 
 use crate::apps::{Apps, Entry, Refusal, origin};
 use crate::child::{Ours, REST, STEADY};
+use crate::packages::{About, FILE, Kind, about, line};
 
 const LOOK_EVERY: Duration = Duration::from_secs(2);
 const SLOW: Duration = Duration::from_secs(20);
-/// The format of a package's description, audio-shell.json.
-const FORMAT: u64 = 1;
 
 pub struct Options {
     /// False: the packages are left alone.
@@ -94,16 +93,12 @@ pub struct Runner {
     task: Mutex<Option<tokio::task::JoinHandle<()>>>,
 }
 
-fn line(v: &Value, key: &str, max: usize) -> Option<String> {
-    let s = v.get(key)?.as_str()?.trim();
-    (!s.is_empty() && s.chars().count() <= max && !s.chars().any(char::is_control)).then(|| s.to_owned())
-}
-
 fn words(v: &Value, key: &str) -> Option<Vec<String>> {
     v.get(key)?.as_array()?.iter().map(|w| w.as_str().map(str::to_owned)).collect()
 }
 
-/// `{data}/…` or `{config}/…`: where a program keeps its files on this system. The toolbox's windows read the
+/// `{data}/…` or `{config}/…`: where a program keeps its files on this system, and `{home}/…` for one that keeps
+/// them in the same place on every system. The toolbox's windows read the
 /// same (toolbox/juce/src/Server.cpp).
 fn place(said: &str) -> Option<PathBuf> {
     let (root, rest) = said.strip_prefix('{')?.split_once("}/")?;
@@ -116,6 +111,7 @@ fn place(said: &str) -> Option<PathBuf> {
         "data" | "config" if cfg!(target_os = "macos") => home.join("Library/Application Support"),
         "data" => xdg("XDG_DATA_HOME", ".local/share"),
         "config" => xdg("XDG_CONFIG_HOME", ".config"),
+        "home" => home,
         _ => return None,
     };
     plain.then(|| root.join(rest))
@@ -128,20 +124,15 @@ fn token_in(file: &Path) -> Option<String> {
     (!t.is_empty() && t.len() <= 4096).then(|| t.to_owned())
 }
 
-/// Reads one package. The error is a sentence, for the shell's own output.
-fn read(folder: &Path, share: Option<IpAddr>) -> Result<Package, String> {
-    let file = folder.join("audio-shell.json");
+/// Reads one package, or None for a driver, which nobody runs. The error is a sentence, for the shell's own output.
+fn read(folder: &Path, share: Option<IpAddr>) -> Result<Option<Package>, String> {
+    let file = folder.join(FILE);
     let say = |why: &str| format!("{} {why}", file.display());
-    let bytes = std::fs::read(&file).map_err(|e| say(&format!("can't be read: {e}.")))?;
-    let written = std::fs::metadata(&file).and_then(|m| m.modified()).map_err(|e| say(&format!("has no time: {e}.")))?;
-    let v: Value = serde_json::from_slice(&bytes).map_err(|e| say(&format!("is not JSON: {e}.")))?;
-    if v.get("audio_shell").and_then(Value::as_u64) != Some(FORMAT) {
-        return Err(say("is of another format. The app or audio-shell is older than the other."));
+    let (about, v) = about(&file)?;
+    if about.kind == Kind::Driver {
+        return Ok(None);
     }
-    let id = line(&v, "id", 128)
-        .filter(|s| s.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c)) && !s.starts_with('.'))
-        .ok_or_else(|| say("has no usable id."))?;
-    let name = line(&v, "name", 60).ok_or_else(|| say("has no usable name."))?;
+    let written = std::fs::metadata(&file).and_then(|m| m.modified()).map_err(|e| say(&format!("has no time: {e}.")))?;
     let server = v.get("server").ok_or_else(|| say("has no server."))?;
     let port = server.get("port").and_then(Value::as_u64).and_then(|p| u16::try_from(p).ok()).filter(|p| *p >= 1024);
     let port = port.ok_or_else(|| say("has no usable port."))?;
@@ -169,7 +160,8 @@ fn read(folder: &Path, share: Option<IpAddr>) -> Result<Package, String> {
     for w in &mut all {
         *w = w.replace("{port}", &port.to_string()).replace("{address}", &address).replace("{files}", &files.to_string_lossy());
     }
-    Ok(Package { id, name, summary: line(&v, "summary", 300), program, words: all, port, shared, token_file, written })
+    let About { id, name, summary, .. } = about;
+    Ok(Some(Package { id, name, summary, program, words: all, port, shared, token_file, written }))
 }
 
 impl Runner {
@@ -225,13 +217,29 @@ impl Runner {
         self.switch(id, |off| off.remove(id))
     }
 
+    /// Its package was just taken off this computer. The next look would find that too.
+    pub fn forget(&self, id: &str) {
+        self.state().here.remove(id);
+    }
+
+    /// It is being installed, so it is wanted, whatever a person did with it before.
+    pub fn want(&self, id: &str) -> Result<(), Refusal> {
+        self.keep(&mut self.state(), |off| off.remove(id))
+    }
+
     fn switch(&self, id: &str, change: impl FnOnce(&mut BTreeSet<String>) -> bool) -> Result<(), Refusal> {
         let mut s = self.state();
         if !s.here.contains_key(id) {
             return Err(Refusal::Unknown);
         }
+        self.keep(&mut s, change)
+    }
+
+    fn keep(&self, s: &mut State, change: impl FnOnce(&mut BTreeSet<String>) -> bool) -> Result<(), Refusal> {
         let mut next = s.off.clone();
-        change(&mut next);
+        if !change(&mut next) {
+            return Ok(());
+        }
         let file = self.options.home.join("off.json");
         let tmp = file.with_extension("json.new");
         serde_json::to_vec_pretty(&next)
@@ -268,12 +276,13 @@ impl Runner {
         // Only a folder with the app's own id counts: one that is still being copied has another name.
         let named = |f: &Path, id: &str| f.file_name().is_some_and(|n| n == id);
         for (folder, own) in own.map(|f| (f, true)).chain(self.options.also.iter().flat_map(|f| carried(f)).map(|f| (f, false))) {
-            if !folder.join("audio-shell.json").is_file() {
+            if !folder.join(FILE).is_file() {
                 continue;
             }
             match read(&folder, self.options.share) {
-                Ok(p) if own && !named(&folder, &p.id) => {}
-                Ok(p) => {
+                Ok(None) => {}
+                Ok(Some(p)) if own && !named(&folder, &p.id) => {}
+                Ok(Some(p)) => {
                     here.entry(p.id.clone()).or_insert(p);
                 }
                 Err(e) => {

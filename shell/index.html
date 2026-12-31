@@ -42,16 +42,37 @@
           <button class="aui-btn" data-variant="primary" id="connect" data-l10n-id="shell-connect-button"></button>
         </form>
       </section>
+      <section class="aui-panel" id="packages-panel" hidden>
+        <header class="aui-panel__head"><h2 class="aui-title-panel" data-l10n-id="shell-packages"></h2><span class="aui-caption" data-l10n-id="shell-packages-help"></span></header>
+        <div class="aui-list" id="packages" role="list"></div>
+      </section>
       <section class="aui-panel">
         <header class="aui-panel__head"><h2 class="aui-title-panel" data-l10n-id="shell-apps"></h2><span class="aui-caption" id="status" role="status"></span></header>
         <div class="aui-list" id="apps" role="list"></div>
         <p class="aui-caption" id="none" data-l10n-id="shell-none" hidden></p>
       </section>
     </section>
+    <section class="aui-view s-home" id="sound" aria-labelledby="sound-title" hidden>
+      <section class="aui-panel aui-stack s-sound">
+        <header class="aui-stack">
+          <h2 class="aui-title-panel" id="sound-title" tabindex="-1"></h2>
+          <p class="s-lead" id="sound-lead"></p>
+        </header>
+        <div class="aui-stack" id="sound-body"></div>
+        <footer class="aui-toolbar" id="sound-foot"></footer>
+      </section>
+    </section>
     <div class="s-frames" id="frames" hidden></div>
   </main>
 </div>
 <div class="aui-menu s-popover" id="settings-menu" role="dialog" data-l10n-id="shell-settings-menu">
+  <div class="aui-menu__head" data-l10n-id="shell-sound"></div>
+  <div class="s-line" id="sound-now"></div>
+  <div class="aui-toolbar">
+    <button class="aui-btn" id="sound-edit" type="button" hidden></button>
+    <button class="aui-btn" id="sound-again" type="button" data-l10n-id="shell-sound-again"></button>
+  </div>
+  <div class="aui-menu__sep" role="separator"></div>
   <div class="aui-menu__head" id="dock-side-name" data-l10n-id="shell-dock-side"></div>
   <div class="aui-toolbar"><div class="aui-seg" id="dock-side" role="radiogroup" aria-labelledby="dock-side-name">
     <button class="aui-seg__option" type="button" role="radio" data-side="left" data-l10n-id="shell-dock-left"></button>
