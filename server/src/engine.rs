@@ -4,28 +4,22 @@
 //! code is here, and no sound passes through the shell.
 
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
 use serde_json::Value;
-use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::{Child, Command};
+use tokio::process::Command;
 use tokio::sync::watch;
 use tokio::task::JoinHandle;
 
+use crate::child::{Ours, REST, STEADY};
 use crate::descriptor::{Health, Status};
 
 pub const PROGRAM: &str = "audio-engined";
 /// Its port when it wrote none down.
 const PORT: u16 = 4191;
 const LOOK_EVERY: Duration = Duration::from_secs(2);
-/// How long one that ends is left alone, doubled each time it ends early, up to the last.
-const REST: (Duration, Duration) = (Duration::from_secs(1), Duration::from_secs(60));
-/// One that ran this long was fine: the next rest is short again.
-const STEADY: Duration = Duration::from_secs(60);
-const STOP_WITHIN: Duration = Duration::from_secs(5);
 
 /// How it is, for the page.
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -128,54 +122,13 @@ async fn ask(client: &reqwest::Client, home: Option<&Path>) -> Option<(String, O
     (v.get("api")?.as_str()? == "audio-engine").then_some((url, version))
 }
 
-/// The one the shell started, and the last line it wrote on its error output.
-struct Ours {
-    child: Child,
-    since: Instant,
-    last: Arc<Mutex<String>>,
-}
-
 fn run(program: &Path, home: Option<&Path>) -> Result<Ours, String> {
     let mut command = Command::new(program);
     command.arg("serve");
     if let Some(h) = home {
         command.arg("--home").arg(h);
     }
-    let mut child = command
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::piped())
-        .kill_on_drop(true)
-        .spawn()
-        .map_err(|e| format!("{} didn't start: {e}.", program.display()))?;
-    let last = Arc::new(Mutex::new(String::new()));
-    if let Some(err) = child.stderr.take() {
-        let last = last.clone();
-        tokio::spawn(async move {
-            let mut lines = BufReader::new(err).lines();
-            while let Ok(Some(line)) = lines.next_line().await {
-                eprintln!("{line}"); // it writes its own name before each
-                let line: String = line.chars().filter(|c| !c.is_control()).take(160).collect();
-                if !line.trim().is_empty() {
-                    *last.lock().unwrap_or_else(PoisonError::into_inner) = line;
-                }
-            }
-        });
-    }
-    Ok(Ours { child, since: Instant::now(), last })
-}
-
-/// Asks it to end, so that it closes its devices and files, and insists after a while.
-async fn end(mut ours: Ours) {
-    if let Some(pid) = ours.child.id() {
-        let asked = Command::new("kill").args(["-INT", &pid.to_string()]).status().await;
-        if asked.is_ok_and(|s| s.success()) && tokio::time::timeout(STOP_WITHIN, ours.child.wait()).await.is_ok() {
-            return;
-        }
-    }
-    if let Err(e) = ours.child.kill().await {
-        eprintln!("audio-shelld: audio-engine didn't stop: {e}");
-    }
+    Ours::start(command, "") // it writes its own name before each line
 }
 
 async fn keep(engine: Arc<Engine>, options: Options, client: reqwest::Client, mut stopped: watch::Receiver<bool>) {
@@ -186,21 +139,13 @@ async fn keep(engine: Arc<Engine>, options: Options, client: reqwest::Client, mu
     let mut failed: Option<String> = None;
     loop {
         // Has the one started here ended?
-        if let Some(o) = &mut ours {
-            match o.child.try_wait() {
-                Ok(None) => {}
-                ended => {
-                    if o.since.elapsed() > STEADY {
-                        rest = REST.0;
-                    }
-                    let last = o.last.lock().unwrap_or_else(PoisonError::into_inner).clone();
-                    let how = ended.ok().flatten().map_or_else(String::new, |s| format!(" ({s})"));
-                    failed = Some(if last.is_empty() { format!("It stopped{how}.") } else { format!("It stopped{how}: {last}") });
-                    again_at = Instant::now() + rest;
-                    rest = (rest * 2).min(REST.1);
-                    ours = None;
-                }
+        if let Some(why) = ours.as_mut().and_then(Ours::ended) {
+            if ours.take().is_some_and(|o| o.since.elapsed() > STEADY) {
+                rest = REST.0;
             }
+            failed = Some(why);
+            again_at = Instant::now() + rest;
+            rest = (rest * 2).min(REST.1);
         }
         if let Some((url, version)) = ask(&client, home).await {
             failed = None;
@@ -244,6 +189,6 @@ async fn keep(engine: Arc<Engine>, options: Options, client: reqwest::Client, mu
         }
     }
     if let Some(o) = ours {
-        end(o).await;
+        o.end().await;
     }
 }

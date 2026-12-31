@@ -1,0 +1,55 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Shown while the app's server doesn't answer: what is going on, and another address to use. -->
+<html lang="en" data-theme="graphite" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Waiting</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="aui.css">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; }
+  main { width: min(440px, calc(100vw - 32px)); display: grid; gap: 16px; box-sizing: border-box; padding: 24px; }
+  form { display: grid; gap: 12px; margin-top: 12px; }
+  h1, p { margin: 0; }
+  .aui-field { width: 100%; box-sizing: border-box; }
+</style>
+</head>
+<body class="aui-app">
+<main class="aui-panel">
+  <h1 class="aui-title-panel" id="name"></h1>
+  <p id="state" role="status" aria-live="polite"></p>
+  <details id="elsewhere">
+    <summary>Use one on another computer</summary>
+    <form id="form">
+      <label class="aui-label" data-stack>Address
+        <input class="aui-field" id="address" autocomplete="off" spellcheck="false" placeholder="studio.tail1234.ts.net"></label>
+      <label class="aui-label" data-stack>Its token, if it asks for one
+        <input class="aui-field" id="token" type="password" autocomplete="off"></label>
+      <div class="aui-toolbar">
+        <button class="aui-btn" data-variant="primary">Connect</button>
+        <button class="aui-btn" type="button" id="here">Use this computer</button>
+        <button class="aui-btn" type="button" data-variant="quiet" id="back" hidden>Back</button>
+      </div>
+    </form>
+  </details>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const say = (m) => window.audioShell?.send(m);
+  window.audioShell?.listen((m) => {
+    if (m.type !== "host.server") return;
+    document.title = $("name").textContent = m.name;
+    $("state").textContent = m.text;
+    if (document.activeElement !== $("address")) $("address").value = m.address;
+    if (m.open) $("elsewhere").open = true;
+    $("back").hidden = !m.back;
+  });
+  $("form").onsubmit = (e) => { e.preventDefault(); say({ type: "server.use", address: $("address").value, token: $("token").value }); };
+  $("here").onclick = () => say({ type: "server.use", address: "", token: "" });
+  $("back").onclick = () => say({ type: "server.back" });
+  say({ type: "app.ready", contract: 1, view: "waiting" });
+</script>
+</body>
+</html>

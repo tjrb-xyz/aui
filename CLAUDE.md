@@ -18,6 +18,7 @@ aui is an ongoing thread. A project (mazika, la7za, …) asks for a part or a ch
 - `fonts/` — bundled OFL faces, never fetched from a network.
 - `server/` — `audio-shelld` (Rust): the connected apps, the token, the shell's page. It touches no audio; that is audio-engine's.
 - `shell/` — the shell's page, drawn with the kit. `sdk/` — the app contract (`sdk/CONTRACT.md`) and an app's side of it.
+- `toolbox/` — makes an app from its page and one `audio-shell.json`: the package the shell runs, the standalone app, the VST3 and the AU, with JUCE. `toolbox/GUIDE.md` is the documentation, step by step, with what was found. Read its Findings before you change anything there.
 - A React layer on top comes when an app asks for it (Q-08: framework-free first).
 
 ## Rules
@@ -26,6 +27,7 @@ aui is an ongoing thread. A project (mazika, la7za, …) asks for a part or a ch
 - Every tracked file has a row in `aui-docs/provenance.json`; every source file carries `SPDX-License-Identifier: MIT`.
 - aui holds no app policy: no take, keep or star words. Apps pass their words in.
 - The kit (`tokens/`, `css/`, `js/`) is presentation only: no audio, MIDI, storage or network. Those last two live in `server/` and `shell/`, and audio in neither.
+- `toolbox/` holds nothing that belongs to one app: no ids, no sounds, no private details. JUCE is fetched, never copied in.
 - The server refuses to answer off this computer and the tailnet without HTTPS, and every API route needs the token.
 - Every colour in a part is a token; generated colours are uppercase `#RRGGBB`; no `light-dark()` or `color-mix()`.
 - Focus is a 3px ring at a 2px offset, never removed. Targets are at least 24px. Every state has a shape or a word, never colour alone.
@@ -39,6 +41,7 @@ node --test                   # contrast, generated CSS, cascade layer, names, p
 cd server && cargo test && cargo clippy --all-targets -- -D warnings && cargo fmt --check
 cargo run --manifest-path server/Cargo.toml    # the shell: open the link it prints
 node server/e2e/shell.mjs     # the shell in a browser (after cargo build)
+node toolbox/build.mjs toolbox/example --quick --check    # the example as a package, an app and plugins (needs CMake)
 node scripts/shot.mjs         # gallery screenshots (Playwright, preinstalled Chromium)
 ```
 Open `gallery/index.html` after a build to see every part in every theme.

@@ -1,0 +1,27 @@
+{
+  "audio_shell": 1,
+  "id": "xyz.tjrb.beep",
+  "name": "Beep",
+  "maker": "tjrb.xyz",
+  "website": "https://tjrb.xyz",
+  "summary": "The toolbox's example: a page, a sine wave and one knob.",
+  "icon": "icon.png",
+  "version": "0.1.0",
+  "server": {
+    "program": "server.mjs",
+    "build": [["node", "prepare.mjs"]],
+    "run": ["--port", "{port}", "--files", "{files}"],
+    "share": ["--share"],
+    "port": 7990,
+    "files": { "page": "build/page" }
+  },
+  "window": { "path": "/", "width": 480, "height": 360 },
+  "plugin": {
+    "kind": "instrument",
+    "maker_code": "Tjrb",
+    "code": "Beep",
+    "bundle_id": "xyz.tjrb.beep",
+    "categories": ["Instrument", "Synth"],
+    "sound": "sound/beep.cmake"
+  }
+}

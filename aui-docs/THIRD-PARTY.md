@@ -39,6 +39,10 @@ An app that ships aui's fonts or icons ships their licence texts with them.
 
 **mazika's themes.** `tokens/graphite.json`, `tokens/sticker-deck.json` and the track identities in `tokens/shared.json` are mazika's theme data (mazika@65e3488, `src/themes/`), shared through aui under MIT with the owner's OK (`DECISIONS.md`, 2026-12-12).
 
+## JUCE
+
+`toolbox/` makes windows and plugins with JUCE 9.0.6 (`654bdbc7a9db0dae90849b44abe91f339e9f0768`), licensed AGPLv3 or under a JUCE licence. It is fetched when something is built. None of it is in this repository, and neither the kit nor `audio-shelld` uses it. **A plugin or an app made with the toolbox contains JUCE, so whoever gives one away needs a licence that covers it.** The VST3 SDK that JUCE carries is MIT. The Audio Unit SDK it carries is Apache-2.0.
+
 ## The server's crates
 
 `audio-shelld` is a program of its own; the kit ships none of this. `server/Cargo.lock` pins every crate it pulls in. These are the ones it names, unmodified, from crates.io:

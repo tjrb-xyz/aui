@@ -626,6 +626,11 @@
       "licence": "MIT"
     },
     {
+      "path": "server/src/child.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
       "path": "server/src/descriptor.rs",
       "origin": "new",
       "licence": "MIT"
@@ -647,6 +652,11 @@
     },
     {
       "path": "server/src/main.rs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "server/src/run.rs",
       "origin": "new",
       "licence": "MIT"
     },
@@ -755,6 +765,156 @@
       "origin": "ported",
       "licence": "MIT",
       "note": "mazika@65e3488:src/themes (theme data), shared through aui with the owner's OK (DECISIONS 2026-12-12)."
+    },
+    {
+      "path": "toolbox/GUIDE.md",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/build.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/example/audio-shell.json",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/example/icon.png",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/example/page/beep.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/example/page/index.html",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/example/prepare.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/example/server.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/example/sound/Beep.cpp",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/example/sound/beep.cmake",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/CMakeLists.txt",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/app.entitlements",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/check/Check.cpp",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/page/bridge.js",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/page/waiting.html",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/App.cpp",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/Editor.cpp",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/Editor.h",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/NoSound.cpp",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/Page.cpp",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/Page.h",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/PageSound.cpp",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/PageSound.h",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/Processor.cpp",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/Processor.h",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/Server.cpp",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/Server.h",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/juce/src/Sound.h",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/manifest.mjs",
+      "origin": "new",
+      "licence": "MIT"
+    },
+    {
+      "path": "toolbox/test/toolbox.test.mjs",
+      "origin": "new",
+      "licence": "MIT"
     },
     {
       "path": "vendor/fluent-bundle-0.19.1.js",
